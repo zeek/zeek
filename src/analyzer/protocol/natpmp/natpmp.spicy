@@ -1,0 +1,299 @@
+# See the file "COPYING" in the main distribution directory for copyright.
+
+module NATPMP;
+
+import spicy;
+import zeek;
+
+type MappingEventData = struct {
+    int_port: port;
+    ext_port: port;
+    lifetime: interval;
+    epoch: uint32;
+};
+
+type PCPEventData = struct {
+    mapping: MappingEventData;
+    int_addr: optional<addr>;
+    ext_addr: addr;
+    nonce_high: uint64;
+    nonce_low: uint32;
+    remote_addr: optional<addr>;
+    remote_port: optional<port>;
+};
+
+public function make_event_data(r: NATPMP_MapRequest): MappingEventData {
+    return [$int_port = port(r.int_port, r.proto), $ext_port = port(r.ext_port, r.proto), $lifetime = interval(r.lifetime), $epoch = 0];
+}
+
+public function make_event_data(r: NATPMP_MapResponse): MappingEventData {
+    return [$int_port = port(r.int_port, r.proto), $ext_port = port(r.ext_port, r.proto), $lifetime = interval(r.lifetime), $epoch = r.epoch];
+}
+
+public function make_event_data(r: PCP_Request): PCPEventData {
+    local mapping: MappingEventData = [$int_port = port(r.op.int_port, r.op.proto), $ext_port = port(r.op.ext_port, r.op.proto), $lifetime = interval(r.lifetime), $epoch = 0];
+
+    local data: PCPEventData = [$mapping = mapping, $int_addr = r.client_ip, $ext_addr = r.op.ext_addr, $nonce_high = r.op.nonce_high, $nonce_low = r.op.nonce_low, $remote_addr = Null, $remote_port = Null];
+
+    if (r.opcode_ == PCP_Opcode::PEER) {
+        data.remote_addr = r.op.remote.peer_addr;
+        data.remote_port = port(r.op.remote.peer_port, r.op.proto);
+    }
+
+    for (opt in r.options) {
+        # Parse an address out of a Third Party option, both as optional or mandatory. We only parse
+        # the first third party option and stop after that. It's not technically valid to have more
+        # than one, and so any extras will be ignored.
+        if ((opt.code == 0x01 || opt.code == 0x81) && opt.length == 16) {
+            local val: addr;
+            local rem: bytes;
+            (val, rem) = unpack<addr>(opt.data, spicy::AddressFamily::IPv6, spicy::ByteOrder::Network);
+            data.int_addr = val;
+            break;
+        }
+    }
+
+    return data;
+}
+
+public function make_event_data(r: PCP_Response): PCPEventData {
+    local mapping: MappingEventData = [$int_port = port(r.op.int_port, r.op.proto), $ext_port = port(r.op.ext_port, r.op.proto), $lifetime = interval(r.lifetime), $epoch = r.epoch];
+
+    local data: PCPEventData = [$mapping = mapping, $int_addr = Null, $ext_addr = r.op.ext_addr, $nonce_high = r.op.nonce_high, $nonce_low = r.op.nonce_low, $remote_addr = Null, $remote_port = Null];
+
+    if (r.opcode_ == PCP_Opcode::PEER) {
+        data.remote_addr = r.op.remote.peer_addr;
+        data.remote_port = port(r.op.remote.peer_port, r.op.proto);
+    }
+
+    return data;
+}
+
+public type Request = unit {
+    version: uint8;
+    switch (self.version) {
+        0 -> natpmp: NATPMP_Request();
+        2 -> pcp: PCP_Record();
+        * -> : skip bytes &eod {
+            zeek::weird("natpmp_unknown_version");
+        }
+    };
+};
+
+public type Response = unit {
+    version: uint8;
+    switch (self.version) {
+        0 -> natpmp: NATPMP_Response();
+        2 -> pcp: PCP_Record();
+        * -> : skip bytes &eod {
+            zeek::weird("natpmp_unknown_version");
+        }
+    };
+};
+
+public type NATPMP_ResultCode = enum {
+    SUCCESS = 0,
+    UNSUPPORTED_VERSION = 1,
+    NOT_AUTHORIZED = 2,
+    NETWORK_FAILURE = 3,
+    OUT_OF_RESOURCES = 4,
+    UNSUPPORTED_OPCODE = 5,
+};
+
+public type NATPMP_Request = unit {
+    opcode: uint8;
+    switch (self.opcode) {
+        0 -> : void; # External address request, intentionally unhandled
+        1 -> udp: NATPMP_MapRequest(spicy::Protocol::UDP);
+        2 -> tcp: NATPMP_MapRequest(spicy::Protocol::TCP);
+        * -> : skip bytes &eod {} # TODO: weird for opcodes >= 128 (Section 3.5)
+    };
+};
+
+public type NATPMP_MapRequest = unit(protocol: spicy::Protocol) {
+    reserved: uint16;
+    int_port: uint16;
+    ext_port: uint16;
+    lifetime: uint32;
+    var proto: spicy::Protocol = protocol;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+public type NATPMP_Response = unit {
+    opcode: uint8;
+    result_code: uint16 &convert=NATPMP_ResultCode($$);
+    switch (self.opcode) {
+        0 -> version_error: NATPMP_VersionError(self.result_code);
+        128 -> : void; # External address reply, intentionallyunhandled
+        129 -> udp: NATPMP_MapResponse(spicy::Protocol::UDP, self.result_code);
+        130 -> tcp: NATPMP_MapResponse(spicy::Protocol::TCP, self.result_code);
+        * -> unsupported: NATPMP_UnsupportedOpcode(self.opcode, self.result_code);
+    };
+};
+
+type NATPMP_VersionError = unit(result_code: NATPMP_ResultCode) {
+    epoch: uint32;
+    : skip bytes &eod;
+
+    var result_code_: NATPMP_ResultCode = result_code;
+
+    on %done {
+        if (result_code != NATPMP_ResultCode::UNSUPPORTED_VERSION) {
+            zeek::weird("natpmp_invalid_version");
+        } else {
+            spicy::accept_input();
+        }
+    }
+};
+
+type NATPMP_UnsupportedOpcode = unit(opcode: uint8, result_code: NATPMP_ResultCode) {
+    var opcode: uint8 = opcode; # opcodes 1..127 from the server are bad
+    var result_code: NATPMP_ResultCode = result_code;
+    : skip bytes &eod;
+
+    on %done {
+        if (opcode < 128) {
+            zeek::weird("natpmp_request_opcode_from_server");
+        } else {
+            spicy::accept_input();
+        }
+    }
+};
+
+public type NATPMP_MapResponse = unit(protocol: spicy::Protocol, result_code: NATPMP_ResultCode) {
+    epoch: uint32;
+    int_port: uint16;
+    ext_port: uint16;
+    lifetime: uint32;
+    var proto: spicy::Protocol = protocol;
+    var result_code: NATPMP_ResultCode = result_code;
+
+    on %done {
+        spicy::accept_input();
+    }
+};
+
+public type PCP_Opcode = enum {
+    ANNOUNCE = 0,
+    MAP = 1,
+    PEER = 2,
+};
+
+public type PCP_ResultCode = enum {
+    SUCCESS = 0,
+    UNSUPPORTED_VERSION = 1,
+    NOT_AUTHORIZED = 2,
+    MALFORMED_REQUEST = 3,
+    UNSUPPORTED_OPCODE = 4,
+    UNSUPPORTED_OPTION = 5,
+    MALFORMED_OPTION = 6,
+    NETWORK_FAILURE = 7,
+    NO_RESOURCES = 8,
+    UNSUPPORTED_PROTOCOL = 9,
+    USER_EX_QUOTA = 10,
+    CANNOT_PROVIDE_EXTERNAL = 11,
+    ADDRESS_MISMATCH = 12,
+    EXCESSIVE_REMOTE_PEERS = 13,
+};
+
+public type PCP_Record = unit {
+    : bitfield(8) {
+        reqresp: 0;
+        opcode: 1..7;
+    } &bit-order=spicy::BitOrder::MSB0;
+    switch (self.reqresp) {
+        0 -> req: PCP_Request(self.opcode);
+        1 -> resp: PCP_Response(self.opcode);
+    };
+};
+
+public type PCP_Request = unit(opcode: uint8) {
+    : uint16;
+    lifetime: uint32;
+    client_ip: addr &ipv6;
+    switch (opcode) {
+        0 -> : void;
+        1 -> op: PCP_MapOp(False);
+        2 -> op: PCP_MapOp(True);
+        * -> : skip bytes &eod;
+    };
+    options: PCP_Option[] &eod;
+
+    var opcode_: PCP_Opcode = PCP_Opcode(opcode);
+    var opcode_num: uint8 = opcode;
+
+    on %done {
+        # Only accept the input as PCP for known opcodes. Otherwise we could accept
+        # input for things we haven't actually parsed.
+        if (self.opcode_num <= 2)
+            spicy::accept_input();
+    }
+};
+
+public type PCP_Response = unit(opcode: uint8) {
+    : uint8;
+    result_code: uint8 &convert=PCP_ResultCode($$);
+    lifetime: uint32;
+    epoch: uint32;
+    : bytes &size=12;
+    switch (opcode) {
+        0 -> : skip bytes &eod;
+        1 -> op: PCP_MapOp(False);
+        2 -> op: PCP_MapOp(True);
+        * -> : skip bytes &eod;
+    };
+    options: PCP_Option[] &eod;
+
+    var opcode_: PCP_Opcode = PCP_Opcode(opcode);
+    var opcode_num: uint8 = opcode;
+
+    on %done {
+        # Only accept the input as PCP for known opcodes. Otherwise we could accept
+        # input for things we haven't actually parsed.
+        if (self.opcode_num <= 2 || self.result_code == PCP_ResultCode::UNSUPPORTED_OPCODE)
+            spicy::accept_input();
+        else if (self.opcode_num > 2)
+            zeek::weird("pcp_unknown_opcode_response");
+    }
+};
+
+public function pcp_convert_protocol(proto: uint8): spicy::Protocol {
+    # TODO: This should obviously handle other protocols instead of collapsing everything
+    # that isn't TCP into UDP.
+    if (proto == 6)
+        return spicy::Protocol::TCP;
+
+    return spicy::Protocol::UDP;
+}
+
+## Extra information included in a peer operation about the remote peer.
+public type PCP_RemotePeer = unit {
+    peer_port: uint16;
+    : uint16;
+    peer_addr: addr &ipv6;
+};
+
+public type PCP_MapOp = unit(is_peer_op: bool) {
+    nonce_high: uint64;
+    nonce_low: uint32;
+    proto: uint8 &convert=pcp_convert_protocol($$);
+    : bytes &size=3;
+    int_port: uint16;
+    ext_port: uint16;
+    ext_addr: addr &ipv6;
+    switch (is_peer_op) {
+        True -> remote: PCP_RemotePeer();
+        False -> : void;
+    };
+};
+
+public type PCP_Option = unit {
+    code: uint8;
+    : uint8;
+    length: uint16;
+    data: bytes &size=self.length;
+    padding: bytes &size=(4 - (self.length % 4)) % 4;
+};

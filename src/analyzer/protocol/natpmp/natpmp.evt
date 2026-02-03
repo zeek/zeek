@@ -1,0 +1,31 @@
+# See the file "COPYING" in the main distribution directory for copyright.
+
+%doc-id= Zeek::NATPMP;
+%doc-description= "Analyzer for NATPMP and PCP port mapping protocols";
+
+protocol analyzer NATPMP over UDP:
+         parse originator with NATPMP::Request,
+         parse responder with NATPMP::Response;
+
+import NATPMP;
+
+on NATPMP::NATPMP_MapRequest -> event NATPMP::natpmp_request(
+    $conn, NATPMP::make_event_data(self));
+on NATPMP::NATPMP_MapResponse -> event NATPMP::natpmp_response(
+    $conn, NATPMP::make_event_data(self), self.result_code);
+on NATPMP::NATPMP_VersionError if (self.result_code_ == NATPMP::NATPMP_ResultCode::UNSUPPORTED_VERSION) -> event NATPMP::natpmp_unsupported_version(
+    $conn, self.epoch);
+on NATPMP::NATPMP_UnsupportedOpcode if (self.opcode >= 128) -> event NATPMP::natpmp_unsupported_opcode(
+    $conn, self.opcode-128, self.result_code);
+
+on NATPMP::PCP_Request if (self.opcode_ == NATPMP::PCP_Opcode::MAP) -> event NATPMP::pcp_map_request(
+    $conn, NATPMP::make_event_data(self));
+on NATPMP::PCP_Response if (self.opcode_ == NATPMP::PCP_Opcode::MAP) -> event NATPMP::pcp_map_response(
+    $conn, NATPMP::make_event_data(self), self.result_code);
+
+on NATPMP::PCP_Request if (self.opcode_ == NATPMP::PCP_Opcode::PEER) -> event NATPMP::pcp_peer_request(
+    $conn, NATPMP::make_event_data(self));
+on NATPMP::PCP_Response if (self.opcode_ == NATPMP::PCP_Opcode::PEER) -> event NATPMP::pcp_peer_response(
+    $conn, NATPMP::make_event_data(self), self.result_code);
+
+on NATPMP::PCP_Response if (self.opcode_ != NATPMP::PCP_Opcode::ANNOUNCE && self.opcode_ != NATPMP::PCP_Opcode::MAP && self.opcode_ != NATPMP::PCP_Opcode::PEER) -> event NATPMP::pcp_unsupported_opcode($conn, self.opcode_num, self.result_code);

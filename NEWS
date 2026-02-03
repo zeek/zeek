@@ -134,6 +134,10 @@ New Functionality
   for the issuer distinguished name, complementing the ``issuer``
   field of ``X509::Certificate``.
 
+- Added a new analyzer for handling the NAT-PMP and PCP protocols for mapping NAT
+  traversals. A new ``nat-traversal.log`` log file was added that logs the results of
+  these mapping attempts.
+
 Changed Functionality
 ---------------------
 

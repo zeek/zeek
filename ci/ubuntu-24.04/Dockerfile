@@ -34,6 +34,7 @@ RUN apt-get update && apt-get -y install \
     git \
     jq \
     lcov \
+    libbenchmark-dev \
     libbrotli-dev \
     libhiredis-dev \
     libkrb5-dev \

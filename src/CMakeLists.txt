@@ -673,6 +673,7 @@ list(FILTER header_files EXCLUDE REGEX ^threading/formatters/detail)
 list(FILTER header_files EXCLUDE REGEX ^iosource/pcapng/auxil)
 list(FILTER header_files EXCLUDE REGEX ^cluster/websocket/auxil)
 list(FILTER header_files EXCLUDE REGEX ^cluster/backend/zeromq/auxil)
+list(FILTER header_files EXCLUDE REGEX ^benchmarks)
 
 foreach (header_file ${header_files})
     get_filename_component(header_dir "${header_file}" DIRECTORY)
@@ -738,3 +739,5 @@ if (ENABLE_ZEEK_UNIT_TESTS)
         add_test(NAME "\"${test_case}\"" COMMAND zeek --test "--test-case=${test_case}")
     endforeach ()
 endif ()
+
+add_subdirectory(benchmarks)

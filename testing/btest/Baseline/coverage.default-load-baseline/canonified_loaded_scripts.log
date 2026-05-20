@@ -319,6 +319,7 @@ scripts/base/init-default.zeek
     scripts/base/utils/exec.zeek
   scripts/base/utils/addrs.zeek
   scripts/base/utils/backtrace.zeek
+  scripts/base/utils/batch-queue.zeek
   scripts/base/utils/conn-ids.zeek
   scripts/base/utils/dir.zeek
     scripts/base/frameworks/reporter/__load__.zeek

@@ -1,3 +1,9 @@
+9.0.1-19 | 2026-11-30 19:14:04 +0000
+
+  * Make core.pcap.filter-warning btest more resilient to output changes (Tim Wojtulewicz, Corelight)
+
+    (cherry picked from commit 9174f75b1a6dd27469bd7aa73660442e9b8bbd5c)
+
 9.0.1-18 | 2026-11-30 19:03:23 +0000
 
   * Bump `auxil/spicy` (Benjamin Bannier, Corelight)

@@ -1,2 +1,3 @@
 const DCE_RPC::max_cmd_reassembly: count;
 const DCE_RPC::max_frag_data: count;
+const DCE_RPC::max_opnum_map_size: count;

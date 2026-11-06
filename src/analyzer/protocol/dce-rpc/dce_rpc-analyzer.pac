@@ -38,6 +38,14 @@ refine connection DCE_RPC_Conn += {
 	# Set the opnum for the context_id, call_id tuple.
 	function set_context_call_id_opnum(context_id: uint16, call_id: uint32, opnum: uint16): bool
 		%{
+		if ( zeek::BifConst::DCE_RPC::max_opnum_map_size > 0 && context_call_id_opnum_map.size() >= zeek::BifConst::DCE_RPC::max_opnum_map_size )
+			{
+			zeek_analyzer()->LimitReachedWeird("dce_rpc_max_opnum_map_size_exceeded",
+			                                    context_call_id_opnum_map.size(),
+			                                    zeek::BifConst::DCE_RPC::max_opnum_map_size);
+			context_call_id_opnum_map.clear();
+			}
+
 		context_call_id_opnum_map[{context_id, call_id}] = opnum;
 		return true;
 		%}

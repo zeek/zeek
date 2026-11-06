@@ -81,7 +81,7 @@ type DCE_RPC_Header(is_orig: bool) = record {
 # as part of the fragmented data, rather than skipping over it.
 type DCE_RPC_Fragment_Header(header  : DCE_RPC_Header) = case header.PTYPE of {
 	DCE_RPC_REQUEST  -> request  : DCE_RPC_Request_Header(header);
-	DCE_RPC_RESPONSE -> response : DCE_RPC_Response_Header;
+	DCE_RPC_RESPONSE -> response : DCE_RPC_Response_Header(header);
 	default          -> none     : empty;
 };
 
@@ -149,7 +149,7 @@ type DCE_RPC_Request(header: DCE_RPC_Header, request_header: DCE_RPC_Request_Hea
 };
 
 # Every DCE_RPC_Response fragment shares this header.
-type DCE_RPC_Response_Header = record {
+type DCE_RPC_Response_Header(h: DCE_RPC_Header) = record {
 	alloc_hint   : uint32;
 	context_id   : uint16;
 	cancel_count : uint8;

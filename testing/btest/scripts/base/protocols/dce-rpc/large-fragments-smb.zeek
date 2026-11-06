@@ -9,6 +9,7 @@
 @load base/protocols/conn
 @load base/protocols/dce-rpc
 @load base/protocols/smb
+@load base/frameworks/notice/weird
 
 event dce_rpc_bind(c: connection, fid: count, ctx_id: count, uuid: string, ver_major: count, ver_minor: count)
 	{

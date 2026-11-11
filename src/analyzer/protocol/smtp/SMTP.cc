@@ -905,8 +905,7 @@ void SMTP_Analyzer::BeginData(bool orig, detail::SMTP_State new_state) {
     skip_data = false; // reset the flag at the beginning of the mail
     if ( mail != nullptr ) {
         Weird("smtp_nested_mail_transaction");
-        mail->Done();
-        delete mail;
+        EndData();
     }
 
     mail = new analyzer::mime::MIME_Mail(this, orig);

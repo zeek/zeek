@@ -82,6 +82,7 @@ type DCE_RPC_Header(is_orig: bool) = record {
 type DCE_RPC_Fragment_Header(header  : DCE_RPC_Header) = case header.PTYPE of {
 	DCE_RPC_REQUEST  -> request  : DCE_RPC_Request_Header(header);
 	DCE_RPC_RESPONSE -> response : DCE_RPC_Response_Header(header);
+	DCE_RPC_FAULT    -> fault    : DCE_RPC_Fault_Header(header);
 	default          -> none     : empty;
 };
 
@@ -157,6 +158,17 @@ type DCE_RPC_Response_Header(h: DCE_RPC_Header) = record {
 	stub_pad     : padding align 8;
 };
 
+# 12.6.4.7 The fault PDU
+type DCE_RPC_Fault_Header(h: DCE_RPC_Header) = record {
+	alloc_hint   : uint32;
+	context_id   : uint16;
+	cancel_count : uint8;
+	reserved     : uint8;
+	status       : uint32;
+	reserved2    : uint8[4];
+	stub_pad     : padding align 8;
+};
+
 # response_header comes from outside the fragmented stub data.
 type DCE_RPC_Response(header: DCE_RPC_Header, response_header: DCE_RPC_Response_Header) = record {
 	stub         : bytestring &restofdata;
@@ -179,6 +191,10 @@ type DCE_RPC_AlterContext_Resp = record {
 	contexts        : ContextList(false, DCE_RPC_ALTER_CONTEXT_RESP);
 };
 
+type DCE_RPC_Fault(header: DCE_RPC_Header, fault_header: DCE_RPC_Fault_Header) = record {
+	stub         : bytestring &restofdata;
+};
+
 type DCE_RPC_Body(header: DCE_RPC_Header, frag_header: DCE_RPC_Fragment_Header) = case header.PTYPE of {
 	DCE_RPC_BIND               -> bind          : DCE_RPC_Bind;
 	DCE_RPC_BIND_ACK           -> bind_ack      : DCE_RPC_Bind_Ack;
@@ -186,6 +202,7 @@ type DCE_RPC_Body(header: DCE_RPC_Header, frag_header: DCE_RPC_Fragment_Header) 
 	DCE_RPC_RESPONSE           -> response      : DCE_RPC_Response(header, frag_header.response);
 	DCE_RPC_ALTER_CONTEXT      -> alter_context : DCE_RPC_AlterContext;
 	DCE_RPC_ALTER_CONTEXT_RESP -> alter_resp    : DCE_RPC_AlterContext_Resp;
+	DCE_RPC_FAULT              -> fault         : DCE_RPC_Fault(header, frag_header.fault);
 	default                    -> other         : bytestring &restofdata;
 };
 

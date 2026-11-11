@@ -84,11 +84,10 @@ void SMTP_Analyzer::Undelivered(uint64_t seq, int len, bool is_orig) {
 
     Unexpected(is_orig, "content gap", buf_len, buf);
 
-    if ( state == detail::SMTP_IN_DATA || state == detail::SMTP_IN_BDAT ) {
+    if ( mail ) {
         // Record the SMTP data gap and terminate the
         // ongoing mail transaction.
-        if ( mail )
-            mail->Undelivered(len);
+        mail->Undelivered(len);
 
         if ( bdat )
             bdat->Undelivered(seq, len, is_orig);

@@ -228,6 +228,12 @@ event dce_rpc_response(c: connection, fid: count, ctx_id: count, opnum: count, s
 		}
 	}
 
+# TODO: Add handling / support for logging of dce_rpc_fault()
+# event dce_rpc_fault(c: connection, fid: count, ctx_id: count, opnum: count, status: count, stub_len: count) &priority=-5
+#	{
+#	...
+#	}
+
 event smb_discarded_dce_rpc_analyzers(c: connection)
 	{
 	# This event is raised when the DCE-RPC analyzers table

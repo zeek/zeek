@@ -108,6 +108,9 @@ Changed Functionality
 	https://docs.zeek.org/en/master/advanced/devel/cluster/backend/zeromq.html
 	https://docs.zeek.org/en/master/scripts/policy/frameworks/cluster/backend/zeromq/options.zeek.html
 
+- Two new events were added to the DCE-RPC analyzer: ``dce_rpc_fault()`` and ``dce_rpc_fault_stub()``
+  for when the DCE-RPC parser encounters a fault PDU.
+
 Deprecated Functionality
 ------------------------
 

@@ -190,6 +190,45 @@ refine connection DCE_RPC_Conn += {
 		return true;
 		%}
 
+	function process_dce_rpc_fault(fault: DCE_RPC_Fault): bool
+		%{
+		uint16_t context_id = ${fault.fault_header.context_id};
+		uint32_t call_id = ${fault.fault_header.h.call_id};
+		uint16_t opnum = pop_context_call_id_opnum(context_id, call_id);
+		uint32_t status = ${fault.fault_header.status};
+
+		if ( status != 0 && ${fault.stub}.length() > 0)
+			{
+			// According to the spec:
+			//  If a non-zero value is present, no stub data is allowed.
+			std::string addl = zeek::util::fmt("status=0x%" PRIx32 " length=%d", status, ${fault.stub}.length());
+			zeek_analyzer()->Weird("dce_rpc_fault_status_and_stub", addl.c_str());
+			}
+
+		if ( dce_rpc_fault )
+			{
+			zeek::BifEvent::enqueue_dce_rpc_fault(zeek_analyzer(),
+			                                      zeek_analyzer()->Conn(),
+			                                      fid,
+			                                      context_id,
+			                                      opnum,
+			                                      status,
+			                                      ${fault.stub}.length());
+			}
+
+		if ( dce_rpc_fault_stub )
+			{
+			zeek::BifEvent::enqueue_dce_rpc_fault_stub(zeek_analyzer(),
+			                                           zeek_analyzer()->Conn(),
+			                                           fid,
+			                                           context_id,
+			                                           opnum,
+			                                           status,
+			                                           binpac::to_stringval(${fault.stub}));
+			}
+
+		return true;
+		%}
 };
 
 refine typeattr DCE_RPC_PDU += &let {
@@ -221,4 +260,8 @@ refine typeattr DCE_RPC_Request += &let {
 
 refine typeattr DCE_RPC_Response += &let {
 	proc = $context.connection.process_dce_rpc_response(this);
+};
+
+refine typeattr DCE_RPC_Fault += &let {
+	proc = $context.connection.process_dce_rpc_fault(this);
 };

@@ -23,6 +23,9 @@ This release fixes the following bugs:
   were already parsed and exposed through their ``dns_*`` events, but were not summarized
   in the log.
 
+- Two new events were added to the DCE-RPC analyzer: ``dce_rpc_fault()`` and
+  ``dce_rpc_fault_stub()`` for when the DCE-RPC parser encounters a fault PDU.
+
 Zeek 8.0.11
 ===========
 

@@ -967,12 +967,34 @@ static zeek::expected<ValPtr, std::string> BuildVal(const rapidjson::Value& j, c
                 parts.erase(std::ranges::begin(std::ranges::remove_if(parts, [](auto x) { return x.empty(); })),
                             std::end(parts));
 
-                if ( (parts.size() % 2) != 0 )
+                if ( parts.empty() || (parts.size() % 2) != 0 )
                     return zeek::unexpected<std::string>("wrong interval format, must be pairs of values with units");
 
                 double interval_secs = 0.0;
                 for ( size_t i = 0; i < parts.size(); i += 2 ) {
-                    auto value = std::stod(std::string{parts[i]});
+                    // Don't allow hexadecimal for intervals, stod() would accept those.
+                    if ( parts[i].find_first_of("xX") != std::string::npos )
+                        return zeek::unexpected<std::string>("non numeric interval");
+
+                    double value;
+
+                    try {
+                        size_t idx;
+                        value = std::stod(std::string(parts[i]), &idx);
+
+                        // No trailing unparsed characters.
+                        if ( idx != parts[i].size() )
+                            return zeek::unexpected<std::string>("non numeric interval");
+
+                    } catch ( const std::invalid_argument& e ) {
+                        return zeek::unexpected<std::string>("non numeric interval");
+                    } catch ( const std::out_of_range& e ) {
+                        return zeek::unexpected<std::string>("numeric interval out of range");
+                    }
+
+                    if ( ! std::isfinite(value) )
+                        return zeek::unexpected<std::string>("interval not finite");
+
                     const auto& unit = parts[i + 1];
 
                     if ( unit == "day" || unit == "days" )

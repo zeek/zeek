@@ -247,3 +247,32 @@ event zeek_init()
 	print from_json("\"not-an-address/24\"", subnet);
 	print from_json("\"192.168.0.1/64\"", subnet);
 	}
+
+# @TEST-START-NEXT
+# Interval testing.
+event zeek_init()
+	{
+	local tests = vector(
+		# Valid
+		"1 secs", "1.5 secs", "1.5 sec", "2 mins 2 sec",
+		"2 mins 2 secs", "1 min 1 sec", "1 mins 1 secs",
+		"3 hrs 15 mins 30 secs", "3 hr 15 min 30 sec",
+		# Allow leading +
+		"+1 secs", "-1 secs",
+		# Invalid
+		"", "1", "boom", "1 boom", "boom secs", "1 2 secs",
+		"x1 secs", "1e400 secs", "1secs", "1x secs",
+		"+ 1 secs", "- 1 secs",
+		"1 xx secs",
+		# Also invalid
+		"inf secs", "nan secs",
+		# No hex intervals!
+		"0x32 secs", "0X1 secs", "x1 secs",
+	);
+
+	for ( _, t in tests )
+		{
+		local with_quotes = "\"" + t + "\"";
+		print with_quotes, from_json(with_quotes, interval);
+		}
+	}

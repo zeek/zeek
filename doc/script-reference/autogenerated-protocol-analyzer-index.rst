@@ -1015,6 +1015,19 @@ Options/Constants
    
    Setting this variable to 0 disables the limit.
 
+.. zeek:id:: DCE_RPC::max_opnum_map_size
+   :source-code: base/init-bare.zeek 5963 5963
+
+   :Type: :zeek:type:`count`
+   :Attributes: :zeek:attr:`&redef`
+   :Default: ``1000``
+
+   The maximum number of context_id and call_id tuples to keep in the
+   DCE_RPC analyzer to determine the operation number belonging to
+   a response. Once this limit is reached, the map is cleared.
+   
+   Setting this variable to 0 disables the limit.
+
 Types
 +++++
 
@@ -1329,6 +1342,64 @@ Events
    :param stub: The data for the response.
    
    .. zeek:see:: dce_rpc_message dce_rpc_bind dce_rpc_bind_ack dce_rpc_request_stub dce_rpc_response
+
+.. zeek:id:: dce_rpc_fault
+   :source-code: base/bif/plugins/Zeek_DCE_RPC.events.bif.zeek 181 181
+
+   :Type: :zeek:type:`event` (c: :zeek:type:`connection`, fid: :zeek:type:`count`, ctx_id: :zeek:type:`count`, opnum: :zeek:type:`count`, status: :zeek:type:`count`, stub_len: :zeek:type:`count`)
+
+   Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` fault message.
+   
+
+   :param c: The connection.
+   
+
+   :param fid: File ID of the PIPE that carried the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)`
+        message. Zero will be used if the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` was
+        not transported over a pipe.
+   
+
+   :param ctx_id: The context identifier of the data representation.
+   
+
+   :param opnum: Number of the RPC operation.
+   
+
+   :param status: The fault's status value.
+   
+
+   :param stub_len: Length of the data for the fault.
+   
+   .. zeek:see:: dce_rpc_message dce_rpc_bind dce_rpc_bind_ack dce_rpc_request_stub dce_rpc_response dce_rpc_response_stub
+
+.. zeek:id:: dce_rpc_fault_stub
+   :source-code: base/bif/plugins/Zeek_DCE_RPC.events.bif.zeek 201 201
+
+   :Type: :zeek:type:`event` (c: :zeek:type:`connection`, fid: :zeek:type:`count`, ctx_id: :zeek:type:`count`, opnum: :zeek:type:`count`, status: :zeek:type:`count`, stub: :zeek:type:`string`)
+
+   Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` fault message.
+   
+
+   :param c: The connection.
+   
+
+   :param fid: File ID of the PIPE that carried the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)`
+        message. Zero will be used if the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` was
+        not transported over a pipe.
+   
+
+   :param ctx_id: The context identifier of the data representation.
+   
+
+   :param opnum: Number of the RPC operation.
+   
+
+   :param status: The fault's status value.
+   
+
+   :param stub: The data for the fault.
+   
+   .. zeek:see:: dce_rpc_message dce_rpc_bind dce_rpc_bind_ack dce_rpc_request_stub dce_rpc_response dce_rpc_response_stub
 
 .. _plugin-zeek-dhcp:
 
@@ -3812,7 +3883,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: Gnutella::max_line_length
-   :source-code: base/init-bare.zeek 6226 6226
+   :source-code: base/init-bare.zeek 6233 6233
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -3822,7 +3893,7 @@ Options/Constants
    a line terminator.
 
 .. zeek:id:: Gnutella::max_header_length
-   :source-code: base/init-bare.zeek 6230 6230
+   :source-code: base/init-bare.zeek 6237 6237
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -8436,7 +8507,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: MQTT::max_topics_per_subscription
-   :source-code: base/init-bare.zeek 6218 6218
+   :source-code: base/init-bare.zeek 6225 6225
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -8449,7 +8520,7 @@ Types
 +++++
 
 .. zeek:type:: MQTT::ConnectMsg
-   :source-code: base/init-bare.zeek 6144 6174
+   :source-code: base/init-bare.zeek 6151 6181
 
    :Type: :zeek:type:`record`
 
@@ -8514,7 +8585,7 @@ Types
 
 
 .. zeek:type:: MQTT::ConnectAckMsg
-   :source-code: base/init-bare.zeek 6176 6185
+   :source-code: base/init-bare.zeek 6183 6192
 
    :Type: :zeek:type:`record`
 
@@ -8534,7 +8605,7 @@ Types
 
 
 .. zeek:type:: MQTT::PublishMsg
-   :source-code: base/init-bare.zeek 6187 6209
+   :source-code: base/init-bare.zeek 6194 6216
 
    :Type: :zeek:type:`record`
 
@@ -9055,7 +9126,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: NCP::max_frame_size
-   :source-code: base/init-bare.zeek 5963 5963
+   :source-code: base/init-bare.zeek 5970 5970
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -9825,7 +9896,7 @@ Types
 +++++
 
 .. zeek:type:: NTP::StandardMessage
-   :source-code: base/init-bare.zeek 5972 6025
+   :source-code: base/init-bare.zeek 5979 6032
 
    :Type: :zeek:type:`record`
 
@@ -9931,7 +10002,7 @@ Types
    for standard synchronization operations.
 
 .. zeek:type:: NTP::ControlMessage
-   :source-code: base/init-bare.zeek 6030 6064
+   :source-code: base/init-bare.zeek 6037 6071
 
    :Type: :zeek:type:`record`
 
@@ -10003,7 +10074,7 @@ Types
    for control operations.
 
 .. zeek:type:: NTP::Mode7Message
-   :source-code: base/init-bare.zeek 6073 6106
+   :source-code: base/init-bare.zeek 6080 6113
 
    :Type: :zeek:type:`record`
 
@@ -10067,7 +10138,7 @@ Types
    project <https://www.ntp.org>`_, code v. ntp-4.2.8p13, in include/ntp_request.h.
 
 .. zeek:type:: NTP::Message
-   :source-code: base/init-bare.zeek 6111 6138
+   :source-code: base/init-bare.zeek 6118 6145
 
    :Type: :zeek:type:`record`
 
@@ -15870,7 +15941,7 @@ Events
    :param c: The connection.
 
 .. zeek:id:: smb_discarded_dce_rpc_analyzers
-   :source-code: base/protocols/dce-rpc/main.zeek 231 238
+   :source-code: base/protocols/dce-rpc/main.zeek 237 244
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`)
 

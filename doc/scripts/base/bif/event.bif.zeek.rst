@@ -827,7 +827,7 @@ Events
    .. zeek:see:: new_packet tcp_packet ipv6_ext_headers
 
 .. zeek:id:: net_done
-   :source-code: base/init-bare.zeek 6703 6706
+   :source-code: base/init-bare.zeek 6710 6713
 
    :Type: :zeek:type:`event` (t: :zeek:type:`time`)
 

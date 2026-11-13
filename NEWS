@@ -5,11 +5,33 @@ release. For an exhaustive list of changes, see the ``CHANGES`` file
 Zeek 9.0.2
 ==========
 
-Thank you to Aditya Sharma (aditya226-sharma), Jan Grashöfer (@J-Gras), Mohan Dhawan
-(@Mohan-Dhawan), and Oluwatobi Mustapha (@Oluwatobi-Mustapha) for their contributions to
-this release.
+Thank you to Aditya Sharma (aditya226-sharma), Dekai Li/Trident Security (@improdead), Jan
+Grashöfer (@J-Gras), Mohan Dhawan (@Mohan-Dhawan), and Oluwatobi Mustapha
+(@Oluwatobi-Mustapha) for their contributions to this release.
+
+Thank you also to the following organizations for their work performing security scans:
+- AdaLogics in collaboration with Anthropic
+- OpenAI in collaboration with Corelight
 
 This release fixes the following security issues:
+
+- CRITICAL: packet_analysis/IP: Use-after-free due to tunneled IP fragment key collisions
+  Advisory: [GHSA-qq2q-8rg5-gmxc](https://github.com/zeek/zeek/security/advisories/GHSA-qq2q-8rg5-gmxc)
+
+- CRITICAL: SMTP/BDAT: Use-after-free due BDAT holding a referencing to a freed mail instance
+  Advisory: [GHSA-7jx4-r6g7-37xj](https://github.com/zeek/zeek/security/advisories/GHSA-7jx4-r6g7-37xj)
+
+- MEDIUM: DCE-RPC: Pipelined requests break opnum association allowing evasion
+  Advisory: [GHSA-4pw9-78jp-v858](https://github.com/zeek/zeek/security/advisories/GHSA-4pw9-78jp-v858)
+
+- MEDIUM: broker: Out-of-bounds write when unserializing invalid bloom filter
+  Advisory: [GHSA-8xvx-9j9q-4r6x](https://github.com/zeek/zeek/security/advisories/GHSA-8xvx-9j9q-4r6x)
+
+- MEDIUM: broker: Underflow and out-of-bounds write from inconsistent incremental hash state
+  Advisory: [GHSA-485j-wp95-24wm](https://github.com/zeek/zeek/security/advisories/GHSA-485j-wp95-24wm)
+
+- LOW: from_json(): Malformed interval string values can crash Zeek
+  Advisory: [GHSA-4jm7-7763-7mhc](https://github.com/zeek/zeek/security/advisories/GHSA-4jm7-7763-7mhc)
 
 This release fixes the following bugs:
 

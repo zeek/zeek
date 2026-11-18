@@ -2,6 +2,64 @@
 # auxil/zeek-aux/plugin-support/skeleton/CMakeLists.txt
 cmake_minimum_required(VERSION 3.15.0 FATAL_ERROR)
 
+include(FetchContent)
+
+FetchContent_Declare(
+    Corrosion
+    GIT_REPOSITORY https://github.com/corrosion-rs/corrosion.git
+    GIT_TAG v0.6.1
+)
+FetchContent_MakeAvailable(Corrosion)
+
+# Keep GIT_TAG in sync with the zeek-ffi entry in zeek-dns/Cargo.lock.
+FetchContent_Declare(
+    zeek-more-serializers
+    GIT_REPOSITORY https://github.com/bbannier/zeek-more-serializers.git
+    GIT_TAG 5699d1e5428554f7a5059d251265a3e2899df14a
+)
+if (POLICY CMP0169)
+    cmake_policy(PUSH)
+    cmake_policy(SET CMP0169 OLD)
+endif ()
+FetchContent_Populate(zeek-more-serializers)
+if (POLICY CMP0169)
+    cmake_policy(POP)
+endif ()
+
+corrosion_import_crate(
+    MANIFEST_PATH ${zeek-more-serializers_SOURCE_DIR}/Cargo.toml
+    CRATES zeek-ffi
+    FEATURES corrosion
+)
+
+
+corrosion_add_cxxbridge(zeek_ffi_cxx
+    CRATE zeek_ffi
+    FILES lib.rs
+)
+target_sources(zeek_ffi_cxx PRIVATE
+    ${zeek-more-serializers_SOURCE_DIR}/rust/vendor/zeek-ffi/src/interop.cc
+    ${zeek-more-serializers_SOURCE_DIR}/rust/vendor/zeek-ffi/src/plugin.cc
+)
+target_include_directories(zeek_ffi_cxx PRIVATE
+    ${CMAKE_BINARY_DIR}
+    ${CMAKE_BINARY_DIR}/src
+    ${CMAKE_BINARY_DIR}/src/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/include
+    ${zeek-more-serializers_SOURCE_DIR}/rust/vendor/zeek-ffi/src
+)
+target_link_libraries(zeek_ffi_cxx PRIVATE $<BUILD_INTERFACE:zeek_internal>)
+target_link_libraries(zeek_ffi_cxx PUBLIC zeek_ffi)
+set_target_properties(zeek_ffi_cxx PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+target_compile_definitions(zeek_ffi_cxx PUBLIC CORROSION_BUILD)
+
+# Create placeholders for CXX-generated headers so CMake can validate
+# `target_sources(PUBLIC)` references at configure time on fresh builds.
+file(TOUCH
+    "${CMAKE_CURRENT_BINARY_DIR}/corrosion_generated/cxxbridge/zeek_ffi_cxx/include/rust/cxx.h"
+    "${CMAKE_CURRENT_BINARY_DIR}/corrosion_generated/cxxbridge/zeek_ffi_cxx/include/zeek_ffi_cxx/lib.h"
+)
+
 if (WIN32)
     # Enable usage of CMAKE_MSVC_RUNTIME_LIBRARY variable
     cmake_policy(SET CMP0091 NEW)
@@ -1793,3 +1851,23 @@ endif ()
 message("\n================================================================")
 
 include(UserChangedWarning)
+
+include(FetchContent)
+set(BENCHMARK_ENABLE_TESTING OFF)
+FetchContent_Declare(benchmark
+    GIT_REPOSITORY https://github.com/google/benchmark
+    GIT_TAG v1.10.0
+)
+FetchContent_MakeAvailable(benchmark)
+
+add_executable(bench bench.cc)
+target_link_libraries(bench
+    -Wl,-force_load $<TARGET_FILE:zeek_lib>
+    zeek_lib $<BUILD_INTERFACE:zeek_internal>
+    zeek-dns-cxx
+    benchmark::benchmark benchmark::benchmark_main)
+target_include_directories(bench PRIVATE
+    ${CMAKE_BINARY_DIR}
+    ${CMAKE_BINARY_DIR}/src
+    ${CMAKE_BINARY_DIR}/src/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/include)

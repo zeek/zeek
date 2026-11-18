@@ -66,3 +66,12 @@ repos:
   hooks:
     - id: spicy-format
       exclude: '^testing/.*|doc/advanced/devel/spicy/autogen/.*.spicy|src/analyzer/protocol/dhcpv6/dhcpv6.spicy'
+
+- repo: https://github.com/doublify/pre-commit-rust
+  rev: eeee35a89e69d5772bdee97db1a6a898467b686e  # frozen: v1.0
+  hooks:
+    - id: fmt
+    - id: clippy
+      args: ['--all', '--all-features', '--all-targets', '--workspace']
+    - id: cargo-check
+      args: ['--all', '--all-features', '--all-targets', '--workspace']

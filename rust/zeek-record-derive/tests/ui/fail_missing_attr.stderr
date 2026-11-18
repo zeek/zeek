@@ -1,0 +1,5 @@
+error: #[zeek_record("...")] attribute required
+ --> tests/ui/fail_missing_attr.rs:4:8
+  |
+4 | struct Test {
+  |        ^^^^

@@ -8,6 +8,8 @@
 namespace zeek::analyzer::dns {
 namespace detail {
 
+extern bool use_deku;
+
 enum DNS_Opcode : uint8_t {
     DNS_OP_QUERY = 0,  ///< standard query
     DNS_OP_IQUERY = 1, ///< reverse query

@@ -1,0 +1,573 @@
+---
+source: src/analyzer/protocol/dns/zeek-dns/src/lib.rs
+expression: "Message::try_from(packet.as_slice()).unwrap()"
+---
+Message {
+    header: Header {
+        id: 25701,
+        flags: Flags {
+            rcode: 0,
+            cd: false,
+            ad: false,
+            z: false,
+            ra: true,
+            rd: false,
+            tc: false,
+            aa: true,
+            opcode: 0,
+            qr: true,
+        },
+        qdcount: 1,
+        ancount: 8,
+        nscount: 7,
+        arcount: 7,
+    },
+    questions: BestEffort(
+        Ok(
+            [
+                Question {
+                    qname: Name {
+                        offset: 12,
+                        wire_len: 24,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    qtype: 1,
+                    qclass: 1,
+                },
+            ],
+        ),
+    ),
+    answer: BestEffort(
+        Ok(
+            [
+                ResourceRecord {
+                    name: Name {
+                        offset: 40,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                206,
+                                109,
+                                64,
+                                186,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 56,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                216,
+                                1,
+                                205,
+                                81,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 72,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                205,
+                                149,
+                                163,
+                                211,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 88,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                134,
+                                53,
+                                131,
+                                135,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 104,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                134,
+                                53,
+                                131,
+                                192,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 120,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                128,
+                                104,
+                                18,
+                                148,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 136,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                204,
+                                152,
+                                186,
+                                139,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 152,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                63,
+                                77,
+                                33,
+                                226,
+                            ],
+                        ),
+                    ),
+                },
+            ],
+        ),
+    ),
+    authority: BestEffort(
+        Ok(
+            [
+                ResourceRecord {
+                    name: Name {
+                        offset: 168,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: NS,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 6,
+                    res: Some(
+                        Rname(
+                            Name {
+                                offset: 180,
+                                wire_len: 6,
+                                resolved: OnceCell(
+                                    <uninit>,
+                                ),
+                            },
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 186,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: NS,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 6,
+                    res: Some(
+                        Rname(
+                            Name {
+                                offset: 198,
+                                wire_len: 6,
+                                resolved: OnceCell(
+                                    <uninit>,
+                                ),
+                            },
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 204,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: NS,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 6,
+                    res: Some(
+                        Rname(
+                            Name {
+                                offset: 216,
+                                wire_len: 6,
+                                resolved: OnceCell(
+                                    <uninit>,
+                                ),
+                            },
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 222,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: NS,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 6,
+                    res: Some(
+                        Rname(
+                            Name {
+                                offset: 234,
+                                wire_len: 6,
+                                resolved: OnceCell(
+                                    <uninit>,
+                                ),
+                            },
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 240,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: NS,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 14,
+                    res: Some(
+                        Rname(
+                            Name {
+                                offset: 252,
+                                wire_len: 14,
+                                resolved: OnceCell(
+                                    <uninit>,
+                                ),
+                            },
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 266,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: NS,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 6,
+                    res: Some(
+                        Rname(
+                            Name {
+                                offset: 278,
+                                wire_len: 6,
+                                resolved: OnceCell(
+                                    <uninit>,
+                                ),
+                            },
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 284,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: NS,
+                    class: 1,
+                    ttl: 900,
+                    rdlen: 6,
+                    res: Some(
+                        Rname(
+                            Name {
+                                offset: 296,
+                                wire_len: 6,
+                                resolved: OnceCell(
+                                    <uninit>,
+                                ),
+                            },
+                        ),
+                    ),
+                },
+            ],
+        ),
+    ),
+    additional: BestEffort(
+        Ok(
+            [
+                ResourceRecord {
+                    name: Name {
+                        offset: 302,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 14400,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                209,
+                                98,
+                                32,
+                                14,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 318,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 14400,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                64,
+                                9,
+                                167,
+                                166,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 334,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 14400,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                216,
+                                1,
+                                205,
+                                81,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 350,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 14400,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                205,
+                                149,
+                                163,
+                                211,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 366,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 191660,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                209,
+                                24,
+                                149,
+                                41,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 382,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 113908,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                209,
+                                157,
+                                102,
+                                11,
+                            ],
+                        ),
+                    ),
+                },
+                ResourceRecord {
+                    name: Name {
+                        offset: 398,
+                        wire_len: 2,
+                        resolved: OnceCell(
+                            <uninit>,
+                        ),
+                    },
+                    ty: A,
+                    class: 1,
+                    ttl: 113908,
+                    rdlen: 4,
+                    res: Some(
+                        A(
+                            [
+                                209,
+                                24,
+                                149,
+                                42,
+                            ],
+                        ),
+                    ),
+                },
+            ],
+        ),
+    ),
+}

@@ -1,0 +1,20 @@
+[package]
+name = "zeek-record-derive"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }
+
+[dev-dependencies]
+trybuild = "1"
+# Stub standing in for `zeek-ffi` whose C++ symbols only resolve when loaded into Zeek.
+zeek-ffi = { path = "zeek-ffi-stub", package = "zeek-ffi-stub" }
+
+[lints]
+workspace = true

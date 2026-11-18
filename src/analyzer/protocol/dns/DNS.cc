@@ -8,6 +8,7 @@
 #include <sys/types.h>
 #include <cctype>
 #include <cinttypes>
+#include <cstdlib>
 
 #include "zeek/Base64.h"
 #include "zeek/IPAddr.h"
@@ -17,6 +18,20 @@
 #include "zeek/ZeekString.h"
 #include "zeek/analyzer/protocol/dns/events.bif.h"
 #include "zeek/session/Manager.h"
+
+#include "zeek-dns-cxx/cxx.h"
+
+namespace zeek::analyzer::dns::detail {
+bool use_deku = false;
+
+struct SetDekuSwitch {
+    SetDekuSwitch() {
+        if ( ! use_deku && ::getenv("ZEEK_DNS_RUST") )
+            use_deku = true;
+    }
+};
+static SetDekuSwitch set_deku;
+} // namespace zeek::analyzer::dns::detail
 
 namespace {
 zeek::StringValPtr extract_char_string(zeek::analyzer::Analyzer* analyzer, const u_char*& data, int& len, int& rdlen) {
@@ -117,6 +132,16 @@ void DNS_Interpreter::ParseMessage(const u_char* data, int len, int is_query) {
     }
 
     first_message = false;
+
+    if ( use_deku ) {
+        try {
+            auto slice = rust::Slice<const uint8_t>{reinterpret_cast<const uint8_t*>(data), static_cast<size_t>(len)};
+            zeek_dns::parse_and_raise(slice, *analyzer, is_query != 0, is_netbios);
+        } catch ( const std::exception& ) {
+            analyzer->Weird("DNS_parse_error");
+        }
+        return;
+    }
 
     if ( dns_message )
         analyzer->EnqueueConnEvent(dns_message, analyzer->ConnVal(), val_mgr->Bool(is_query), msg.BuildHdrVal(),

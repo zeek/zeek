@@ -1,0 +1,39 @@
+[package]
+name = "zeek-dns"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[features]
+default = ["cxx"]
+
+## Enables building of C++ bindings.
+cxx = ["dep:cxx", "dep:time", "dep:zeek-ffi", "dep:base64", "dep:zeek-record-derive", "dep:zeek-analyzer"]
+
+[dependencies]
+deku = { version = "0.20.3", default-features = false, features = ["std"] }
+smallvec = "1"
+# deku = { git = "https://github.com/sharksforarms/deku", rev="eb16901e7a339611f6a6eb95033277e1e5fbb7e6" }
+cxx = { workspace = true, optional = true }
+bitfield-struct = "0.13.0"
+strum = { version = "0.27", features = ["derive"] }
+time = { version = "0.3", optional = true }
+base64 = { version = "0.22", optional = true }
+zeek-ffi = { workspace = true, optional = true }
+zeek-analyzer = { workspace = true, optional = true }
+zeek-record-derive = { workspace = true, optional = true }
+
+[dev-dependencies]
+criterion = "0.8.2"
+env_logger = "0.11.11"
+insta = "1.49.0"
+simple-dns = "0.13.1"
+
+[[bench]]
+name = "criterion"
+harness = false
+
+[lints]
+workspace = true

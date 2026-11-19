@@ -1617,6 +1617,11 @@ public:
 
     static void DoneParsing();
 
+    /**
+     * Return a read-only span over the ZValElements stored in record_val.
+     */
+    std::span<const ZValElement> GetZValElements() const { return {record_val.get(), num_fields}; }
+
 protected:
     friend class zeek::logging::Manager;
     friend class zeek::detail::ValTrace;

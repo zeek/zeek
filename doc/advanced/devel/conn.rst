@@ -11,37 +11,45 @@ Checksum Behavior
 
   .. versionchanged:: 9.1
 
-  Previously, Zeek would not analyze packets with invalid checksums unless ``-C``
+  Previously, Zeek would not analyze packets with bad checksums unless ``-C``
   was passed (or :zeek:see:`ignore_checksums` set to true). Set the new
-  :zeek:see:`drop_bad_checksums` to restore previous behavior.
+  :zeek:see:`PacketAnalyzer::checksum_policy` to
+  :zeek:see:`PacketAnalyzer::DROP_BAD` to restore previous behavior.
 
-By default, Zeek will analyze any packets that have invalid checksums. When the IPv4
-header checksum is invalid, Zeek produces a ``bad_IP_checksum`` weird before
+By default, Zeek will analyze any packets that have bad checksums. When the IPv4
+header checksum is bad, Zeek produces a ``bad_IP_checksum`` weird before
 proceeding with its connection lookup step.
 
 As of Zeek 8.2, for L4 checksums (TCP, UDP, ICMP, ...), Zeek will only determine
-if the L4 checksum is invalid *after* looking up or creating a connection using
+if the L4 checksum is bad *after* looking up or creating a connection using
 information from the potentially corrupt L4 header.
 
 This connection lookup is implemented in ``IPBasedAnalyzer::AnalyzePacket()``.
 Checksum validation then happens in the concrete protocol specific analyzers within
 ``TCPAnalyzer::DeliverPacket()``, ``UDPAnalyzer::DeliverPacket()``, etc.
 
-Packets with invalid L4 checksums get a ``c`` or ``C`` added to the history field in
+Packets with bad L4 checksums get a ``c`` or ``C`` added to the history field in
 logarithmic fashion. The packets are then counted and passed to the connection's
 analyzers as usual.
 
-With :zeek:see:`drop_bad_checksums` set to true, packets with invalid checksums are
-discarded instead. An invalid IPv4 header checksum discards the packet before
-connection lookup. Packets with invalid L4 checksums are not counted towards
-``orig_pkts`` or ``resp_pkts`` of a connection and also not passed to a
-connection's analyzers, but the ``c`` or ``C`` history entries are still added.
-This behavior can result in ``conn.log`` entries that show zero ``orig_pkts`` and
-``resp_pkts``, but do show ``c`` or ``C`` sequences in the history.
+Zeek has three checksum policies, set via
+:zeek:see:`PacketAnalyzer::checksum_policy`. These are:
+
+1) ``DROP_BAD``: packets with bad checksums are reported and discarded.
+2) ``REPORT_BAD``: packets with bad checksums are reported, but analyzed.
+3) ``IGNORE``: checksums are not even computed.
+
+With ``DROP_BAD``, packets with bad checksums are discarded. A bad
+IPv4 header checksum discards the packet before connection lookup. Packets with
+bad L4 checksums are not counted towards ``orig_pkts`` or ``resp_pkts`` of a
+connection and also not passed to a connection's analyzers, but the ``c`` or ``C``
+history entries are still added. This behavior can result in ``conn.log`` entries
+that show zero ``orig_pkts`` and ``resp_pkts``, but do show ``c`` or ``C`` sequences
+in the history.
 
 .. code:: console
 
-    # zeek -D -b -r Traces/tcp/syn-bad.pcap base/protocols/conn LogAscii::use_json=T drop_bad_checksums=T
+    # zeek -D -b -r Traces/tcp/syn-bad.pcap base/protocols/conn LogAscii::use_json=T PacketAnalyzer::checksum_policy=PacketAnalyzer::DROP_BAD
     # jq < conn.log
     {
       "ts": 1362692526.869344,
@@ -63,7 +71,7 @@ This behavior can result in ``conn.log`` entries that show zero ``orig_pkts`` an
       "ip_proto": 6
     }
 
-    # zeek -b  -r Traces/dns/dns-corrupt.pcap base/protocols/conn LogAscii::use_json=T drop_bad_checksums=T
+    # zeek -b  -r Traces/dns/dns-corrupt.pcap base/protocols/conn LogAscii::use_json=T PacketAnalyzer::checksum_policy=PacketAnalyzer::DROP_BAD
     # jq < conn.log
     {
       "ts": 1777450586.006844,
@@ -90,9 +98,10 @@ The ``history`` fields are ``C`` and ``Cc`` for the respective test captures,
 but ``orig_pkts`` and ``resp_pkts`` are zero. With the default settings, the same
 captures yield ``CS`` and ``CDcd`` with the packets counted.
 
-:zeek:see:`ignore_checksums` (or the ``-C`` command-line option) skips checksum
-validation entirely. No checksum weirds or ``C`` history entries are produced in
-that case.
+Setting :zeek:see:`PacketAnalyzer::checksum_policy` to
+:zeek:see:`PacketAnalyzer::IGNORE` (or the ``-C`` command-line option) skips
+checksum validation entirely. No checksum weirds or ``C`` history entries are produced
+in that case.
 
 See `issue #5277 <https://github.com/zeek/zeek/issues/5277>`_ on GitHub for some
 discussion around this behavior.

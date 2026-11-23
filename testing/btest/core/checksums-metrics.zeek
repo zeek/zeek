@@ -20,7 +20,7 @@
 # @TEST-EXEC: zeek -b -r $TRACES/chksums/localhost-bad-chksum.pcap "ignore_checksums_nets += {192.168.0.0/16}" %INPUT >out-subnet-ignore
 #
 # 5. Active drop mode (counters increment even when packets are dropped)
-# @TEST-EXEC: zeek -b -r $TRACES/chksums/ip4-tcp-bad-chksum.pcap %INPUT drop_bad_checksums=T >out-drop
+# @TEST-EXEC: zeek -b -r $TRACES/chksums/ip4-tcp-bad-chksum.pcap %INPUT PacketAnalyzer::checksum_policy=PacketAnalyzer::DROP_BAD >out-drop
 #
 # 6. Standalone BIF verification (without loading policy/misc/stats or telemetry)
 # @TEST-EXEC: zeek -b -r $TRACES/chksums/ip4-tcp-bad-chksum.pcap test-bif-bare.zeek >out-bif-bare

@@ -719,6 +719,8 @@
 ./zeek/Type.h
 ./zeek/UID.h
 ./zeek/Val.h
+./zeek/ValBuild.h
+./zeek/ValTraverse.h
 ./zeek/Var.h
 ./zeek/WeirdState.h
 ./zeek/WinHandle.h
@@ -1142,6 +1144,9 @@
 ./zeek/cluster/serializer/binary-serialization-format/Plugin.h
 ./zeek/cluster/serializer/binary-serialization-format/Serializer.h
 ./zeek/cluster/serializer/broker
+./zeek/cluster/serializer/broker-format
+./zeek/cluster/serializer/broker-format/Plugin.h
+./zeek/cluster/serializer/broker-format/Serializer.h
 ./zeek/cluster/serializer/broker/Plugin.h
 ./zeek/cluster/serializer/broker/Serializer.h
 ./zeek/cluster/websocket

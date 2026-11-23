@@ -269,4 +269,16 @@ enum ChecksumMode %{
 	CHECKSUM_KERNEL,
 %}
 
+module PacketAnalyzer;
+
+## How Zeek's packet analyzers handle bad checksums
+enum ChecksumPolicy %{
+	## Ignore checksums, they are never even computed.
+	CHECKSUM_IGNORE,
+	## Report bad checksums, but continue processing traffic.
+	CHECKSUM_REPORT,
+	## Drop packets with bad checksums.
+	CHECKSUM_DROP,
+%}
+
 module GLOBAL;

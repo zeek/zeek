@@ -45,6 +45,9 @@ Checks: [-*,
          -modernize-use-nodiscard,
          -modernize-use-trailing-return-type,
          -modernize-use-designated-initializers,
+         -modernize-use-ranges,
+         -modernize-use-std-numbers,
+         -modernize-use-scoped-lock,
 
          # This one returns a bunch of findings in DFA and the sqlite library.
          # We're unlikely to fix either of them.

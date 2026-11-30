@@ -3,13 +3,23 @@
 
 @load ./main
 @load base/frameworks/cluster
+@load base/utils/batch-queue
 
 module Intel;
+
+export {
+	# How many new Intel::Items to batch before distributing
+	# them in the cluster.
+	const new_indicators_batch_size = 5000 &redef;
+	# Maximum delay for queued Intel::Items.
+	const new_indicators_max_delay = 1msec &redef;
+}
 
 # Internal events for cluster data distribution.  Marked as &is_used since
 # they're communicated via Broker.
 global insert_item: event(item: Item) &is_used;
 global insert_indicator: event(item: Item) &is_used;
+global insert_indicators: event(items: vector of Item) &is_used;
 
 # Event to transfer the min_data_store to connecting nodes.
 global new_min_data_store: event(store: MinDataStore) &is_used;
@@ -43,21 +53,30 @@ event Cluster::node_up(name: string, id: string)
 		}
 	}
 
+# The Intel::new_item() event is raised for every new Intel indicator. Previous
+# versions of Zeek would immediately publish each indicator individually as a
+# remote event from the manager, causing much pressure on cluster communication
+# when reading new indicators from disk. New indicators are now published in a
+# batched fashion instead.
+global new_indicators_bq: BatchQueue;
+
 # On the manager, the new_item event indicates a new indicator that
 # has to be distributed.
 event Intel::new_item(item: Item) &priority=5
 	{
-	# This shouldn't be required, pushing directly from
-	# the manager is more efficient and has less round
-	# trips for non-broker backends.
-	local pt = Cluster::rr_topic(Cluster::proxy_pool, "intel_insert_rr_key");
+	batch_queue_add(new_indicators_bq, item);
+	}
 
-	if ( pt == "" )
-		# No proxies alive, publish to all workers ourself instead of
-		# relaying via a proxy.
-		pt = Cluster::worker_topic;
+event zeek_init()
+	{
+	local flush_callback = function(bq: BatchQueue, elements: vector of any) {
+		Cluster::publish(Cluster::worker_topic, Intel::insert_indicators,
+		                 elements as vector of Intel::Item);
+	};
 
-	Cluster::publish(pt, Intel::insert_indicator, item);
+	new_indicators_bq = batch_queue_new(new_indicators_batch_size,
+	                                    new_indicators_max_delay,
+	                                    flush_callback);
 	}
 
 # Handling of item insertion triggered by remote node.
@@ -99,10 +118,16 @@ event Intel::new_item(item: Intel::Item) &priority=5
 	Cluster::publish(Cluster::manager_topic, Intel::insert_item, item);
 	}
 
-# Handling of new indicators published by the manager.
 event Intel::insert_indicator(item: Intel::Item) &priority=5
 	{
 	Intel::_insert(item, F);
+	}
+
+# Handling of a new batch of indicators published by the manager.
+event Intel::insert_indicators(items: vector of Intel::Item)
+	{
+	for ( _, item in items )
+		event Intel::insert_indicator(item);
 	}
 
 function invoke_indicator_hook(store: MinDataStore, h: hook(v: string, t: Intel::Type))
@@ -129,13 +154,5 @@ event new_min_data_store(store: MinDataStore)
 	min_data_store = store;
 
 	invoke_indicator_hook(min_data_store, Intel::indicator_inserted);
-	}
-@endif
-
-@if ( Cluster::local_node_type() == Cluster::PROXY )
-event Intel::insert_indicator(item: Intel::Item) &priority=5
-	{
-	# Just forwarding from manager to workers.
-	Cluster::publish(Cluster::worker_topic, Intel::insert_indicator, item);
 	}
 @endif

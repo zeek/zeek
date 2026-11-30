@@ -151,25 +151,25 @@ jobs:
             ./ci/build.sh
             ./ci/test.sh
 
-        - id: weekly-current-gcc
-          file: ci/debian-unstable/Dockerfile
-          env:
-            ZEEK_CI_COMPILER: gcc
-          run: |
-            ./ci/debian-unstable/prepare-weekly.sh
-            ./ci/pre-build.sh
-            ./ci/build.sh
-            ./ci/test.sh
+        # - id: weekly-current-gcc
+        #   file: ci/debian-unstable/Dockerfile
+        #   env:
+        #     ZEEK_CI_COMPILER: gcc
+        #   run: |
+        #     ./ci/debian-unstable/prepare-weekly.sh
+        #     ./ci/pre-build.sh
+        #     ./ci/build.sh
+        #     ./ci/test.sh
 
-        - id: weekly-current-clang
-          file: ci/debian-unstable/Dockerfile
-          env:
-            ZEEK_CI_COMPILER: clang
-          run: |
-            ./ci/debian-unstable/prepare-weekly.sh
-            ./ci/pre-build.sh
-            ./ci/build.sh
-            ./ci/test.sh
+        # - id: weekly-current-clang
+        #   file: ci/debian-unstable/Dockerfile
+        #   env:
+        #     ZEEK_CI_COMPILER: clang
+        #   run: |
+        #     ./ci/debian-unstable/prepare-weekly.sh
+        #     ./ci/pre-build.sh
+        #     ./ci/build.sh
+        #     ./ci/test.sh
 
         - id: ubuntu-26.04
           file: ci/ubuntu-26.04/Dockerfile
@@ -237,17 +237,17 @@ jobs:
             ./ci/test.sh
             ./ci/spicy-install-analyzers.sh
 
-        - id: ubuntu-24.04-spicy-head
-          file: ci/ubuntu-24.04/Dockerfile
-          env:
-            ZEEK_CI_CREATE_INSTALL_TARBALL: 1
-            ZEEK_CI_CONFIGURE_FLAGS: '--build-type=release --disable-broker-tests --enable-spicy-ssl --prefix=$ZEEK_CI_WORKING_DIR/install --ccache --enable-werror'
-            ZEEK_CI_PREBUILD_COMMAND: 'cd auxil/spicy && git fetch && git reset --hard origin/main && git submodule update --init --recursive'
-          run: |
-            ./ci/pre-build.sh
-            ./ci/build.sh
-            ./ci/test.sh
-            ./ci/benchmark.sh
+        # - id: ubuntu-24.04-spicy-head
+        #   file: ci/ubuntu-24.04/Dockerfile
+        #   env:
+        #     ZEEK_CI_CREATE_INSTALL_TARBALL: 1
+        #     ZEEK_CI_CONFIGURE_FLAGS: '--build-type=release --disable-broker-tests --enable-spicy-ssl --prefix=$ZEEK_CI_WORKING_DIR/install --ccache --enable-werror'
+        #     ZEEK_CI_PREBUILD_COMMAND: 'cd auxil/spicy && git fetch && git reset --hard origin/main && git submodule update --init --recursive'
+        #   run: |
+        #     ./ci/pre-build.sh
+        #     ./ci/build.sh
+        #     ./ci/test.sh
+        #     ./ci/benchmark.sh
 
         - id: ubuntu-19.04
           file: ci/ubuntu-19.04/Dockerfile

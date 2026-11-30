@@ -35,12 +35,6 @@ redef have_full_data = F;
 @endif
 
 @if ( Cluster::local_node_type() == Cluster::MANAGER )
-# The manager propagates remove_indicator() to workers.
-event remove_indicator(item: Item)
-	{
-	Cluster::publish(Cluster::worker_topic, remove_indicator, item);
-	}
-
 # Handling of new worker nodes.
 event Cluster::node_up(name: string, id: string)
 	{
@@ -89,6 +83,15 @@ event Intel::insert_item(item: Intel::Item) &priority=5
 event Intel::remove_item(item: Item, purge_indicator: bool) &priority=5
 	{
 	remove(item, purge_indicator);
+	}
+
+# The manager propagates remove_indicator() to workers, after flushing
+# the new_indicators queue. This assumes that removals are far less
+# frequent than additions.
+event remove_indicator(item: Item)
+	{
+	batch_queue_flush(new_indicators_bq);
+	Cluster::publish(Cluster::worker_topic, remove_indicator, item);
 	}
 
 # Handling of match triggered by remote node.

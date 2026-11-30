@@ -6,8 +6,8 @@
 # @TEST-EXEC: btest-bg-run manager  ZEEKPATH=$ZEEKPATH:.. CLUSTER_NODE=manager  zeek -b %INPUT
 # @TEST-EXEC: btest-bg-run worker-1 ZEEKPATH=$ZEEKPATH:.. CLUSTER_NODE=worker-1 zeek -b %INPUT
 # @TEST-EXEC: btest-bg-wait 30
-# @TEST-EXEC: TEST_DIFF_CANONIFIER=$SCRIPTS/diff-sort btest-diff manager/.stdout
-# @TEST-EXEC: TEST_DIFF_CANONIFIER=$SCRIPTS/diff-sort btest-diff worker-1/.stdout
+# @TEST-EXEC: btest-diff manager/.stdout
+# @TEST-EXEC: btest-diff worker-1/.stdout
 # @TEST-EXEC: btest-diff manager/intel.log
 
 @load base/frameworks/intel
@@ -26,14 +26,18 @@ event test_worker()
 	Intel::seen([$host=10.10.10.10, $where=Intel::IN_ANYWHERE]);
 	}
 
+hook Intel::indicator_inserted(indicator: string, indicator_type: Intel::Type)
+	{
+	if ( Cluster::node == "worker-1" && indicator == "10.10.10.10" )
+		event test_worker();
+	}
+
 event test_manager()
 	{
 	Intel::remove([$indicator="192.168.0.1", $indicator_type=Intel::ADDR, $meta=[$source="source1"]]);
 	Intel::seen([$host=192.168.0.1, $where=Intel::IN_ANYWHERE]);
 	Intel::remove([$indicator="192.168.0.2", $indicator_type=Intel::ADDR, $meta=[$source="source1"]], T);
 	Intel::seen([$host=192.168.0.2, $where=Intel::IN_ANYWHERE]);
-
-	Broker::publish(Cluster::worker_topic, test_worker);
 	}
 
 event Cluster::Experimental::cluster_started()

@@ -20,7 +20,7 @@
 
 @load base/frameworks/notice/weird
 global nfs_ports: set[port] = { 2049/tcp, 2049/udp } &redef;
-redef PacketAnalyzer::checksum_validation = PacketAnalyzer::VALIDATION_OFF;
+redef PacketAnalyzer::checksum_policy = PacketAnalyzer::IGNORE;
 
 event zeek_init()
 	{

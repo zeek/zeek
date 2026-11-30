@@ -23,10 +23,10 @@ Breaking Changes
   still produce weirds and ``C``/``c`` flags in conn.log's history field. This also
   means that Zeek may analyze packets that the receiving endpoint drops.
 
-  Previously, the packets would not get analyzed. The new ``PacketAnalyzer::checksum_validation``
+  Previously, the packets would not get analyzed. The new ``PacketAnalyzer::checksum_policy``
   option restores the previous behavior:
 
-	redef PacketAnalyzer::checksum_validation = PacketAnalyzer::VALIDATION_ACTIVE;
+	redef PacketAnalyzer::checksum_policy = PacketAnalyzer::DROP_INVALID;
 
   ``ignore_checksums`` is now deprecated, see the "Deprecated Functionality" section
   for more details.
@@ -194,7 +194,7 @@ Deprecated Functionality
 - ``ignore_checksums`` is now deprecated, but ``-C`` will continue with its current
   behavior. If you set ``ignore_checksums``, use the new enum value:
 
-	redef PacketAnalyzer::checksum_validation = PacketAnalyzer::VALIDATION_OFF;
+	redef PacketAnalyzer::checksum_policy = PacketAnalyzer::IGNORE;
 
 Security Fixes
 --------------

@@ -94,10 +94,9 @@ void UDPAnalyzer::DeliverPacket(Connection* c, double t, bool is_orig, int remai
 
     int chksum = up->uh_sum;
 
-    auto validate_checksum = ! run_state::current_pkt->l4_checksummed &&
-                             zeek::detail::checksum_validation != BifEnum::PacketAnalyzer::VALIDATION_OFF &&
-                             ! GetIgnoreChecksumsNets()->Contains(ip->IPHeaderSrcAddr()) && remaining >= len &&
-                             pkt->len <= pkt->cap_len;
+    auto validate_checksum =
+        ! run_state::current_pkt->l4_checksummed && zeek::detail::checksum_policy != BifEnum::PacketAnalyzer::IGNORE &&
+        ! GetIgnoreChecksumsNets()->Contains(ip->IPHeaderSrcAddr()) && remaining >= len && pkt->len <= pkt->cap_len;
 
     constexpr auto vxlan_len = 8;
     constexpr auto eth_len = 14;
@@ -129,7 +128,7 @@ void UDPAnalyzer::DeliverPacket(Connection* c, double t, bool is_orig, int remai
 
         if ( bad ) {
             adapter->HandleBadChecksum(is_orig);
-            if ( zeek::detail::checksum_validation == BifEnum::PacketAnalyzer::VALIDATION_ACTIVE ) {
+            if ( zeek::detail::checksum_policy == BifEnum::PacketAnalyzer::DROP_INVALID ) {
                 adapter->TapPacket(pkt, PacketAction::Skip, SkipReason::BadChecksum);
                 return;
             }

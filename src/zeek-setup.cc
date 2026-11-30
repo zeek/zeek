@@ -1026,15 +1026,15 @@ SetupResult setup(int argc, char** argv, Options* zopts) {
     }
 
     if ( options.ignore_checksums ) {
-        const auto& checksum_validation_id = global_scope()->Find("PacketAnalyzer::checksum_validation");
+        const auto& checksum_policy_id = global_scope()->Find("PacketAnalyzer::checksum_policy");
         const auto& ignore_checksums_id = global_scope()->Find("ignore_checksums");
 
-        if ( ! checksum_validation_id || ! ignore_checksums_id )
+        if ( ! checksum_policy_id || ! ignore_checksums_id )
             reporter->InternalError("Script-level checksum validation IDs not defined");
 
-        checksum_validation_id->SetVal(
-            BifType::Enum::PacketAnalyzer::ChecksumValidation->GetEnumVal(BifEnum::PacketAnalyzer::VALIDATION_OFF));
-        checksum_validation = BifEnum::PacketAnalyzer::VALIDATION_OFF;
+        checksum_policy_id->SetVal(
+            BifType::Enum::PacketAnalyzer::ChecksumPolicy->GetEnumVal(BifEnum::PacketAnalyzer::IGNORE));
+        checksum_policy = BifEnum::PacketAnalyzer::IGNORE;
 
         // Also set the old script value in case anything relies on it
         ignore_checksums_id->SetVal(zeek::val_mgr->True());

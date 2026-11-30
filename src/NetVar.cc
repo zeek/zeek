@@ -107,7 +107,7 @@ double watchdog_interval;
 
 int max_timer_expires;
 
-zeek::BifEnum::PacketAnalyzer::ChecksumValidation checksum_validation;
+zeek::BifEnum::PacketAnalyzer::ChecksumPolicy checksum_policy;
 
 int partial_connection_ok;
 int tcp_SYN_ack_ok;
@@ -247,12 +247,12 @@ void init_builtin_types() {
 void init_net_var() {
     bif_init_net_var();
 
-    checksum_validation = static_cast<BifEnum::PacketAnalyzer::ChecksumValidation>(
-        id::find_val("PacketAnalyzer::checksum_validation")->AsEnum());
+    checksum_policy =
+        static_cast<BifEnum::PacketAnalyzer::ChecksumPolicy>(id::find_val("PacketAnalyzer::checksum_policy")->AsEnum());
 
     // Prefer the ignore_checksums bool if set
     if ( id::find_val("ignore_checksums")->AsBool() )
-        checksum_validation = BifEnum::PacketAnalyzer::VALIDATION_OFF;
+        checksum_policy = BifEnum::PacketAnalyzer::IGNORE;
 
     partial_connection_ok = id::find_val("partial_connection_ok")->AsBool();
     tcp_SYN_ack_ok = id::find_val("tcp_SYN_ack_ok")->AsBool();

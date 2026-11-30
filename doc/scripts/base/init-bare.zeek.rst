@@ -193,7 +193,7 @@ Redefinable Options
                                                                                                                     before Zeek forcefully removes the oldest.
 :zeek:id:`POP3::max_unknown_client_commands`: :zeek:type:`count` :zeek:attr:`&redef`                                How many invalid commands a POP3 client may use
                                                                                                                     before Zeek starts raising analyzer violations.
-:zeek:id:`PacketAnalyzer::checksum_validation`: :zeek:type:`PacketAnalyzer::ChecksumValidation` :zeek:attr:`&redef` Sets Zeek's checksum validation behavior.
+:zeek:id:`PacketAnalyzer::checksum_policy`: :zeek:type:`PacketAnalyzer::ChecksumPolicy` :zeek:attr:`&redef`         Sets how Zeek handles checksums.
 :zeek:id:`Pcap::bufsize`: :zeek:type:`count` :zeek:attr:`&redef`                                                    Number of Mbytes to provide as buffer space when capturing from live
                                                                                                                     interfaces.
 :zeek:id:`Pcap::bufsize_offline_bytes`: :zeek:type:`count` :zeek:attr:`&redef`                                      Number of bytes to use for buffering file read operations when reading
@@ -2066,23 +2066,23 @@ Redefinable Options
 
    Setting this value to 0 removes the limit.
 
-.. zeek:id:: PacketAnalyzer::checksum_validation
+.. zeek:id:: PacketAnalyzer::checksum_policy
    :source-code: base/init-bare.zeek 7110 7110
 
-   :Type: :zeek:type:`PacketAnalyzer::ChecksumValidation`
+   :Type: :zeek:type:`PacketAnalyzer::ChecksumPolicy`
    :Attributes: :zeek:attr:`&redef`
-   :Default: ``PacketAnalyzer::VALIDATION_REPORT``
+   :Default: ``PacketAnalyzer::REPORT_INVALID``
 
-   Sets Zeek's checksum validation behavior. There are three levels:
+   Sets how Zeek handles checksums. There are three policies:
 
-   ``VALIDATION_ACTIVE`` will drop all packets with invalid checksums, causing
+   ``DROP_INVALID`` will drop all packets with invalid checksums, causing
    them to not get analyzed.
 
-   ``VALIDATION_REPORT`` will still compute checksums and report if they're
+   ``REPORT_INVALID`` will still compute checksums and report if they're
    correct, but continue analysis. This may cause Zeek to analyze traffic that
    gets dropped by the endpoint.
 
-   ``VALIDATION_OFF`` will skip computing checksums entirely, instead analyzing
+   ``IGNORE`` will skip computing checksums entirely, instead analyzing
    all traffic regardless.
 
    If :zeek:see:`ignore_checksums` is set to true, then this value is ignored.
@@ -2950,7 +2950,7 @@ Redefinable Options
    :source-code: base/init-bare.zeek 1789 1789
 
    :Type: :zeek:type:`bool`
-   :Attributes: :zeek:attr:`&redef` :zeek:attr:`&deprecated` = *"Remove in 10.1: Use PacketAnalyzer::checksum_validation = PacketAnalyzer::VALIDATION_OFF to ignore checksums"*
+   :Attributes: :zeek:attr:`&redef` :zeek:attr:`&deprecated` = *"Remove in v10.1: Use PacketAnalyzer::checksum_policy = PacketAnalyzer::IGNORE to ignore checksums"*
    :Default: ``F``
 
    If true, don't verify checksums at all. This saves the cost of computing

@@ -16,7 +16,7 @@ ZEEK_EXTERN_DATA double watchdog_interval;
 
 ZEEK_EXTERN_DATA int max_timer_expires;
 
-ZEEK_EXTERN_DATA zeek::BifEnum::PacketAnalyzer::ChecksumValidation checksum_validation;
+ZEEK_EXTERN_DATA zeek::BifEnum::PacketAnalyzer::ChecksumPolicy checksum_policy;
 
 ZEEK_EXTERN_DATA int partial_connection_ok;
 ZEEK_EXTERN_DATA int tcp_SYN_ack_ok;

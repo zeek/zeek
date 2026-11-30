@@ -50,7 +50,7 @@ event ChecksumOffloading::check()
 			bad_checksum_msg += "UDP";
 			}
 
-		local message = fmt("Your %s invalid %s checksums, most likely from NIC checksum offloading.  Zeek still analyzes these packets unless 'PacketAnalyzer::checksum_validation' is set to 'PacketAnalyzer::VALIDATION_ACTIVE'.  To skip checksum validation entirely, use the -C command-line option or set the 'PacketAnalyzer::checksum_validation' variable to 'PacketAnalyzer::VALIDATION_OFF'.  Alternatively, disable checksum offloading by the network adapter to ensure Zeek analyzes the actual checksums that are transmitted.", packet_src, bad_checksum_msg);
+		local message = fmt("Your %s invalid %s checksums, most likely from NIC checksum offloading.  Zeek still analyzes these packets unless 'PacketAnalyzer::checksum_policy' is set to 'PacketAnalyzer::DROP_INVALID'.  To skip checksum validation entirely, use the -C command-line option or set the 'PacketAnalyzer::checksum_policy' variable to 'PacketAnalyzer::IGNORE'.  Alternatively, disable checksum offloading by the network adapter to ensure Zeek analyzes the actual checksums that are transmitted.", packet_src, bad_checksum_msg);
 		Reporter::warning(message);
 		done = T;
 		}

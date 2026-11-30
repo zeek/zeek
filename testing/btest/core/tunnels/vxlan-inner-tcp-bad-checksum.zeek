@@ -10,7 +10,7 @@
 @load base/protocols/conn
 @load base/frameworks/notice/weird
 
-redef PacketAnalyzer::checksum_validation = PacketAnalyzer::VALIDATION_ACTIVE;
+redef PacketAnalyzer::checksum_policy = PacketAnalyzer::DROP_INVALID;
 
 event vxlan_packet(c: connection, inner: pkt_hdr, vni: count)
 	{

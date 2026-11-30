@@ -1786,7 +1786,7 @@ const UDP_ACTIVE = 1;	##< Endpoint has sent something.
 ## of the IPv4 header are also accepted, and the capture-length is used instead.
 ## The total-length field is commonly set to zero when the NIC segmentation
 ## offloading feature is enabled.
-const ignore_checksums = F &redef &deprecated="Remove in v10.1: Use PacketAnalyzer::checksum_validation = PacketAnalyzer::VALIDATION_OFF to ignore checksums";
+const ignore_checksums = F &redef &deprecated="Remove in v10.1: Use PacketAnalyzer::checksum_policy = PacketAnalyzer::IGNORE to ignore checksums";
 
 ## Checksums are ignored for all packets with a src address within this set of
 ## networks. Useful for cases where a host might be seeing packets collected
@@ -7094,20 +7094,20 @@ export {
 module PacketAnalyzer;
 
 export {
-	## Sets Zeek's checksum validation behavior. There are three levels:
+	## Sets how Zeek handles checksums. There are three policies:
 	##
-	## ``VALIDATION_ACTIVE`` will drop all packets with invalid checksums, causing
+	## ``DROP_INVALID`` will drop all packets with invalid checksums, causing
 	## them to not get analyzed.
 	##
-	## ``VALIDATION_REPORT`` will still compute checksums and report if they're
+	## ``REPORT_INVALID`` will still compute checksums and report if they're
 	## correct, but continue analysis. This may cause Zeek to analyze traffic that
 	## gets dropped by the endpoint.
 	##
-	## ``VALIDATION_OFF`` will skip computing checksums entirely, instead analyzing
+	## ``IGNORE`` will skip computing checksums entirely, instead analyzing
 	## all traffic regardless.
 	##
 	## If :zeek:see:`ignore_checksums` is set to true, then this value is ignored.
-	const checksum_validation: ChecksumValidation = VALIDATION_REPORT &redef;
+	const checksum_policy: ChecksumPolicy = REPORT_INVALID &redef;
 }
 
 module ZAM::Prof;

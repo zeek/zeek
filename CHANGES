@@ -1,3 +1,7 @@
+9.0.1-18 | 2026-11-30 19:03:23 +0000
+
+  * Bump `auxil/spicy` (Benjamin Bannier, Corelight)
+
 9.0.1-16 | 2026-11-19 18:02:00 +0000
 
   * CI: Only push docker images on main zeek repo (Tim Wojtulewicz, Corelight)

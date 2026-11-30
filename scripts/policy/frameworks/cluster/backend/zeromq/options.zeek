@@ -409,8 +409,9 @@ export {
 	##
 	## How long to wait before expiring information about
 	## subscriptions and hello messages from other
-	## nodes. These expirations trigger reporter warnings.
-	const hello_expiration: interval = 10sec &redef;
+	## nodes. These expirations trigger reporter warnings
+	## and usually indicate an error with the cluster.
+	const hello_expiration: interval = 60sec &redef;
 
 	## The topic prefix used for internal ZeroMQ specific communication.
 	##

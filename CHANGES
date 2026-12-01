@@ -1,3 +1,24 @@
+9.1.0-dev.702 | 2026-11-30 08:35:14 -0500
+
+  * GH-6134: ntp: Log only the current message type (Evan Typanski, Corelight)
+
+    Fixes #6134
+
+    Just make sure only the most recent message type gets logged to avoid
+    dupes. This deletes the others at high-priority so that ntp_message
+    remains useful for others.
+
+    Implemented with GPT-6.2 sol.
+
+  * ntp: Test stale records in mixed-mode logging (Evan Typanski, Corelight)
+
+    Done with GPT-6.2 sol in Codex. This is just the test, next commit will
+    be the fix.
+
+9.1.0-dev.699 | 2026-11-30 13:28:00 +0100
+
+  * doc/devel: Add a section about analyzer limits (Arne Welzel, Corelight)
+
 9.1.0-dev.696 | 2026-11-25 11:11:49 +0100
 
   * NTLM: decode an OEM string that is UTF-16LE text as UTF-16 (Gido822)

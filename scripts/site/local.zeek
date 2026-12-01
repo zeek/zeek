@@ -6,6 +6,12 @@
 # the creation of file IDs. Please change this to a hard to guess value.
 redef digest_salt = "Please change this value.";
 
+# Zeek 9.1 changed the default checksum behavior in Zeek to compute checksums,
+# but also report bad checksums via weirds and C/c in conn.log's history field.
+# Uncomment this line to return to the previous behavior, which drops the
+# packets with bad checksums:
+#redef PacketAnalyzer::checksum_policy=PacketAnalyzer::DROP_INVALID;
+
 # This script logs which scripts were loaded during each run.
 @load misc/loaded-scripts
 

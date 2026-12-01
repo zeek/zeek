@@ -119,6 +119,16 @@ New Functionality
   Studio easier. The file is named ``launch.vs.json.template`` to avoid overwriting any
   existing ``launch.vs.json`` file.
 
+- Added a new BiF ``x509_get_original_subject_name()`` returning the
+  subject distinguished name of a certificate as encoded in it.
+  Unlike the ``subject`` field of ``X509::Certificate``, it preserves
+  the original order of the DN components and returns non-ASCII
+  components as UTF-8 rather than binary escape sequences.
+
+- Added a new BiF ``x509_get_original_issuer_name()`` doing the same
+  for the issuer distinguished name, complementing the ``issuer``
+  field of ``X509::Certificate``.
+
 Changed Functionality
 ---------------------
 

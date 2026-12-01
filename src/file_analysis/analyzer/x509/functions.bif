@@ -908,7 +908,7 @@ function x509_get_original_subject_name%(cert: opaque of x509%): string
 		return zeek::make_intrusive<zeek::StringVal>("<invalid certificate>");
 		}
 
-	X509_NAME *subject = X509_get_subject_name(cert_x509);
+	const X509_NAME *subject = X509_get_subject_name(cert_x509);
 	if ( ! subject )
 		{
 		zeek::reporter->Error("Cannot get subject from the certificate");
@@ -975,7 +975,7 @@ function x509_get_original_issuer_name%(cert: opaque of x509%): string
 		return zeek::make_intrusive<zeek::StringVal>("<invalid certificate>");
 		}
 
-	X509_NAME *issuer = X509_get_issuer_name(cert_x509);
+	const X509_NAME *issuer = X509_get_issuer_name(cert_x509);
 	if ( ! issuer )
 		{
 		zeek::reporter->Error("Cannot get issuer from the certificate");

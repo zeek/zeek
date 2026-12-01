@@ -6,6 +6,15 @@
 # the creation of file IDs. Please change this to a hard to guess value.
 redef digest_salt = "Please change this value.";
 
+# Zeek has different behaviors when it sees invalid checksums, enumerated
+# in PacketAnalyzer::ChecksumPolicy. Change that here to completely ignore
+# checksums:
+#redef PacketAnalyzer::checksum_policy=PacketAnalyzer::IGNORE;
+#
+# Or, instead, report the associated weird(s) and connection history, but
+# still analyze the packets (may have a performance impact):
+#redef PacketAnalyzer::checksum_policy=PacketAnalyzer::REPORT_BAD;
+
 # This script logs which scripts were loaded during each run.
 @load misc/loaded-scripts
 

@@ -171,6 +171,13 @@ jobs:
             ./ci/build.sh
             ./ci/test.sh
 
+        - id: ubuntu-26.10
+          file: ci/ubuntu-26.10/Dockerfile
+          run: |
+            ./ci/pre-build.sh
+            ./ci/build.sh
+            ./ci/test.sh
+
         - id: ubuntu-26.04
           file: ci/ubuntu-26.04/Dockerfile
           run: |

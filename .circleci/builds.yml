@@ -75,6 +75,9 @@ parameters:
   ubuntu_26_04_image_version:
     type: string
     default: ""
+  ubuntu_26_10_image_version:
+    type: string
+    default: ""
 
 commands:
   clone_repo:
@@ -1034,6 +1037,10 @@ workflows:
           name: build-image-ubuntu-26.04
           docker_image_version: << pipeline.parameters.ubuntu_26_04_image_version >>
           << : *FILTER_IF_PR_NOT_FULL_CI
+      - create-build-image:
+          name: build-image-ubuntu-26.10
+          docker_image_version: << pipeline.parameters.ubuntu_26_10_image_version >>
+          << : *FILTER_IF_PR_NOT_FULL_CI
 
       - macos-build:
           name: macOS-xcode-27.2
@@ -1195,6 +1202,12 @@ workflows:
           docker_image: zeek/zeek-ci:ubuntu-26.04
           docker_image_version: << pipeline.parameters.ubuntu_26_04_image_version >>
           requires: [fetch-test-traces, build-image-ubuntu-26.04]
+          << : *FILTER_IF_PR_NOT_FULL_CI
+      - linux-build:
+          name: ubuntu-26.10
+          docker_image: zeek/zeek-ci:ubuntu-26.10
+          docker_image_version: << pipeline.parameters.ubuntu_26_10_image_version >>
+          requires: [fetch-test-traces, build-image-ubuntu-26.10]
           << : *FILTER_IF_PR_NOT_FULL_CI
       - linux-build:
           name: asan-sanitizer

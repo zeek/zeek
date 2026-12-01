@@ -2,6 +2,11 @@
 ##! have checksum offloading.  Load this script to receive a notice if it's
 ##! likely that checksum offload effects are being seen on a live interface or
 ##! in a packet trace file.
+##!
+##! If :zeek:see:`PacketAnalyzer::checksum_policy` is
+##! ``PacketAnalyzer::AUTO``, this script also switches the checksum policy
+##! to ``PacketAnalyzer::IGNORE`` when it detects checksum offloading, or to
+##! ``PacketAnalyzer::DROP_INVALID`` when it does not.
 
 @load base/frameworks/notice
 
@@ -57,6 +62,13 @@ function check_offloading(final: bool)
 	     bad_tcp_checksum_pct > bad_checksum_threshold ||
 	     bad_udp_checksum_pct > bad_checksum_threshold )
 		{
+		if ( PacketAnalyzer::checksum_policy == PacketAnalyzer::AUTO )
+			{
+			PacketAnalyzer::__set_checksum_policy(PacketAnalyzer::IGNORE);
+			done = T;
+			return;
+			}
+
 		local packet_src = reading_traces() ? "trace file likely has" : "interface is likely receiving";
 		local bad_checksum_msg = (bad_ip_checksum_pct > 0.0) ? "IP" : "";
 		if ( bad_tcp_checksum_pct > 0.0 )
@@ -74,6 +86,12 @@ function check_offloading(final: bool)
 
 		local message = fmt("Your %s invalid %s checksums, most likely from NIC checksum offloading.  Zeek still analyzes these packets unless 'PacketAnalyzer::checksum_policy' is set to 'PacketAnalyzer::DROP_INVALID'.  To skip checksum validation entirely, use the -C command-line option or set the 'PacketAnalyzer::checksum_policy' variable to 'PacketAnalyzer::IGNORE'.  Alternatively, disable checksum offloading by the network adapter to ensure Zeek analyzes the actual checksums that are transmitted.", packet_src, bad_checksum_msg);
 		Reporter::warning(message);
+		done = T;
+		}
+	else if ( PacketAnalyzer::checksum_policy == PacketAnalyzer::AUTO && ! final )
+		{
+		# No offloading, so invalid checksums are likely real.
+		PacketAnalyzer::__set_checksum_policy(PacketAnalyzer::DROP_INVALID);
 		done = T;
 		}
 	}

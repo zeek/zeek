@@ -66,6 +66,8 @@ This release fixes the following bugs:
   configurable value, ``Cluster::max_websocket_client_subscriptions``, defaulting to 1000.
   Setting ``Cluster::max_websocket_client_subscriptions`` to 0 removes this limit.
 
+- Spicy was updated to v1.17.1.
+
 Zeek 9.0.1
 ==========
 

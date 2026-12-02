@@ -1042,8 +1042,7 @@ private:
     }
 
     // Maps a hash to the appropriate n-bit table bucket.
-    int BucketByHash(detail::hash_t h, int bit) const {
-        ASSERT(bit >= 0);
+    int BucketByHash(detail::hash_t h, uint32_t bit) const {
         if ( ! bit )
             return 0; //<< >> breaks on  64.
 
@@ -1053,7 +1052,7 @@ private:
         detail::hash_t hash = FibHash(h);
 #endif
 
-        int m = 64 - bit;
+        unsigned int m = 64 - bit;
         hash <<= m;
         hash >>= m;
 

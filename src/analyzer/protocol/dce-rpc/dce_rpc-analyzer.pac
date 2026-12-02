@@ -1,7 +1,8 @@
 
 refine connection DCE_RPC_Conn += {
 	%member{
-		map<uint16, uint16> cont_id_opnum_map;
+		using ContextCallId = std::pair<uint16_t, uint32_t>;
+		std::map<ContextCallId, uint16_t> context_call_id_opnum_map;
 		uint64 fid;
 	%}
 
@@ -15,14 +16,37 @@ refine connection DCE_RPC_Conn += {
 		return true;
 		%}
 
-	function get_cont_id_opnum_map(cont_id: uint16): uint16
+	# Return the opnum for the (context_id, call_id) tuple and delete it from the map. Returns 0xFFFF if unknown.
+	function pop_context_call_id_opnum(context_id: uint16, call_id: uint32): uint16
 		%{
-		return cont_id_opnum_map[cont_id];
+		auto it = context_call_id_opnum_map.find({context_id, call_id});
+		if ( it == context_call_id_opnum_map.end() )
+			{
+			std::string addl = zeek::util::fmt("context_id=%" PRIu16 " call_id=%" PRIu32, context_id, call_id);
+			zeek_analyzer()->Weird("dce_rpc_missing_opnum", addl.c_str());
+
+			// Becomes unknown-65535 in the dce_rpc.log
+			return 0xFFFF;
+			}
+
+		uint16_t opnum = it->second;
+		context_call_id_opnum_map.erase(it);
+
+		return opnum;
 		%}
 
-	function set_cont_id_opnum_map(cont_id: uint16, opnum: uint16): bool
+	# Set the opnum for the context_id, call_id tuple.
+	function set_context_call_id_opnum(context_id: uint16, call_id: uint32, opnum: uint16): bool
 		%{
-		cont_id_opnum_map[cont_id] = opnum;
+		if ( zeek::BifConst::DCE_RPC::max_opnum_map_size > 0 && context_call_id_opnum_map.size() >= zeek::BifConst::DCE_RPC::max_opnum_map_size )
+			{
+			zeek_analyzer()->LimitReachedWeird("dce_rpc_max_opnum_map_size_exceeded",
+			                                    context_call_id_opnum_map.size(),
+			                                    zeek::BifConst::DCE_RPC::max_opnum_map_size);
+			context_call_id_opnum_map.clear();
+			}
+
+		context_call_id_opnum_map[{context_id, call_id}] = opnum;
 		return true;
 		%}
 
@@ -113,7 +137,8 @@ refine connection DCE_RPC_Conn += {
 
 	function process_dce_rpc_request(req: DCE_RPC_Request): bool
 		%{
-		int context_id = ${req.request_header.context_id};
+		uint16_t context_id = ${req.request_header.context_id};
+		uint32_t call_id = ${req.request_header.h.call_id};
 		int opnum = ${req.request_header.opnum};
 
 		if ( dce_rpc_request )
@@ -134,20 +159,23 @@ refine connection DCE_RPC_Conn += {
 			                                  opnum,
 			                                  binpac::to_stringval(${req.stub}));
 
-		set_cont_id_opnum_map(context_id, opnum);
+		set_context_call_id_opnum(context_id, call_id, opnum);
 		return true;
 		%}
 
 	function process_dce_rpc_response(resp: DCE_RPC_Response): bool
 		%{
-		int context_id = ${resp.response_header.context_id};
+		uint16_t context_id = ${resp.response_header.context_id};
+		uint32_t call_id = ${resp.response_header.h.call_id};
+		uint16_t opnum = pop_context_call_id_opnum(context_id, call_id);
+
 		if ( dce_rpc_response )
 			{
 			zeek::BifEvent::enqueue_dce_rpc_response(zeek_analyzer(),
 			                                   zeek_analyzer()->Conn(),
 			                                   fid,
 			                                   context_id,
-			                                   get_cont_id_opnum_map(context_id),
+			                                   opnum,
 			                                   ${resp.stub}.length());
 			}
 
@@ -156,12 +184,51 @@ refine connection DCE_RPC_Conn += {
 			                                   zeek_analyzer()->Conn(),
 			                                   fid,
 			                                   context_id,
-			                                   get_cont_id_opnum_map(context_id),
+			                                   opnum,
 			                                   binpac::to_stringval(${resp.stub}));
 
 		return true;
 		%}
 
+	function process_dce_rpc_fault(fault: DCE_RPC_Fault): bool
+		%{
+		uint16_t context_id = ${fault.fault_header.context_id};
+		uint32_t call_id = ${fault.fault_header.h.call_id};
+		uint16_t opnum = pop_context_call_id_opnum(context_id, call_id);
+		uint32_t status = ${fault.fault_header.status};
+
+		if ( status != 0 && ${fault.stub}.length() > 0)
+			{
+			// According to the spec:
+			//  If a non-zero value is present, no stub data is allowed.
+			std::string addl = zeek::util::fmt("status=0x%" PRIx32 " length=%d", status, ${fault.stub}.length());
+			zeek_analyzer()->Weird("dce_rpc_fault_status_and_stub", addl.c_str());
+			}
+
+		if ( dce_rpc_fault )
+			{
+			zeek::BifEvent::enqueue_dce_rpc_fault(zeek_analyzer(),
+			                                      zeek_analyzer()->Conn(),
+			                                      fid,
+			                                      context_id,
+			                                      opnum,
+			                                      status,
+			                                      ${fault.stub}.length());
+			}
+
+		if ( dce_rpc_fault_stub )
+			{
+			zeek::BifEvent::enqueue_dce_rpc_fault_stub(zeek_analyzer(),
+			                                           zeek_analyzer()->Conn(),
+			                                           fid,
+			                                           context_id,
+			                                           opnum,
+			                                           status,
+			                                           binpac::to_stringval(${fault.stub}));
+			}
+
+		return true;
+		%}
 };
 
 refine typeattr DCE_RPC_PDU += &let {
@@ -193,4 +260,8 @@ refine typeattr DCE_RPC_Request += &let {
 
 refine typeattr DCE_RPC_Response += &let {
 	proc = $context.connection.process_dce_rpc_response(this);
+};
+
+refine typeattr DCE_RPC_Fault += &let {
+	proc = $context.connection.process_dce_rpc_fault(this);
 };

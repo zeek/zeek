@@ -199,6 +199,9 @@ Changed Functionality
   Zeek's threads, including those of bundled libraries, now get 8 MiB as they
   typically do with glibc.
 
+- Two new events were added to the DCE-RPC analyzer: ``dce_rpc_fault()`` and ``dce_rpc_fault_stub()``
+  for when the DCE-RPC parser encounters a fault PDU.
+
 Deprecated Functionality
 ------------------------
 

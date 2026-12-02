@@ -6278,6 +6278,13 @@ export {
 	##
 	## Setting this variable to 0 disables the limit.
 	const max_frag_data = 1024 * 1024 &redef;
+
+	## The maximum number of context_id and call_id tuples to keep in the
+	## DCE_RPC analyzer to determine the operation number belonging to
+	## a response. Once this limit is reached, the map is cleared.
+	##
+	## Setting this variable to 0 disables the limit.
+	const max_opnum_map_size = 1000 &redef;
 }
 
 module NCP;

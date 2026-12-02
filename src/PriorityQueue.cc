@@ -8,10 +8,12 @@
 
 namespace zeek::detail {
 
-PriorityQueue::PriorityQueue(int initial_size) : max_heap_size(initial_size) { heap = new PQ_Element*[max_heap_size]; }
+PriorityQueue::PriorityQueue(std::size_t initial_size) : max_heap_size(initial_size) {
+    heap = new PQ_Element*[max_heap_size];
+}
 
 PriorityQueue::~PriorityQueue() {
-    for ( int i = 0; i < heap_size; ++i )
+    for ( std::size_t i = 0; i < heap_size; ++i )
         delete heap[i];
 
     delete[] heap;
@@ -62,9 +64,9 @@ bool PriorityQueue::Add(PQ_Element* e) {
         return true;
 }
 
-bool PriorityQueue::Resize(int new_size) {
+bool PriorityQueue::Resize(std::size_t new_size) {
     PQ_Element** tmp = new PQ_Element*[new_size];
-    for ( int i = 0; i < max_heap_size; ++i )
+    for ( std::size_t i = 0; i < max_heap_size; ++i )
         tmp[i] = heap[i];
 
     delete[] heap;
@@ -75,22 +77,22 @@ bool PriorityQueue::Resize(int new_size) {
     return heap != nullptr;
 }
 
-void PriorityQueue::BubbleUp(int bin) {
+void PriorityQueue::BubbleUp(std::size_t bin) {
     if ( bin == 0 )
         return;
 
-    int p = Parent(bin);
+    std::size_t p = Parent(bin);
     if ( heap[p]->Time() > heap[bin]->Time() ) {
         Swap(p, bin);
         BubbleUp(p);
     }
 }
 
-void PriorityQueue::BubbleDown(int bin) {
+void PriorityQueue::BubbleDown(std::size_t bin) {
     double v = heap[bin]->Time();
 
-    int l = LeftChild(bin);
-    int r = RightChild(bin);
+    std::size_t l = LeftChild(bin);
+    std::size_t r = RightChild(bin);
 
     if ( l >= heap_size )
         return; // No children.

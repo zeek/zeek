@@ -755,7 +755,7 @@ bool cluster_publish_table(const std::string& topic, const TableVal& table_val, 
     tcinfos->Reserve(std::min(dict->Length() - published, batch_size));
 
     for ( const auto& tve : *dict ) {
-        ListValPtr index = table_val.RecreateIndex(*tve.GetHashKey());
+        ListValPtr index = table_val.RecreateIndex(tve.BorrowHashKey());
         auto tcinfo = helper.BuildChangeInfo(BifEnum::TABLE_ELEMENT_NEW, now, *index, tve.value->GetVal(),
                                              /*previous_value=*/nullptr);
 

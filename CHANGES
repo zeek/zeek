@@ -1,3 +1,81 @@
+9.1.0-dev.718 | 2026-12-01 14:54:28 -0800
+
+  * CI: add Ubuntu 26.10 (Christian Kreibich, Corelight)
+
+    Released on October 15.
+
+  * CI: drop Fedora 43, add Fedora 45 (Christian Kreibich, Corelight)
+
+    Fedora 45 came out on November 3.
+
+9.1.0-dev.715 | 2026-12-01 16:16:14 -0500
+
+  * DNP3: parse device attributes g0v196-v210 and g0v244, and in WRITEs (John B Joseph)
+
+    Group 0 variations 196-210 and 244 had no case arm, so their attribute
+    fell to the default arm (Default_Wrap -> Debug_Byte, a bytestring
+    &restofdata), which swallowed the rest of the fragment. The value never
+    reached dnp3_attribute_common and every later object in the fragment was
+    lost, with no weird and no analyzer violation. They now use
+    AttributeCommon on both sides, like 211-243.
+
+    Requests never dispatched group 0 objects, so a WRITE of an attribute
+    read its data type code and length as the next object header. Group 0
+    objects are now parsed in requests, but only for WRITE: a READ carries
+    the object header alone.
+
+    No new event: dnp3_attribute_common now fires for these.
+
+    Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+
+9.1.0-dev.713 | 2026-12-01 12:35:09 -0700
+
+  * GH-6127: HTTP: Do not instantiate the ZIP analyzer when it is disabled (soloclz)
+
+    The HTTP analyzer created a ZIP_Analyzer for every body with a gzip or
+    deflate Content-Encoding, even when Analyzer::ANALYZER_ZIP was disabled.
+    Check the ZIP component before creating the analyzer. When it is
+    disabled, deliver the body as is, the same way as for Brotli without
+    libbrotlidec.
+
+    Closes #6127
+
+9.1.0-dev.711 | 2026-12-01 19:10:24 +0100
+
+  * build(deps): bump github/codeql-action/upload-sarif (dependabot[bot])
+
+    Bumps [github/codeql-action/upload-sarif](https://github.com/github/codeql-action) from 4.39.4 to 4.39.5.
+    - [Release notes](https://github.com/github/codeql-action/releases)
+    - [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+    - [Commits](https://github.com/github/codeql-action/compare/1bd86f2fdb4b86187fa4059f16f31a3202acc9ea...915412ff23e8b7659517e607487dbeae018f2934)
+
+    ---
+    updated-dependencies:
+    - dependency-name: github/codeql-action/upload-sarif
+      dependency-version: 4.39.5
+      dependency-type: direct:production
+      update-type: version-update:semver-patch
+    ...
+
+    Signed-off-by: dependabot[bot] <support@github.com>
+
+9.1.0-dev.707 | 2026-12-01 17:19:35 +0100
+
+  * x509: const qualify X509_NAME variables (Arne Welzel, Corelight)
+
+    Grumble, fixup for 8d739d0bd99415b0444bde1d1ff078605fbc3f39. It broke
+    the CircleCI macOS-xcode-27.2 build.
+
+9.1.0-dev.705 | 2026-12-01 15:17:01 +0100
+
+  * Expose new functions to retrieve original X.509 distinguished names (eb-anssi)
+
+    Expose the subject and issuer distinguished names as encoded
+    in the certificate, preserving the original DN components
+    order and UTF-8 encoding.
+
+    Add tests and improve error handling.
+
 9.1.0-dev.702 | 2026-11-30 08:35:14 -0500
 
   * GH-6134: ntp: Log only the current message type (Evan Typanski, Corelight)

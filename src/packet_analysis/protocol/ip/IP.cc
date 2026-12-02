@@ -138,7 +138,6 @@ bool IPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet) 
     if ( discarder && discarder->NextPacket(packet->ip_hdr, total_len, len) )
         return false;
 
-    zeek::detail::FragReassembler* f = nullptr;
 
     // Store this off so that it can be reset back to the original value before returning from
     // this method.
@@ -157,13 +156,25 @@ bool IPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet) 
                 return false;
         }
         else {
-            f = zeek::detail::fragment_mgr->NextFragment(run_state::processing_start_time, packet->ip_hdr,
+            zeek::detail::FragReassembler* f =
+                zeek::detail::fragment_mgr->NextFragment(run_state::processing_start_time, packet->ip_hdr,
                                                          packet->data + hdr_size);
             std::shared_ptr<IP_Hdr> ih = f->ReassembledPkt();
 
             if ( ! ih )
                 // It didn't reassemble into anything yet.
                 return true;
+
+            // We fully reassembled a fragment, so remove the FragReassembler
+            // instance from the manager's map. This is done to avoid re-using
+            // the very same completed reassembler when there's tunneled
+            // fragmented packets that match the same (src, dst, id).
+            //
+            // Note that mixing fragmented IP packets with the same key across
+            // tunnel depths is most likely unwanted. There's an open issue
+            // to make fragment reassembly ConnKey aware: #4871
+            zeek::detail::fragment_mgr->Remove(f);
+            f = nullptr;
 
             ip4 = ih->IP4_Hdr();
 
@@ -186,7 +197,6 @@ bool IPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet) 
 
             if ( ip_hdr_len > total_len ) {
                 Weird("invalid_IP_header_size", packet);
-                zeek::detail::fragment_mgr->Remove(f);
                 return false;
             }
 
@@ -195,8 +205,6 @@ bool IPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet) 
             packet->len = packet->cap_len;
         }
     }
-
-    zeek::detail::FragReassemblerTracker frt(f);
 
     // We stop building the chain when seeing IPPROTO_ESP so if it's
     // there, it's always the last.
@@ -280,9 +288,6 @@ bool IPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet) 
         // that, it'll report a Weird.
         return_val = ForwardPacket(len, data, packet, proto);
     }
-
-    if ( f )
-        f->DeleteTimer();
 
     packet->cap_len = orig_cap_len;
     return return_val;

@@ -940,8 +940,48 @@ Functions
                 x509_ocsp_ext_signed_certificate_timestamp
                 x509_verify
 
+.. zeek:id:: x509_get_original_subject_name
+   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 124 124
+
+   :Type: :zeek:type:`function` (cert: :zeek:type:`opaque` of x509) : :zeek:type:`string`
+
+   Get an accurate string representation of the subject’s distinguished name from
+   the given certificate. Unlike the value stored in the subject field of the
+   :zeek:see:`X509::Certificate` record, this representation preserves the order of the
+   distinguished name components as they appear in the certificate's ASN.1 structure,
+   rather than sorting them according to :rfc:`2253`. It also correctly extracts UTF-8 name
+   components instead of producing binary escape sequences for non ASCII names.
+
+
+   :param cert: The X509 certificate opaque handle.
+
+
+   :returns: The subject's distinguished name string as seen in the certificate.
+
+   .. zeek:see:: x509_subject_name_hash
+
+.. zeek:id:: x509_get_original_issuer_name
+   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 139 139
+
+   :Type: :zeek:type:`function` (cert: :zeek:type:`opaque` of x509) : :zeek:type:`string`
+
+   Get an accurate string representation of the issuer’s distinguished name from
+   the given certificate. Unlike the value stored in the issuer field of the
+   :zeek:see:`X509::Certificate` record, this representation preserves the order of the
+   distinguished name components as they appear in the certificate's ASN.1 structure,
+   rather than sorting them according to :rfc:`2253`. It also correctly extracts UTF-8 name
+   components instead of producing binary escape sequences for non ASCII names.
+
+
+   :param cert: The X509 certificate opaque handle.
+
+
+   :returns: The issuer's name string as seen in the certificate.
+
+   .. zeek:see:: x509_issuer_name_hash
+
 .. zeek:id:: x509_subject_name_hash
-   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 123 123
+   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 153 153
 
    :Type: :zeek:type:`function` (cert: :zeek:type:`opaque` of x509, hash_alg: :zeek:type:`count`) : :zeek:type:`string`
 
@@ -962,7 +1002,7 @@ Functions
                 x509_verify sct_verify
 
 .. zeek:id:: x509_issuer_name_hash
-   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 137 137
+   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 167 167
 
    :Type: :zeek:type:`function` (cert: :zeek:type:`opaque` of x509, hash_alg: :zeek:type:`count`) : :zeek:type:`string`
 
@@ -983,7 +1023,7 @@ Functions
                 x509_verify sct_verify
 
 .. zeek:id:: x509_spki_hash
-   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 151 151
+   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 181 181
 
    :Type: :zeek:type:`function` (cert: :zeek:type:`opaque` of x509, hash_alg: :zeek:type:`count`) : :zeek:type:`string`
 
@@ -1004,7 +1044,7 @@ Functions
                 x509_verify sct_verify
 
 .. zeek:id:: x509_set_certificate_cache
-   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 170 170
+   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 200 200
 
    :Type: :zeek:type:`function` (tbl: :zeek:type:`string_any_table`) : :zeek:type:`bool`
 
@@ -1029,7 +1069,7 @@ Functions
    .. zeek:see:: x509_set_certificate_cache_hit_callback
 
 .. zeek:id:: x509_set_certificate_cache_hit_callback
-   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 184 184
+   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 214 214
 
    :Type: :zeek:type:`function` (f: :zeek:type:`string_any_file_hook`) : :zeek:type:`bool`
 
@@ -1048,7 +1088,7 @@ Functions
    .. zeek:see:: x509_set_certificate_cache
 
 .. zeek:id:: x509_check_hostname
-   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 200 200
+   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 230 230
 
    :Type: :zeek:type:`function` (hostname: :zeek:type:`string`, certname: :zeek:type:`string`) : :zeek:type:`bool`
 
@@ -1070,7 +1110,7 @@ Functions
    .. zeek:see:: x509_check_cert_hostname
 
 .. zeek:id:: x509_check_cert_hostname
-   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 218 218
+   :source-code: base/bif/plugins/Zeek_X509.functions.bif.zeek 248 248
 
    :Type: :zeek:type:`function` (cert_opaque: :zeek:type:`opaque` of x509, hostname: :zeek:type:`string`) : :zeek:type:`string`
 

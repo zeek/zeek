@@ -32,6 +32,7 @@ extend-ignore-re = [
     "\\(ZAMOpType ot\\)",
     "exat", # Redis expire at
     "EXAT",
+    "countr",
 
     # News stuff
     "SupressWeirds.*deprecated",

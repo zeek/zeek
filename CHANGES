@@ -1,3 +1,132 @@
+9.0.2 | 2026-12-02 16:43:43 +0000
+
+  * Update zeek-testing-private commit hash (Tim Wojtulewicz, Corelight)
+
+  * Add NEWS entry for Spicy bump (Tim Wojtulewicz, Corelight)
+
+  * Update NEWS for 9.0.2 security patches (Tim Wojtulewicz, Corelight)
+
+  * Val/BuildVal: Handle exceptions from std::stod() for intervals (Arne Welzel, Corelight)
+
+    The call to std::stod() would throw when parsing invalid or out of range
+    values and could crash Zeek. Handle the exceptions and add a few tests.
+    Also handle empty input as error, not 0 sec.
+
+    Reported by dekai@tridentsecurity.io, thanks!
+
+  * Regenerate docs for 9.0.2 security patches (Tim Wojtulewicz, Corelight)
+
+  * DCE-RPC: Implement basic fault PDU support (Arne Welzel, Corelight)
+
+    A server may reply with a fault PDU for which we want to pop the opnum
+    from the map. There's a bunch of more PDUs we don't implement, but this
+    one may legitimately come from the server in response to a request.
+
+    Adds dce_rpc_fault() and dce_rpc_fault_stub() events aligning with the
+    existing request/response events. Does not modify dce-rpc/main.zeek
+    other than leaving a TODO for those.
+
+  * Update zeek-testing-private baseline for dce_rpc.log fixes (Arne Welzel, Corelight)
+
+  * DCE-RPC: Limit size of context_call_id_opnum_map tracking (Arne Welzel, Corelight)
+
+    Previously, this map stored at most 2^16 different values, so it was
+    bounded. Now that it's using the context_id, call_id tuple it may now
+    legitimately grow up to 2^48 values when seeing one-sided traffic with
+    varying call_id values. Introduce a limit behaving the same as the
+    existing SMB and DCE-RPC limits, clearing the whole table at once.
+
+    PCAP generator by Claude Sonnet 5.5, code and test by me.
+
+  * DCE-RPC: Fix overwriting opnum for pipelined call/operations (Arne Welzel, Corelight)
+
+    The DCE-RPC analyzer would track the opnum based on a requests
+    context_id. In the face of pipelined requests using the same context,
+    the opnum in the map would be overwritten with the latter request.
+
+    Fix this by keeping using the context_id, call_id tuple to store the
+    opnum instead. Return 0xFFFF when there was no opnum available. That
+    ends as unknown-65535 in the logs and hopefully distinct enough.
+
+    PCAP produced using Claude Sonnet 5.5. Code and test by me, reviewed
+    by the agent.
+
+    This was reported by dekai@tridentsecurity.io, thanks!
+
+  * Frag: Skip Unref() for non-owned FragReassembler instances (Arne Welzel, Corelight)
+
+    This was proposed in the original report and emphasized by Evan.
+
+  * Frag: Remove FragReassemblerTracker helper class (Arne Welzel, Corelight)
+
+    It's now unused, and we do have a more generic Deferred helper class
+    in utils these days, too.
+
+  * packet_analysis/IP: Prevent use-after-free of FragReassembler instance (Arne Welzel, Corelight)
+
+    When fragmented IP packets carry payload that represents a tunnel protocol
+    with more fragmented IP packets that reuse the same (src, dst, id) fragment
+    key, a use-after-free would happen in the outer AnalyzePacket() call due
+    to the inner AnalyzePacket() recursion freeing the FragReassembler that
+    the outer one is still referencing.
+
+    This seems all a bit accidental by keeping the FragReassembler instance
+    alive during the recursive call. Instead, remove it from the FragmentManager
+    once a packet is fully reassembled.
+
+    This was reported by Open AI through Corelight.
+
+  * SMTP: Do not guard cleanup on state in Undelivered() (Arne Welzel, Corelight)
+
+    Using the state variable to guard the cleanup means that if an unexpected
+    state is set, the mail and bdat instances would survive a gap, but that
+    wasn't intended. Switch to testing the mail variable instead.
+
+  * SMTP: Fix mail cleanup in BeginData() to use EndData() (Arne Welzel, Corelight)
+
+    This ensures that if the mail instance is removed, any existing BDAT
+    instance referencing it is removed first using the EndData() logic.
+
+    This fixes a use-after-free of the mail instance in scenarios where
+    BDAT is active and the BDAT instance outlived and later referenced
+    the deleted MIME_Mail instance. EndData() always deletes both, first
+    an active BDAT instance and the corresponding MIME_Mail instance
+    afterwards.
+
+    This was reported by Open AI through Corelight.
+
+  * btest/smtp: Add regression tests for bdat use-after-free (Arne Welzel, Corelight)
+
+    Created with Claude Opus 4.8 based on original report.
+
+  * Validate serialized hash opaque state (Evan Typanski, Corelight)
+
+    This just validates that the peer-supplied partial block count `num`
+    sense with the actual deserialized value. This would cause an underflow
+    in OpenSSL, then used as a buffer offset.
+
+    Written by GPT-5.5 with guidance.
+
+  * Add Broker hash opaque invalid-state tests (Evan Typanski, Corelight)
+
+    Generated by GPT-5.5. The baseline will get updated in the next commit
+
+    :)
+
+  * Validate serialized BitVector storage size (Evan Typanski, Corelight)
+
+    The block count and the logical bit counts should match, this just adds
+    the validation.
+
+    Assisted by GPT-6.1 sol, but it wrote a lot extra and I cut all but the
+    core of it.
+
+  * Add Broker bitvector inconsistent bits test (Evan Typanski, Corelight)
+
+    This will be fixed in the next commit. Written by GPT-5.5.
+
+  * Fix function shadowing issue with DTLS reassembler (Tim Wojtulewicz, Corelight)
+
 9.0.1-19 | 2026-11-30 19:14:04 +0000
 
   * Make core.pcap.filter-warning btest more resilient to output changes (Tim Wojtulewicz, Corelight)

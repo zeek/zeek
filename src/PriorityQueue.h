@@ -29,7 +29,7 @@ protected:
 
 class PriorityQueue {
 public:
-    explicit PriorityQueue(int initial_size = 16);
+    explicit PriorityQueue(std::size_t initial_size = 16);
     ~PriorityQueue();
 
     // Returns the top of queue, or nil if the queue is empty.
@@ -52,37 +52,37 @@ public:
     // memory to add the element), true on success.
     bool Add(PQ_Element* e);
 
-    int Size() const { return heap_size; }
-    int PeakSize() const { return peak_heap_size; }
+    std::size_t Size() const { return heap_size; }
+    std::size_t PeakSize() const { return peak_heap_size; }
     uint64_t CumulativeNum() const { return cumulative_num; }
 
 protected:
-    bool Resize(int new_size);
+    bool Resize(std::size_t new_size);
 
-    void BubbleUp(int bin);
-    void BubbleDown(int bin);
+    void BubbleUp(std::size_t bin);
+    void BubbleDown(std::size_t bin);
 
-    int Parent(int bin) const { return bin >> 1; }
+    std::size_t Parent(std::size_t bin) const { return bin >> 1u; }
 
-    int LeftChild(int bin) const { return bin << 1; }
+    std::size_t LeftChild(std::size_t bin) const { return bin << 1u; }
 
-    int RightChild(int bin) const { return LeftChild(bin) + 1; }
+    std::size_t RightChild(std::size_t bin) const { return LeftChild(bin) + 1; }
 
-    void SetElement(int bin, PQ_Element* e) {
+    void SetElement(std::size_t bin, PQ_Element* e) {
         heap[bin] = e;
         e->SetOffset(bin);
     }
 
-    void Swap(int bin1, int bin2) {
+    void Swap(std::size_t bin1, std::size_t bin2) {
         PQ_Element* t = heap[bin1];
         SetElement(bin1, heap[bin2]);
         SetElement(bin2, t);
     }
 
     PQ_Element** heap = nullptr;
-    int heap_size = 0;
-    int peak_heap_size = 0;
-    int max_heap_size = 0;
+    std::size_t heap_size = 0;
+    std::size_t peak_heap_size = 0;
+    std::size_t max_heap_size = 0;
     uint64_t cumulative_num = 0;
 };
 

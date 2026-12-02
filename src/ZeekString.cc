@@ -183,7 +183,7 @@ std::string_view String::ToStdStringView() const {
     return {reinterpret_cast<char*>(Bytes()), static_cast<size_t>(Len())};
 }
 
-char* String::Render(int format, int* len) const {
+char* String::Render(uint8_t format, int* len) const {
     // Maximum character expansion is as \xHH, so a factor of 4.
     char* s = new char[n * 4 + 1]; // +1 is for final '\0'
     char* sp = s;
@@ -222,7 +222,7 @@ char* String::Render(int format, int* len) const {
     *sp++ = '\0'; // NUL-terminate.
     tmp_len = sp - s;
 
-    if ( (format & ESC_SER) ) {
+    if ( format & ESC_SER ) {
         char* result = new char[tmp_len + 16];
         snprintf(result, tmp_len + 16, "%u ", tmp_len - 1);
         tmp_len += strlen(result);
@@ -237,15 +237,15 @@ char* String::Render(int format, int* len) const {
     return s;
 }
 
-std::ostream& String::Render(std::ostream& os, int format) const {
+std::ostream& String::Render(std::ostream& os, uint8_t format) const {
     char* tmp = Render(format);
     os << tmp;
     delete[] tmp;
     return os;
 }
 
-std::istream& String::Read(std::istream& is, int format) {
-    if ( (format & String::ESC_SER) ) {
+std::istream& String::Read(std::istream& is, uint8_t format) {
+    if ( format & String::ESC_SER ) {
         int len;
         is >> len; // Get the length of the string
 
@@ -570,7 +570,9 @@ TEST_CASE("rendering") {
     CHECK_EQ(std::string(r), "\\abcd\\\'\\\"");
     delete[] r;
 
-    r = s1.Render(zeek::String::ESC_ESC | zeek::String::ESC_QUOT | zeek::String::ESC_SER);
+    r = s1.Render(static_cast<int>(static_cast<uint32_t>(zeek::String::ESC_ESC) |
+                                   static_cast<uint32_t>(zeek::String::ESC_QUOT) |
+                                   static_cast<uint32_t>(zeek::String::ESC_SER)));
     CHECK_EQ(std::string(r), "10 \\\\abcd\\\'\\\"");
     delete[] r;
 

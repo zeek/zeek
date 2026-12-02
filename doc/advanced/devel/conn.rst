@@ -32,12 +32,14 @@ Packets with invalid L4 checksums get a ``c`` or ``C`` added to the history fiel
 logarithmic fashion. The packets are then counted and passed to the connection's
 analyzers as usual.
 
-Zeek has three checksum policies, set via
+Zeek has four checksum policies, set via
 :zeek:see:`PacketAnalyzer::checksum_policy`. These are:
 
 1) ``DROP_INVALID``: packets with invalid checksums are reported and discarded.
 2) ``REPORT_INVALID``: packets with invalid checksums are reported, but analyzed.
 3) ``IGNORE``: checksums are not even computed.
+4) ``AUTO``: starts like ``REPORT_INVALID``, then picks ``IGNORE`` or
+   ``DROP_INVALID`` depending on whether checksum offloading is detected.
 
 With ``DROP_INVALID``, packets with invalid checksums are discarded. An invalid
 IPv4 header checksum discards the packet before connection lookup. Packets with
@@ -102,6 +104,15 @@ Setting :zeek:see:`PacketAnalyzer::checksum_policy` to
 :zeek:see:`PacketAnalyzer::IGNORE` (or the ``-C`` command-line option) skips
 checksum validation entirely. No checksum weirds or ``C`` history entries are produced
 in that case.
+
+With :zeek:see:`PacketAnalyzer::AUTO`,
+:doc:`/scripts/base/misc/find-checksum-offloading.zeek` decides the policy once
+it has seen :zeek:see:`ChecksumOffloading::min_packets` packets. If the fraction
+of packets with invalid checksums exceeds
+:zeek:see:`ChecksumOffloading::bad_checksum_threshold`, Zeek assumes checksum
+offloading and switches to ``IGNORE``. Otherwise, invalid checksums are likely
+real and Zeek switches to ``DROP_INVALID``. Without that script loaded, ``AUTO``
+behaves like ``REPORT_INVALID``.
 
 See `issue #5277 <https://github.com/zeek/zeek/issues/5277>`_ on GitHub for some
 discussion around this behavior.

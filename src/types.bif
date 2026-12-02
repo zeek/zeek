@@ -279,6 +279,10 @@ enum ChecksumPolicy %{
 	REPORT_INVALID,
 	## Drop packets with invalid checksums.
 	DROP_INVALID,
+	## Start out like ``REPORT_INVALID``, then switch to ``IGNORE`` if
+	## :doc:`/scripts/base/misc/find-checksum-offloading.zeek` detects
+	## checksum offloading, or to ``DROP_INVALID`` if it does not.
+	AUTO,
 %}
 
 module GLOBAL;

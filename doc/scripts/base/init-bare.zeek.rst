@@ -2067,7 +2067,7 @@ Redefinable Options
    Setting this value to 0 removes the limit.
 
 .. zeek:id:: PacketAnalyzer::checksum_policy
-   :source-code: base/init-bare.zeek 7110 7110
+   :source-code: base/init-bare.zeek 7118 7118
 
    :Type: :zeek:type:`PacketAnalyzer::ChecksumPolicy`
    :Attributes: :zeek:attr:`&redef`
@@ -2084,6 +2084,14 @@ Redefinable Options
 
    ``IGNORE`` will skip computing checksums entirely, instead analyzing
    all traffic regardless.
+
+   ``AUTO`` starts out like ``REPORT_INVALID``. If
+   :doc:`/scripts/base/misc/find-checksum-offloading.zeek` detects
+   checksum offloading, it switches to ``IGNORE``. Otherwise, once
+   enough packets have been seen, it switches to ``DROP_INVALID``. See
+   :zeek:see:`ChecksumOffloading::bad_checksum_threshold` and
+   :zeek:see:`ChecksumOffloading::min_packets` to tune detection.
+   Without that script loaded, ``AUTO`` behaves like ``REPORT_INVALID``.
 
    If :zeek:see:`ignore_checksums` is set to true, then this value is ignored.
 
@@ -4567,7 +4575,7 @@ State Variables
    .. zeek:see:: dns_skip_all_auth dns_skip_addl
 
 .. zeek:id:: done_with_network
-   :source-code: base/init-bare.zeek 7153 7153
+   :source-code: base/init-bare.zeek 7161 7161
 
    :Type: :zeek:type:`bool`
    :Default: ``F``
@@ -11547,7 +11555,7 @@ Types
 
 
 .. zeek:type:: ZAM::Prof::Profile
-   :source-code: base/init-bare.zeek 7117 7146
+   :source-code: base/init-bare.zeek 7125 7154
 
    :Type: :zeek:type:`record`
 

@@ -4,6 +4,7 @@ module PacketAnalyzer;
 
 %%{
 
+#include "zeek/NetVar.h"
 #include "zeek/packet_analysis/Analyzer.h"
 #include "zeek/packet_analysis/Manager.h"
 #include "zeek/packet_analysis/protocol/ip/IPBasedAnalyzer.h"
@@ -58,6 +59,27 @@ function PacketAnalyzer::__set_ignore_checksums_nets%(v: subnet_set%) : bool
 		zeek::emit_builtin_error("update_ignore_checksums_net() requires a table/set argument");
 
 	zeek::packet_analysis::IP::IPBasedAnalyzer::SetIgnoreChecksumsNets(zeek::IntrusivePtr{zeek::NewRef{}, v->AsTableVal()});
+	return true;
+	%}
+
+## Internal function that is used to change the core's effective checksum
+## policy at runtime, used for ``PacketAnalyzer::AUTO``. This does not
+## change the script-level :zeek:see:`PacketAnalyzer::checksum_policy`.
+##
+## policy: The new policy. ``AUTO`` is not allowed.
+##
+## Returns: True if the policy was changed.
+function PacketAnalyzer::__set_checksum_policy%(policy: PacketAnalyzer::ChecksumPolicy%) : bool
+	%{
+	auto m = static_cast<BifEnum::PacketAnalyzer::ChecksumPolicy>(policy->AsEnum());
+
+	if ( m == BifEnum::PacketAnalyzer::AUTO )
+		{
+		zeek::emit_builtin_error("cannot set the effective checksum policy to AUTO");
+		return false;
+		}
+
+	zeek::detail::checksum_policy = m;
 	return true;
 	%}
 

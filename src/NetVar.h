@@ -16,6 +16,7 @@ ZEEK_EXTERN_DATA double watchdog_interval;
 
 ZEEK_EXTERN_DATA int max_timer_expires;
 
+// The effective checksum policy, never AUTO.
 ZEEK_EXTERN_DATA zeek::BifEnum::PacketAnalyzer::ChecksumPolicy checksum_policy;
 
 ZEEK_EXTERN_DATA int partial_connection_ok;

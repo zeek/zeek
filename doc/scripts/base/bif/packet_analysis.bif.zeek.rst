@@ -15,6 +15,8 @@ Functions
 ====================================================================================== ================================================================================================================
 :zeek:id:`PacketAnalyzer::__disable_analyzer`: :zeek:type:`function`                   Internal function to disable a packet analyzer.
 :zeek:id:`PacketAnalyzer::__enable_analyzer`: :zeek:type:`function`                    Internal function to enable a packet analyzer.
+:zeek:id:`PacketAnalyzer::__set_checksum_policy`: :zeek:type:`function`                Internal function that is used to change the core's effective checksum
+                                                                                       policy at runtime, used for ``PacketAnalyzer::AUTO``.
 :zeek:id:`PacketAnalyzer::__set_ignore_checksums_nets`: :zeek:type:`function`          Internal function that is used to update the core-mirror of the script-level ``ignore_checksums_nets`` variable.
 :zeek:id:`PacketAnalyzer::register_packet_analyzer`: :zeek:type:`function`             Add an entry to parent's dispatcher that maps a protocol/index to a next-stage child analyzer.
 :zeek:id:`PacketAnalyzer::register_protocol_detection`: :zeek:type:`function`          Registers a child analyzer with a parent analyzer to perform packet detection when determining whether
@@ -29,18 +31,33 @@ Detailed Interface
 Functions
 #########
 .. zeek:id:: PacketAnalyzer::__disable_analyzer
-   :source-code: base/bif/packet_analysis.bif.zeek 43 43
+   :source-code: base/bif/packet_analysis.bif.zeek 53 53
 
    :Type: :zeek:type:`function` (id: :zeek:type:`PacketAnalyzer::Tag`) : :zeek:type:`bool`
 
    Internal function to disable a packet analyzer.
 
 .. zeek:id:: PacketAnalyzer::__enable_analyzer
-   :source-code: base/bif/packet_analysis.bif.zeek 47 47
+   :source-code: base/bif/packet_analysis.bif.zeek 57 57
 
    :Type: :zeek:type:`function` (id: :zeek:type:`PacketAnalyzer::Tag`) : :zeek:type:`bool`
 
    Internal function to enable a packet analyzer.
+
+.. zeek:id:: PacketAnalyzer::__set_checksum_policy
+   :source-code: base/bif/packet_analysis.bif.zeek 41 41
+
+   :Type: :zeek:type:`function` (policy: :zeek:type:`PacketAnalyzer::ChecksumPolicy`) : :zeek:type:`bool`
+
+   Internal function that is used to change the core's effective checksum
+   policy at runtime, used for ``PacketAnalyzer::AUTO``. This does not
+   change the script-level :zeek:see:`PacketAnalyzer::checksum_policy`.
+
+
+   :param policy: The new policy. ``AUTO`` is not allowed.
+
+
+   :returns: True if the policy was changed.
 
 .. zeek:id:: PacketAnalyzer::__set_ignore_checksums_nets
    :source-code: base/bif/packet_analysis.bif.zeek 31 31
@@ -65,7 +82,7 @@ Functions
 
 
 .. zeek:id:: PacketAnalyzer::register_protocol_detection
-   :source-code: base/bif/packet_analysis.bif.zeek 39 39
+   :source-code: base/bif/packet_analysis.bif.zeek 49 49
 
    :Type: :zeek:type:`function` (parent: :zeek:type:`PacketAnalyzer::Tag`, child: :zeek:type:`PacketAnalyzer::Tag`) : :zeek:type:`bool`
 

@@ -49,6 +49,8 @@ This release fixes the following bugs:
 - Two new events were added to the DCE-RPC analyzer: ``dce_rpc_fault()`` and
   ``dce_rpc_fault_stub()`` for when the DCE-RPC parser encounters a fault PDU.
 
+- Spicy was updated to v1.14.3. This includes a fix for processing UTF16 strings.
+
 Zeek 8.0.11
 ===========
 

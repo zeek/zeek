@@ -1856,7 +1856,7 @@ function table_keys%(t: any%): any
 	auto th = t->AsTableVal()->GetTableHash();
 	for ( const auto& iter : *t->AsTable() )
 		{
-		sv->Assign(th->RecoverVals(*iter.GetHashKey()), nullptr);
+		sv->Assign(th->RecoverVals(iter.BorrowHashKey()), nullptr);
 		}
 
 	return sv;

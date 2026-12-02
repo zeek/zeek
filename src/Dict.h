@@ -158,6 +158,13 @@ public:
         return std::make_unique<detail::HashKey>(GetKey(), key_size, hash);
     }
 
+    // Returns a stack allocated HashKey instance that borrows the key
+    // from the Dict entry. Useful for users where it's clear that
+    // DictEntry outlives the HashKey instance.
+    detail::HashKey BorrowHashKey() const {
+        return zeek::detail::HashKey(GetKey(), key_size, hash, /*dont_copy=*/true);
+    }
+
     bool Equal(const char* arg_key, uint32_t arg_key_size, hash_t arg_hash) const { // only 40-bit hash comparison.
         return (0 == ((hash ^ arg_hash) & HASH_MASK)) && key_size == arg_key_size &&
                0 == memcmp(GetKey(), arg_key, key_size);

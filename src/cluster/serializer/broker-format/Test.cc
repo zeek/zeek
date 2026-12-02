@@ -299,6 +299,26 @@ TEST_CASE("compare implementations") {
         CHECK_EQ(buf, expected);
     }
 
+    SUBCASE("double") {
+        auto d1 = zeek::make_intrusive<zeek::DoubleVal>(42.0);
+        auto d2 = zeek::make_intrusive<zeek::DoubleVal>(12345678.0);
+        serialize(d1, std::back_inserter(buf));
+        serialize(d2, std::back_inserter(buf));
+
+        auto bd1 = zeek::Broker::detail::val_to_data(d1.get());
+        auto bd2 = zeek::Broker::detail::val_to_data(d2.get());
+        broker::format::bin::v1::encode(*bd1, std::back_inserter(broker_buf));
+        broker::format::bin::v1::encode(*bd2, std::back_inserter(broker_buf));
+
+        print_hex("d1/d2 non-broker", buf);
+        print_hex("d1/d2 broker", broker_buf);
+
+        auto expected = from_hex("04:40:45:00:00:00:00:00:00:04:41:67:8c:29:c0:00:00:00");
+
+        CHECK_EQ(buf, broker_buf);
+        CHECK_EQ(buf, expected);
+    }
+
     SUBCASE("time and interval") {
         auto ts = zeek::make_intrusive<zeek::TimeVal>(12345678.0);
         auto td = zeek::make_intrusive<zeek::IntervalVal>(42.0);

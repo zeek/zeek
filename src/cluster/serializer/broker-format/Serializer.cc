@@ -25,6 +25,7 @@
 #include "zeek/ValBuild.h"
 #include "zeek/ValTraverse.h"
 #include "zeek/cluster/Event.h"
+#include "zeek/cluster/serializer/broker-format/3rdparty/ieee_754.hpp"
 #include "zeek/net_util.h"
 #include "zeek/util-types.h"
 
@@ -151,13 +152,9 @@ struct SerializerSink {
     }
 
     TraversalCode Double(double d) {
-        // XXX This is not compatible with the original CAF-based format:
-        // See caf::detail::pack754 in ieee_754.hpp for what was done previously
-        // for interoperability.
-        //
-        // We could certainly vendor that code if we wanted to keep
-        // binary compatibility, but I'm not sure it matters all much.
-        auto u64 = std::bit_cast<uint64_t>(d);
+        // This uses the ieee_754.hpp file vendored from CAF to keep the
+        // wireformat compatible.
+        auto u64 = caf::detail::pack754(d);
         *out++ = static_cast<std::byte>(variant_tag::real);
         out = encode_untagged_uint64(u64, out);
         return TC_CONTINUE;
@@ -486,7 +483,7 @@ struct SerializerSource {
         if ( ! read_untagged_uint64(buffer_span, &u64val) )
             return std::nullopt;
 
-        return std::bit_cast<double>(u64val);
+        return caf::detail::unpack754(u64val);
     }
 
     std::optional<uint64_t> Time() {

@@ -3,6 +3,7 @@
 #include "zeek/probabilistic/BitVector.h"
 
 #include <openssl/sha.h>
+#include <bit>
 #include <cassert>
 #include <cstring>
 #include <limits>
@@ -364,8 +365,8 @@ BitVector::size_type BitVector::Count() const {
 
         while ( block ) {
             // TODO: use _popcnt if available.
-            n += count_table[block & ((1u << 8) - 1)];
-            block >>= 8;
+            n += count_table[block & ((1u << 8u) - 1u)];
+            block >>= 8u;
         }
 
         ++first;
@@ -458,13 +459,12 @@ std::unique_ptr<BitVector> BitVector::Unserialize(BrokerDataView data) {
 }
 
 BitVector::size_type BitVector::lowest_bit(block_type block) {
+    // special cause block zero, otherwise countr_zero returns 64.
+    if ( block == 0 )
+        return 0;
+
     block_type x = block - (block & (block - 1));
-    size_type log = 0;
-
-    while ( x >>= 1 )
-        ++log;
-
-    return log;
+    return std::countr_zero(block);
 }
 
 BitVector::block_type BitVector::extra_bits() const { return bit_index(Size()); }

@@ -31,26 +31,30 @@ global finish: event(name: string);
 # @TEST-START-FILE manager.zeek
 @load ./common.zeek
 # If a node comes up that isn't us, send it a finish event.
-event Cluster::node_up(name: string, id: string) {
+event Cluster::node_up(name: string, id: string)
+	{
 	print "node_up", name;
 	Cluster::publish(Cluster::nodeid_topic(id), finish, Cluster::node);
-}
+	}
 
 # If the worker vanishes, finish the test.
-event Cluster::node_down(name: string, id: string) {
+event Cluster::node_down(name: string, id: string)
+	{
 	print "node_down", name;
 	terminate();
-}
+	}
 # @TEST-END-FILE
 
 # @TEST-START-FILE worker.zeek
 @load ./common.zeek
 
-event Cluster::node_up(name: string, id: string) {
+event Cluster::node_up(name: string, id: string)
+	{
 	print "node_up", name;
-}
+	}
 
-event finish(name: string) &is_used {
+event finish(name: string) &is_used
+	{
 	terminate();
-}
+	}
 # @TEST-END-FILE

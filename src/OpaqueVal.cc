@@ -225,6 +225,23 @@ constexpr size_t SHA384VAL_STATE_SIZE = sizeof(SHA512_CTX);
 
 constexpr size_t SHA512VAL_STATE_SIZE = sizeof(SHA512_CTX);
 
+// Validate the partial block count before restoring peer supplied state.
+// A straight memcpy causes OpenSSL to later use the invalid index into the block buffer.
+template<typename Ctx>
+bool restore_hash_state(Ctx* ctx, const char* bytes, size_t len, size_t block_size) {
+    if ( len != sizeof(*ctx) )
+        return false;
+
+    Ctx tmp;
+    memcpy(&tmp, bytes, len);
+
+    if ( tmp.num >= block_size )
+        return false;
+
+    *ctx = tmp;
+    return true;
+}
+
 // -- MD5
 
 auto* to_native_ptr(MD5Val::StatePtr ptr) { return reinterpret_cast<MD5_CTX*>(ptr); }
@@ -243,7 +260,9 @@ void do_get(MD5Val::StatePtr ptr, u_char* digest) { MD5_Final(digest, to_native_
 
 std::string do_serialize(MD5Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(MD5_CTX)}; }
 
-void do_unserialize(MD5Val::StatePtr ptr, const char* bytes, size_t len) { memcpy(ptr, bytes, len); }
+bool do_unserialize(MD5Val::StatePtr ptr, const char* bytes, size_t len) {
+    return restore_hash_state(to_native_ptr(ptr), bytes, len, MD5_CBLOCK);
+}
 
 void do_destroy(MD5Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
@@ -265,7 +284,9 @@ void do_get(SHA1Val::StatePtr ptr, u_char* digest) { SHA1_Final(digest, to_nativ
 
 std::string do_serialize(SHA1Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA_CTX)}; }
 
-void do_unserialize(SHA1Val::StatePtr ptr, const char* bytes, size_t len) { memcpy(ptr, bytes, len); }
+bool do_unserialize(SHA1Val::StatePtr ptr, const char* bytes, size_t len) {
+    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA_CBLOCK);
+}
 
 void do_destroy(SHA1Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
@@ -287,7 +308,9 @@ void do_get(SHA224Val::StatePtr ptr, u_char* digest) { SHA224_Final(digest, to_n
 
 std::string do_serialize(SHA224Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA256_CTX)}; }
 
-void do_unserialize(SHA224Val::StatePtr ptr, const char* bytes, size_t len) { memcpy(ptr, bytes, len); }
+bool do_unserialize(SHA224Val::StatePtr ptr, const char* bytes, size_t len) {
+    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA256_CBLOCK);
+}
 
 void do_destroy(SHA224Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
@@ -309,7 +332,9 @@ void do_get(SHA256Val::StatePtr ptr, u_char* digest) { SHA256_Final(digest, to_n
 
 std::string do_serialize(SHA256Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA256_CTX)}; }
 
-void do_unserialize(SHA256Val::StatePtr ptr, const char* bytes, size_t len) { memcpy(ptr, bytes, len); }
+bool do_unserialize(SHA256Val::StatePtr ptr, const char* bytes, size_t len) {
+    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA256_CBLOCK);
+}
 
 void do_destroy(SHA256Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
@@ -331,7 +356,9 @@ void do_get(SHA384Val::StatePtr ptr, u_char* digest) { SHA384_Final(digest, to_n
 
 std::string do_serialize(SHA384Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA512_CTX)}; }
 
-void do_unserialize(SHA384Val::StatePtr ptr, const char* bytes, size_t len) { memcpy(ptr, bytes, len); }
+bool do_unserialize(SHA384Val::StatePtr ptr, const char* bytes, size_t len) {
+    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA512_CBLOCK);
+}
 
 void do_destroy(SHA384Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
@@ -353,7 +380,9 @@ void do_get(SHA512Val::StatePtr ptr, u_char* digest) { SHA512_Final(digest, to_n
 
 std::string do_serialize(SHA512Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA512_CTX)}; }
 
-void do_unserialize(SHA512Val::StatePtr ptr, const char* bytes, size_t len) { memcpy(ptr, bytes, len); }
+bool do_unserialize(SHA512Val::StatePtr ptr, const char* bytes, size_t len) {
+    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA512_CBLOCK);
+}
 
 void do_destroy(SHA512Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
@@ -449,7 +478,9 @@ bool MD5Val::DoUnserializeData(BrokerDataView data) {
         return false;
 
     Init();
-    do_unserialize(ctx, s.data(), s.size());
+    if ( ! do_unserialize(ctx, s.data(), s.size()) )
+        return false;
+
     return true;
 }
 
@@ -532,7 +563,9 @@ bool SHA1Val::DoUnserializeData(BrokerDataView data) {
         return false;
 
     Init();
-    do_unserialize(ctx, s.data(), s.size());
+    if ( ! do_unserialize(ctx, s.data(), s.size()) )
+        return false;
+
     return true;
 }
 
@@ -617,7 +650,9 @@ bool SHA224Val::DoUnserializeData(BrokerDataView data) {
         return false;
 
     Init();
-    do_unserialize(ctx, s.data(), s.size());
+    if ( ! do_unserialize(ctx, s.data(), s.size()) )
+        return false;
+
     return true;
 }
 
@@ -702,7 +737,9 @@ bool SHA256Val::DoUnserializeData(BrokerDataView data) {
         return false;
 
     Init();
-    do_unserialize(ctx, s.data(), s.size());
+    if ( ! do_unserialize(ctx, s.data(), s.size()) )
+        return false;
+
     return true;
 }
 
@@ -787,7 +824,9 @@ bool SHA384Val::DoUnserializeData(BrokerDataView data) {
         return false;
 
     Init();
-    do_unserialize(ctx, s.data(), s.size());
+    if ( ! do_unserialize(ctx, s.data(), s.size()) )
+        return false;
+
     return true;
 }
 
@@ -872,7 +911,9 @@ bool SHA512Val::DoUnserializeData(BrokerDataView data) {
         return false;
 
     Init();
-    do_unserialize(ctx, s.data(), s.size());
+    if ( ! do_unserialize(ctx, s.data(), s.size()) )
+        return false;
+
     return true;
 }
 

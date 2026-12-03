@@ -124,7 +124,7 @@ void NCP_FrameBuffer::compute_msg_length() {
     const u_char* data = Data();
     msg_len = 0;
     for ( int i = 0; i < 4; ++i )
-        msg_len = (msg_len << 8) | data[4 + i];
+        msg_len = (msg_len << 8u) | data[4 + i];
 }
 
 } // namespace detail

@@ -98,7 +98,7 @@ void DNS_Interpreter::ParseMessage(const u_char* data, int len, int is_query) {
     // even though it will probably be reparsed later.
     auto* hdr = reinterpret_cast<const detail::DNS_RawMsgHdr*>(data);
     auto flags = ntohs(hdr->flags);
-    auto opcode = static_cast<uint16_t>((flags & 0x7800) >> 11);
+    auto opcode = static_cast<uint16_t>((flags & 0x7800u) >> 11u);
 
     // NetBIOS registration and release messages look like regular DNS requests, so parse them as such
     if ( opcode != DNS_OP_QUERY && opcode != DNS_OP_DYNAMIC_UPDATE && ! is_netbios && opcode != DNS_OP_NOTIFY ) {
@@ -560,7 +560,7 @@ DNS_Interpreter::LabelParseState DNS_Interpreter::ExtractLabel(const u_char*& da
             return LabelParseState::ParseError;
         }
 
-        auto offset = (label_len & ~0xc0) << 8;
+        auto offset = (label_len & ~0xc0u) << 8u;
 
         offset |= *data;
 
@@ -1535,7 +1535,7 @@ bool DNS_Interpreter::ParseRR_BINDS(detail::DNS_MsgInfo* msg, const u_char*& dat
 
     auto algo = (algo_keyid_rflag >> 24) & 0xff;
     auto keyid1 = (algo_keyid_rflag >> 16) & 0xff;
-    auto keyid2 = (algo_keyid_rflag >> 8) & 0xff;
+    auto keyid2 = (algo_keyid_rflag >> 8) & 0xffu;
     auto rmflag = algo_keyid_rflag & 0xff;
 
     auto keyid = (keyid1 << 8) | keyid2;
@@ -2020,16 +2020,16 @@ DNS_MsgInfo::DNS_MsgInfo(DNS_RawMsgHdr* hdr, bool arg_is_query, bool arg_is_netb
     // ### Need to fix alignment if hdr is misaligned (not on a short boundary).
     uint16_t flags = ntohs(hdr->flags);
 
-    QR = (flags & 0x8000) != 0;
-    opcode = (flags & 0x7800) >> 11;
-    AA = (flags & 0x0400) != 0;
-    TC = (flags & 0x0200) != 0;
-    RD = (flags & 0x0100) != 0;
-    RA = (flags & 0x0080) != 0;
-    Z = (flags & 0x0070) >> 4;
-    AD = (flags & 0x0020) >> 5;
-    CD = (flags & 0x0010) >> 4;
-    rcode = (flags & 0x000f);
+    QR = (flags & 0x8000u) != 0;
+    opcode = (flags & 0x7800u) >> 11;
+    AA = (flags & 0x0400u) != 0;
+    TC = (flags & 0x0200u) != 0;
+    RD = (flags & 0x0100u) != 0;
+    RA = (flags & 0x0080u) != 0;
+    Z = (flags & 0x0070u) >> 4;
+    AD = (flags & 0x0020u) >> 5;
+    CD = (flags & 0x0010u) >> 4;
+    rcode = (flags & 0x000fu);
 
     qd_zo_count = ntohs(hdr->qd_zo_count);
     an_pr_count = ntohs(hdr->an_pr_count);

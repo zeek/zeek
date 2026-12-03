@@ -38,11 +38,11 @@ bool IEEE802_11Analyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* 
     if ( (fc_80211 >> 4) & 0x08 ) {
         // Store off whether this is an A-MSDU header, which indicates that there are
         // multiple packets following the 802.11 header.
-        is_amsdu = (data[len_80211] & 0x80) == 0x80;
+        is_amsdu = (data[len_80211] & 0x80u) == 0x80u;
 
         // Check for the protected bit. This means the data is encrypted and we can't
         // do anything with it.
-        if ( data[1] & 0x40 )
+        if ( data[1] & 0x40u )
             return true;
 
         len_80211 += 2;
@@ -54,7 +54,7 @@ bool IEEE802_11Analyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* 
     }
 
     // Determine link-layer addresses based on 'To DS' and 'From DS' flags
-    switch ( data[1] & 0x03 ) {
+    switch ( data[1] & 0x03u ) {
         case 0x00:
             packet->l2_src = data + 10;
             packet->l2_dst = data + 4;

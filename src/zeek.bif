@@ -1533,7 +1533,7 @@ function fnv1a64%(input: any%): count
 function hrw_weight%(key_digest: count, site_id: count%): count
 	%{
 	uint32_t d = key_digest;
-	d &= 0x7fffffff; // 31-bit digest
+	d &= 0x7fffffffu; // 31-bit digest
 	uint32_t si = site_id;
 	auto a = 1103515245;
 	auto b = 12345;

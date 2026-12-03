@@ -83,7 +83,7 @@ bool GREAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet)
                 erspan_len = 0;
                 eth_len = 14;
                 gre_link_type = DLT_EN10MB;
-                bool have_sequence_header = ((flags_ver & 0x1000) == 0x1000);
+                bool have_sequence_header = ((flags_ver & 0x1000u) == 0x1000u);
                 if ( have_sequence_header ) {
                     // ERSPAN type II
                     erspan_len += 8;
@@ -123,9 +123,9 @@ bool GREAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet)
                 return false;
             }
         }
-        else if ( ((proto_typ & 0x8200) == 0x8200 && (proto_typ & 0x0F) == 0) ||
-                  ((proto_typ & 0x8300) == 0x8300 && (proto_typ & 0x0F) == 0 && (proto_typ <= 0x8370)) ||
-                  (proto_typ == 0x9000) ) {
+        else if ( ((proto_typ & 0x8200u) == 0x8200u && (proto_typ & 0x0Fu) == 0) ||
+                  ((proto_typ & 0x8300u) == 0x8300u && (proto_typ & 0x0Fu) == 0 && (proto_typ <= 0x8370u)) ||
+                  (proto_typ == 0x9000u) ) {
             // ARUBA: Set gre_link_type to IEEE802.11 so the IPTUNNEL analyzer uses
             // that to instantiate the fake tunnel packet, otherwise it'd be using
             // DLT_RAW which is not correct for ARUBA.
@@ -152,14 +152,14 @@ bool GREAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet)
         }
     }
 
-    if ( flags_ver & 0x4000 ) {
+    if ( flags_ver & 0x4000u ) {
         // RFC 2784 deprecates the variable length routing field specified by RFC 1701. It could be
         // parsed here, but easiest to just skip for now.
         Weird("gre_routing", packet);
         return false;
     }
 
-    if ( flags_ver & 0x0078 ) {
+    if ( flags_ver & 0x0078u ) {
         // Expect last 4 bits of flags are reserved, undefined.
         Weird("unknown_gre_flags", packet);
         return false;

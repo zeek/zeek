@@ -176,7 +176,7 @@ bool AF_PacketSource::EnablePromiscMode(const AF_PacketSource::InterfaceInfo& in
 bool AF_PacketSource::ConfigureFanoutGroup(bool enabled, bool defrag) {
     if ( enabled ) {
         uint32_t fanout_id = zeek::BifConst::AF_Packet::fanout_id;
-        uint32_t fanout_arg = ((fanout_id & 0xffff) | (GetFanoutMode(defrag) << 16));
+        uint32_t fanout_arg = ((fanout_id & 0xffffu) | (GetFanoutMode(defrag) << 16u));
 
         if ( setsockopt(socket_fd, SOL_PACKET, PACKET_FANOUT, &fanout_arg, sizeof(fanout_arg)) < 0 )
             return false;

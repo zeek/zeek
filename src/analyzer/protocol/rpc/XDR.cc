@@ -36,7 +36,7 @@ uint64_t zeek::analyzer::rpc::extract_XDR_uint64(const u_char*& buf, int& len) {
     uint64_t uhi = extract_XDR_uint32(buf, len);
     uint64_t ulo = extract_XDR_uint32(buf, len);
 
-    return (uhi << 32) + ulo;
+    return (uhi << 32u) + ulo;
 }
 
 double zeek::analyzer::rpc::extract_XDR_time(const u_char*& buf, int& len) {

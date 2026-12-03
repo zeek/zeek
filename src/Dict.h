@@ -1013,8 +1013,8 @@ private:
 
     void SetLog2Buckets(int value) {
         log2_buckets = value;
-        bucket_count = 1 << log2_buckets;
-        bucket_capacity = (1 << log2_buckets) + log2_buckets;
+        bucket_count = 1u << log2_buckets;
+        bucket_capacity = (1u << log2_buckets) + log2_buckets;
     }
 
     /// Buckets of the table, not including overflow size.

@@ -265,7 +265,7 @@ int CardinalityCounter::flsll(uint64_t mask) {
     if ( mask == 0 )
         return (0);
     for ( bit = 1; mask != 1; bit++ )
-        mask = static_cast<uint64_t>(mask) >> 1;
+        mask = static_cast<uint64_t>(mask) >> 1u;
     return (bit);
 }
 

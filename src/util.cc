@@ -420,7 +420,7 @@ void init_random_seed(const char* read_file, const char* write_file, bool use_em
 
         for ( size_t i = 0; i < pos; ++i ) {
             seed ^= buf[i];
-            seed = (seed << 1) | (seed >> 31);
+            seed = (seed << 1u) | (seed >> 31u);
         }
     }
 

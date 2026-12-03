@@ -107,10 +107,10 @@ DecryptionInformation remove_header_protection(const std::vector<uint8_t>& clien
     uint8_t first_byte = data_as_uint8(data)[0];
 
     if ( first_byte & 0x80 ) {
-        first_byte ^= mask[0] & 0x0F;
+        first_byte ^= mask[0] & 0x0Fu;
     }
     else {
-        first_byte ^= first_byte & 0x1F;
+        first_byte ^= first_byte & 0x1Fu;
     }
 
     // And now we can fully recover the correct packet number length...

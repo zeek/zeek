@@ -44,7 +44,7 @@ bool AYIYAAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packe
         return false;
     }
 
-    uint8_t op_code = data[2] & 0x0F;
+    uint8_t op_code = data[2] & 0x0Fu;
 
     // Check that op_code is the "forward" command. Everything else is ignored.
     // This isn't an error, it's just the end of our parsing.

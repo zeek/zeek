@@ -1905,8 +1905,8 @@ bool is_unreserved_URI_char(unsigned char ch) { // see RFC 3986 (definition of U
 
 void escape_URI_char(unsigned char ch, unsigned char*& p) {
     *p++ = '%';
-    *p++ = util::encode_hex((ch >> 4) & 0xf);
-    *p++ = util::encode_hex(ch & 0xf);
+    *p++ = util::encode_hex((static_cast<uint32_t>(ch) >> 4u) & 0xfu);
+    *p++ = util::encode_hex(ch & 0xfu);
 }
 
 String* unescape_URI(const u_char* line, const u_char* line_end, analyzer::Analyzer* analyzer) {

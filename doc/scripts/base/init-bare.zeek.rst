@@ -127,6 +127,9 @@ Redefinable Options
 :zeek:id:`DCE_RPC::max_frag_data`: :zeek:type:`count` :zeek:attr:`&redef`                                           The maximum number of fragmented bytes that the DCE_RPC analyzer
                                                                                                                     will tolerate on a command before the analyzer will generate a weird
                                                                                                                     and discard the fragment.
+:zeek:id:`DCE_RPC::max_opnum_map_size`: :zeek:type:`count` :zeek:attr:`&redef`                                      The maximum number of context_id and call_id tuples to keep in the
+                                                                                                                    DCE_RPC analyzer to determine the operation number belonging to
+                                                                                                                    a response.
 :zeek:id:`DNP3::max_application_layer_fragment_size`: :zeek:type:`count` :zeek:attr:`&redef`                        The maximum DNP3 application layer fragment size.
 :zeek:id:`EventMetadata::add_missing_remote_network_timestamp`: :zeek:type:`bool` :zeek:attr:`&redef`               By default, remote events without network timestamp metadata
                                                                                                                     will yield a negative zeek:see:`current_event_time` during
@@ -988,7 +991,7 @@ Detailed Interface
 Runtime Options
 ###############
 .. zeek:id:: Cluster::default_table_publish_on_change_max_batch_delay
-   :source-code: base/init-bare.zeek 6591 6591
+   :source-code: base/init-bare.zeek 6598 6598
 
    :Type: :zeek:type:`interval`
    :Attributes: :zeek:attr:`&redef`
@@ -997,7 +1000,7 @@ Runtime Options
    Default maximum delay size for the the :zeek:attr:`&publish_on_change` attribute.
 
 .. zeek:id:: Cluster::default_table_publish_on_change_max_batch_size
-   :source-code: base/init-bare.zeek 6588 6588
+   :source-code: base/init-bare.zeek 6595 6595
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1006,7 +1009,7 @@ Runtime Options
    Default maximum batch size for the :zeek:attr:`&publish_on_change` attribute.
 
 .. zeek:id:: Finger::max_line_length
-   :source-code: base/init-bare.zeek 6562 6562
+   :source-code: base/init-bare.zeek 6569 6569
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1016,7 +1019,7 @@ Runtime Options
    exceed this limit, then this will trigger a violation.
 
 .. zeek:id:: MQTT::max_payload_size
-   :source-code: base/init-bare.zeek 6538 6538
+   :source-code: base/init-bare.zeek 6545 6545
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1027,7 +1030,7 @@ Runtime Options
    default MQTT logs generated from that).
 
 .. zeek:id:: Weird::sampling_duration
-   :source-code: base/init-bare.zeek 6703 6703
+   :source-code: base/init-bare.zeek 6710 6710
 
    :Type: :zeek:type:`interval`
    :Attributes: :zeek:attr:`&redef`
@@ -1046,7 +1049,7 @@ Runtime Options
    threshold.
 
 .. zeek:id:: Weird::sampling_global_list
-   :source-code: base/init-bare.zeek 6679 6679
+   :source-code: base/init-bare.zeek 6686 6686
 
    :Type: :zeek:type:`set` [:zeek:type:`string`]
    :Attributes: :zeek:attr:`&redef`
@@ -1055,7 +1058,7 @@ Runtime Options
    Rate-limits weird names in the table globally instead of per connection/flow.
 
 .. zeek:id:: Weird::sampling_rate
-   :source-code: base/init-bare.zeek 6690 6690
+   :source-code: base/init-bare.zeek 6697 6697
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1067,7 +1070,7 @@ Runtime Options
    will disable all output of rate-limited weirds.
 
 .. zeek:id:: Weird::sampling_threshold
-   :source-code: base/init-bare.zeek 6684 6684
+   :source-code: base/init-bare.zeek 6691 6691
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1078,7 +1081,7 @@ Runtime Options
    raise events for script-layer handling before being rate-limited.
 
 .. zeek:id:: Weird::sampling_whitelist
-   :source-code: base/init-bare.zeek 6676 6676
+   :source-code: base/init-bare.zeek 6683 6683
 
    :Type: :zeek:type:`set` [:zeek:type:`string`]
    :Attributes: :zeek:attr:`&redef`
@@ -1248,7 +1251,7 @@ Redefinable Options
    Link type (default Ethernet).
 
 .. zeek:id:: BinPAC::flowbuffer_capacity_max
-   :source-code: base/init-bare.zeek 6734 6734
+   :source-code: base/init-bare.zeek 6741 6741
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1258,7 +1261,7 @@ Redefinable Options
    grow to for use with incremental parsing of a given connection/analyzer.
 
 .. zeek:id:: BinPAC::flowbuffer_capacity_min
-   :source-code: base/init-bare.zeek 6739 6739
+   :source-code: base/init-bare.zeek 6746 6746
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1269,7 +1272,7 @@ Redefinable Options
    later contracted, its capacity is also reduced to this size.
 
 .. zeek:id:: BinPAC::flowbuffer_contract_threshold
-   :source-code: base/init-bare.zeek 6747 6747
+   :source-code: base/init-bare.zeek 6754 6754
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1283,7 +1286,7 @@ Redefinable Options
    than this value, it will be contracted.
 
 .. zeek:id:: Cluster::backend
-   :source-code: base/init-bare.zeek 6571 6571
+   :source-code: base/init-bare.zeek 6578 6578
 
    :Type: :zeek:type:`Cluster::BackendTag`
    :Attributes: :zeek:attr:`&redef`
@@ -1310,7 +1313,7 @@ Redefinable Options
    Cluster backend to use. Default is the None backend.
 
 .. zeek:id:: Cluster::event_serializer
-   :source-code: base/init-bare.zeek 6576 6576
+   :source-code: base/init-bare.zeek 6583 6583
 
    :Type: :zeek:type:`Cluster::EventSerializerTag`
    :Attributes: :zeek:attr:`&redef`
@@ -1321,7 +1324,7 @@ Redefinable Options
    This currently has no effect for backend BROKER.
 
 .. zeek:id:: Cluster::log_serializer
-   :source-code: base/init-bare.zeek 6581 6581
+   :source-code: base/init-bare.zeek 6588 6588
 
    :Type: :zeek:type:`Cluster::LogSerializerTag`
    :Attributes: :zeek:attr:`&redef`
@@ -1332,7 +1335,7 @@ Redefinable Options
    This currently has no effect for backend BROKER.
 
 .. zeek:id:: Cluster::max_websocket_client_subscriptions
-   :source-code: base/init-bare.zeek 6585 6585
+   :source-code: base/init-bare.zeek 6592 6592
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1363,7 +1366,7 @@ Redefinable Options
    record to represent additional connection tuple members.
 
 .. zeek:id:: ConnThreshold::generic_packet_thresholds
-   :source-code: base/init-bare.zeek 7111 7111
+   :source-code: base/init-bare.zeek 7118 7118
 
    :Type: :zeek:type:`set` [:zeek:type:`count`]
    :Attributes: :zeek:attr:`&redef`
@@ -1399,6 +1402,19 @@ Redefinable Options
    The maximum number of fragmented bytes that the DCE_RPC analyzer
    will tolerate on a command before the analyzer will generate a weird
    and discard the fragment.
+
+   Setting this variable to 0 disables the limit.
+
+.. zeek:id:: DCE_RPC::max_opnum_map_size
+   :source-code: base/init-bare.zeek 6287 6287
+
+   :Type: :zeek:type:`count`
+   :Attributes: :zeek:attr:`&redef`
+   :Default: ``1000``
+
+   The maximum number of context_id and call_id tuples to keep in the
+   DCE_RPC analyzer to determine the operation number belonging to
+   a response. Once this limit is reached, the map is cleared.
 
    Setting this variable to 0 disables the limit.
 
@@ -1465,7 +1481,7 @@ Redefinable Options
    raise a FTP_max_command_length_exceeded weird and are discarded.
 
 .. zeek:id:: Gnutella::max_header_length
-   :source-code: base/init-bare.zeek 6554 6554
+   :source-code: base/init-bare.zeek 6561 6561
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1475,7 +1491,7 @@ Redefinable Options
    all included lines.
 
 .. zeek:id:: Gnutella::max_line_length
-   :source-code: base/init-bare.zeek 6550 6550
+   :source-code: base/init-bare.zeek 6557 6557
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1552,7 +1568,7 @@ Redefinable Options
    value to 0 disables the limit.
 
 .. zeek:id:: IP::protocol_names
-   :source-code: base/init-bare.zeek 6887 6887
+   :source-code: base/init-bare.zeek 6894 6894
 
    :Type: :zeek:type:`table` [:zeek:type:`count`] of :zeek:type:`string`
    :Attributes: :zeek:attr:`&redef` :zeek:attr:`&default` = :zeek:type:`function`
@@ -1958,7 +1974,7 @@ Redefinable Options
    implementing a custom file analyzer or extending protocol parsers.
 
 .. zeek:id:: MQTT::max_topics_per_subscription
-   :source-code: base/init-bare.zeek 6542 6542
+   :source-code: base/init-bare.zeek 6549 6549
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1978,7 +1994,7 @@ Redefinable Options
    command. Parsing aborts with an analyzer violation if exceeded.
 
 .. zeek:id:: NCP::max_frame_size
-   :source-code: base/init-bare.zeek 6287 6287
+   :source-code: base/init-bare.zeek 6294 6294
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -2459,7 +2475,7 @@ Redefinable Options
    discarded. A value of 0 disables the limit.
 
 .. zeek:id:: Storage::expire_interval
-   :source-code: base/init-bare.zeek 7046 7046
+   :source-code: base/init-bare.zeek 7053 7053
 
    :Type: :zeek:type:`interval`
    :Attributes: :zeek:attr:`&redef`
@@ -2470,7 +2486,7 @@ Redefinable Options
    using expiration while reading pcap files.
 
 .. zeek:id:: Telemetry::callback_timeout
-   :source-code: base/init-bare.zeek 6877 6877
+   :source-code: base/init-bare.zeek 6884 6884
 
    :Type: :zeek:type:`interval`
    :Attributes: :zeek:attr:`&redef`
@@ -2480,7 +2496,7 @@ Redefinable Options
    wait for metric callbacks to complete on the IO loop.
 
 .. zeek:id:: Telemetry::civetweb_threads
-   :source-code: base/init-bare.zeek 6880 6880
+   :source-code: base/init-bare.zeek 6887 6887
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -2572,7 +2588,7 @@ Redefinable Options
    may choose whether to perform the validation.
 
 .. zeek:id:: UnknownProtocol::first_bytes_count
-   :source-code: base/init-bare.zeek 6726 6726
+   :source-code: base/init-bare.zeek 6733 6733
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -2582,7 +2598,7 @@ Redefinable Options
    first bytes field.
 
 .. zeek:id:: UnknownProtocol::sampling_duration
-   :source-code: base/init-bare.zeek 6722 6722
+   :source-code: base/init-bare.zeek 6729 6729
 
    :Type: :zeek:type:`interval`
    :Attributes: :zeek:attr:`&redef`
@@ -2593,7 +2609,7 @@ Redefinable Options
    before the rate-limiting for a pair expires and is reset.
 
 .. zeek:id:: UnknownProtocol::sampling_rate
-   :source-code: base/init-bare.zeek 6717 6717
+   :source-code: base/init-bare.zeek 6724 6724
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -2605,7 +2621,7 @@ Redefinable Options
    will disable all output of rate-limited pairs.
 
 .. zeek:id:: UnknownProtocol::sampling_threshold
-   :source-code: base/init-bare.zeek 6711 6711
+   :source-code: base/init-bare.zeek 6718 6718
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -4571,7 +4587,7 @@ State Variables
    .. zeek:see:: dns_skip_all_auth dns_skip_addl
 
 .. zeek:id:: done_with_network
-   :source-code: base/init-bare.zeek 7154 7154
+   :source-code: base/init-bare.zeek 7161 7161
 
    :Type: :zeek:type:`bool`
    :Default: ``F``
@@ -5009,7 +5025,7 @@ Types
    A pool used for distributing data/work among a set of cluster nodes.
 
 .. zeek:type:: Cluster::PublishOnChangeAttr
-   :source-code: base/init-bare.zeek 6594 6606
+   :source-code: base/init-bare.zeek 6601 6613
 
    :Type: :zeek:type:`record`
 
@@ -5040,7 +5056,7 @@ Types
    The record type used for the :zeek:attr:`&publish_on_change` attribute.
 
 .. zeek:type:: Cluster::TableChangeHeader
-   :source-code: base/init-bare.zeek 6633 6640
+   :source-code: base/init-bare.zeek 6640 6647
 
    :Type: :zeek:type:`record`
 
@@ -5065,7 +5081,7 @@ Types
    :zeek:see:`Cluster::TableChangeInfo` records.
 
 .. zeek:type:: Cluster::TableChangeInfo
-   :source-code: base/init-bare.zeek 6610 6625
+   :source-code: base/init-bare.zeek 6617 6632
 
    :Type: :zeek:type:`record`
 
@@ -5103,7 +5119,7 @@ Types
    distribution to other Zeek processes in a cluster.
 
 .. zeek:type:: Cluster::TableChangeInfos
-   :source-code: base/init-bare.zeek 6628 6628
+   :source-code: base/init-bare.zeek 6635 6635
 
    :Type: :zeek:type:`vector` of :zeek:type:`Cluster::TableChangeInfo`
 
@@ -6343,7 +6359,7 @@ Types
    .. zeek:see:: mount_proc_mnt
 
 .. zeek:type:: MQTT::ConnectAckMsg
-   :source-code: base/init-bare.zeek 6500 6509
+   :source-code: base/init-bare.zeek 6507 6516
 
    :Type: :zeek:type:`record`
 
@@ -6363,7 +6379,7 @@ Types
 
 
 .. zeek:type:: MQTT::ConnectMsg
-   :source-code: base/init-bare.zeek 6468 6498
+   :source-code: base/init-bare.zeek 6475 6505
 
    :Type: :zeek:type:`record`
 
@@ -6428,7 +6444,7 @@ Types
 
 
 .. zeek:type:: MQTT::PublishMsg
-   :source-code: base/init-bare.zeek 6511 6533
+   :source-code: base/init-bare.zeek 6518 6540
 
    :Type: :zeek:type:`record`
 
@@ -7762,7 +7778,7 @@ Types
 
 
 .. zeek:type:: NTP::ControlMessage
-   :source-code: base/init-bare.zeek 6354 6388
+   :source-code: base/init-bare.zeek 6361 6395
 
    :Type: :zeek:type:`record`
 
@@ -7834,7 +7850,7 @@ Types
    for control operations.
 
 .. zeek:type:: NTP::Message
-   :source-code: base/init-bare.zeek 6435 6462
+   :source-code: base/init-bare.zeek 6442 6469
 
    :Type: :zeek:type:`record`
 
@@ -7885,7 +7901,7 @@ Types
    for commands such as "monlist".
 
 .. zeek:type:: NTP::Mode7Message
-   :source-code: base/init-bare.zeek 6397 6430
+   :source-code: base/init-bare.zeek 6404 6437
 
    :Type: :zeek:type:`record`
 
@@ -7949,7 +7965,7 @@ Types
    project <https://www.ntp.org>`_, code v. ntp-4.2.8p13, in include/ntp_request.h.
 
 .. zeek:type:: NTP::StandardMessage
-   :source-code: base/init-bare.zeek 6296 6349
+   :source-code: base/init-bare.zeek 6303 6356
 
    :Type: :zeek:type:`record`
 
@@ -10906,7 +10922,7 @@ Types
    .. zeek:see:: connection_SYN_packet
 
 .. zeek:type:: Storage::OperationResult
-   :source-code: base/init-bare.zeek 7088 7099
+   :source-code: base/init-bare.zeek 7095 7106
 
    :Type: :zeek:type:`record`
 
@@ -10933,7 +10949,7 @@ Types
    Returned as the result of the various storage operations.
 
 .. zeek:type:: Storage::ReturnCode
-   :source-code: base/init-bare.zeek 7050 7086
+   :source-code: base/init-bare.zeek 7057 7093
 
    :Type: :zeek:type:`enum`
 
@@ -11103,7 +11119,7 @@ Types
    The full list of TCP option fields in a TCP header.
 
 .. zeek:type:: Telemetry::HistogramMetric
-   :source-code: base/init-bare.zeek 6831 6855
+   :source-code: base/init-bare.zeek 6838 6862
 
    :Type: :zeek:type:`record`
 
@@ -11147,13 +11163,13 @@ Types
    Histograms returned by the :zeek:see:`Telemetry::collect_histogram_metrics` function.
 
 .. zeek:type:: Telemetry::HistogramMetricVector
-   :source-code: base/init-bare.zeek 6873 6873
+   :source-code: base/init-bare.zeek 6880 6880
 
    :Type: :zeek:type:`vector` of :zeek:type:`Telemetry::HistogramMetric`
 
 
 .. zeek:type:: Telemetry::Metric
-   :source-code: base/init-bare.zeek 6808 6828
+   :source-code: base/init-bare.zeek 6815 6835
 
    :Type: :zeek:type:`record`
 
@@ -11189,7 +11205,7 @@ Types
    Metrics returned by the :zeek:see:`Telemetry::collect_metrics` function.
 
 .. zeek:type:: Telemetry::MetricOpts
-   :source-code: base/init-bare.zeek 6757 6805
+   :source-code: base/init-bare.zeek 6764 6812
 
    :Type: :zeek:type:`record`
 
@@ -11261,7 +11277,7 @@ Types
    Type that captures options used to create metrics.
 
 .. zeek:type:: Telemetry::MetricVector
-   :source-code: base/init-bare.zeek 6872 6872
+   :source-code: base/init-bare.zeek 6879 6879
 
    :Type: :zeek:type:`vector` of :zeek:type:`Telemetry::Metric`
 
@@ -11551,7 +11567,7 @@ Types
 
 
 .. zeek:type:: ZAM::Prof::Profile
-   :source-code: base/init-bare.zeek 7118 7147
+   :source-code: base/init-bare.zeek 7125 7154
 
    :Type: :zeek:type:`record`
 
@@ -16433,7 +16449,7 @@ Events
 Hooks
 #####
 .. zeek:id:: Cluster::apply_table_change_infos_policy
-   :source-code: base/init-bare.zeek 6669 6669
+   :source-code: base/init-bare.zeek 6676 6676
 
    :Type: :zeek:type:`hook` (tcheader: :zeek:type:`Cluster::TableChangeHeader`, tcinfos: :zeek:type:`Cluster::TableChangeInfos`) : :zeek:type:`bool`
 
@@ -16451,7 +16467,7 @@ Hooks
    :param table_change_infos: vector of changes as batched by the remote Zeek process.
 
 .. zeek:id:: Telemetry::sync
-   :source-code: base/init-bare.zeek 6870 6870
+   :source-code: base/init-bare.zeek 6877 6877
 
    :Type: :zeek:type:`hook` () : :zeek:type:`bool`
 

@@ -226,7 +226,7 @@ Events
    analog input event single-precision float point without time
 
 .. zeek:id:: dnp3_application_request_header
-   :source-code: base/protocols/dnp3/main.zeek 49 59
+   :source-code: base/protocols/dnp3/main.zeek 64 74
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, is_orig: :zeek:type:`bool`, application: :zeek:type:`count`, fc: :zeek:type:`count`)
 
@@ -243,7 +243,7 @@ Events
 
 
 .. zeek:id:: dnp3_application_response_header
-   :source-code: base/protocols/dnp3/main.zeek 61 76
+   :source-code: base/protocols/dnp3/main.zeek 76 91
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, is_orig: :zeek:type:`bool`, application: :zeek:type:`count`, fc: :zeek:type:`count`, iin: :zeek:type:`count`)
 

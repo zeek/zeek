@@ -18,6 +18,8 @@ Events
                                                           authentication verifier, i.e.
 :zeek:id:`dce_rpc_bind`: :zeek:type:`event`               Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` bind request message.
 :zeek:id:`dce_rpc_bind_ack`: :zeek:type:`event`           Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` bind request ack message.
+:zeek:id:`dce_rpc_fault`: :zeek:type:`event`              Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` fault message.
+:zeek:id:`dce_rpc_fault_stub`: :zeek:type:`event`         Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` fault message.
 :zeek:id:`dce_rpc_message`: :zeek:type:`event`            Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` message.
 :zeek:id:`dce_rpc_request`: :zeek:type:`event`            Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` request message.
 :zeek:id:`dce_rpc_request_stub`: :zeek:type:`event`       Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` request message.
@@ -166,6 +168,64 @@ Events
    :param sec_addr: Secondary address for the ack.
 
    .. zeek:see:: dce_rpc_message dce_rpc_bind dce_rpc_request dce_rpc_response
+
+.. zeek:id:: dce_rpc_fault
+   :source-code: base/bif/plugins/Zeek_DCE_RPC.events.bif.zeek 210 210
+
+   :Type: :zeek:type:`event` (c: :zeek:type:`connection`, fid: :zeek:type:`count`, ctx_id: :zeek:type:`count`, opnum: :zeek:type:`count`, status: :zeek:type:`count`, stub_len: :zeek:type:`count`)
+
+   Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` fault message.
+
+
+   :param c: The connection.
+
+
+   :param fid: File ID of the PIPE that carried the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)`
+        message. Zero will be used if the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` was
+        not transported over a pipe.
+
+
+   :param ctx_id: The context identifier of the data representation.
+
+
+   :param opnum: Number of the RPC operation.
+
+
+   :param status: The fault's status value.
+
+
+   :param stub_len: Length of the data for the fault.
+
+   .. zeek:see:: dce_rpc_message dce_rpc_bind dce_rpc_bind_ack dce_rpc_request_stub dce_rpc_response dce_rpc_response_stub
+
+.. zeek:id:: dce_rpc_fault_stub
+   :source-code: base/bif/plugins/Zeek_DCE_RPC.events.bif.zeek 230 230
+
+   :Type: :zeek:type:`event` (c: :zeek:type:`connection`, fid: :zeek:type:`count`, ctx_id: :zeek:type:`count`, opnum: :zeek:type:`count`, status: :zeek:type:`count`, stub: :zeek:type:`string`)
+
+   Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` fault message.
+
+
+   :param c: The connection.
+
+
+   :param fid: File ID of the PIPE that carried the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)`
+        message. Zero will be used if the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` was
+        not transported over a pipe.
+
+
+   :param ctx_id: The context identifier of the data representation.
+
+
+   :param opnum: Number of the RPC operation.
+
+
+   :param status: The fault's status value.
+
+
+   :param stub: The data for the fault.
+
+   .. zeek:see:: dce_rpc_message dce_rpc_bind dce_rpc_bind_ack dce_rpc_request_stub dce_rpc_response dce_rpc_response_stub
 
 .. zeek:id:: dce_rpc_message
    :source-code: base/bif/plugins/Zeek_DCE_RPC.events.bif.zeek 19 19

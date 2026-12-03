@@ -202,7 +202,7 @@ Types
 Hooks
 #####
 .. zeek:id:: DCE_RPC::finalize_dce_rpc
-   :source-code: base/protocols/dce-rpc/main.zeek 248 280
+   :source-code: base/protocols/dce-rpc/main.zeek 254 286
 
    :Type: :zeek:type:`Conn::RemovalHook`
 

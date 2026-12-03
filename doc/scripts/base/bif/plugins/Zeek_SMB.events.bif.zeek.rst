@@ -27,7 +27,7 @@ Detailed Interface
 Events
 ######
 .. zeek:id:: smb_discarded_dce_rpc_analyzers
-   :source-code: base/protocols/dce-rpc/main.zeek 231 238
+   :source-code: base/protocols/dce-rpc/main.zeek 237 244
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`)
 

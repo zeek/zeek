@@ -11,7 +11,6 @@ RUN apt-get update && apt-get -y install \
     bison \
     bsdmainutils \
     ccache \
-    cmake \
     curl \
     flex \
     g++-12 \
@@ -43,5 +42,5 @@ RUN apt-get update && apt-get -y install \
  RUN update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-12 0 \
   && update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-12 0
 
-RUN pip3 install websockets junit2html
+RUN pip3 install websockets junit2html cmake
 RUN gem install coveralls-lcov

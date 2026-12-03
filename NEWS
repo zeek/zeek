@@ -10,6 +10,9 @@ We'd like to thank ... for their contributions to this release.
 Breaking Changes
 ----------------
 
+- We now require at least cmake-3.25.0 for building Zeek. External plugins will
+  fail to configure if their minimum required CMake version is below 3.25.
+
 - With the removal of the ``&backend`` and related attributes, we determined
   that the ``zeek::broker::Manager::AdvanceTime()`` function is also unnecessary.
   It wouldn't function anymore, but it is in non-detail namespace and so this

@@ -320,25 +320,30 @@ bool Raw::Execute() {
         return false;
     }
 
-    short spawn_flags = 0;
-    // equivalent to setpgid(0,0) in the child
-    spawn_flags |= POSIX_SPAWN_SETPGROUP;
-
     posix_spawn_file_actions_t actions;
     if ( posix_spawn_file_actions_init(&actions) != 0 ) {
         Error(Fmt("Could not call posix_spawn_file_actions_init: %d", errno));
         return false;
     }
 
-    auto file_actions_res = posix_spawn_file_actions_addclose(&actions, pipes[stdout_in]);
-    file_actions_res |= posix_spawn_file_actions_adddup2(&actions, pipes[stdout_out], stdout_fileno);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stdout_out]);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stdin_out]);
-    file_actions_res |= posix_spawn_file_actions_adddup2(&actions, pipes[stdin_in], stdin_fileno);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stdin_in]);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stderr_in]);
-    file_actions_res |= posix_spawn_file_actions_adddup2(&actions, pipes[stderr_out], stderr_fileno);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stderr_out]);
+    auto posix_addclose = [](posix_spawn_file_actions_t* actions, int pipe_fd) -> uint32_t {
+        return static_cast<uint32_t>(posix_spawn_file_actions_addclose(actions, pipe_fd));
+    };
+
+    auto posix_adddup2 = [](posix_spawn_file_actions_t* actions, int pipe_fd, int std_fileno) -> uint32_t {
+        return static_cast<uint32_t>(posix_spawn_file_actions_adddup2(actions, pipe_fd, std_fileno));
+    };
+
+    uint32_t file_actions_res = 0;
+    file_actions_res |= posix_addclose(&actions, pipes[stdout_in]);
+    file_actions_res |= posix_adddup2(&actions, pipes[stdout_out], stdout_fileno);
+    file_actions_res |= posix_addclose(&actions, pipes[stdout_out]);
+    file_actions_res |= posix_addclose(&actions, pipes[stdin_out]);
+    file_actions_res |= posix_adddup2(&actions, pipes[stdin_in], stdin_fileno);
+    file_actions_res |= posix_addclose(&actions, pipes[stdin_in]);
+    file_actions_res |= posix_addclose(&actions, pipes[stderr_in]);
+    file_actions_res |= posix_adddup2(&actions, pipes[stderr_out], stderr_fileno);
+    file_actions_res |= posix_addclose(&actions, pipes[stderr_out]);
 
     if ( file_actions_res != 0 ) {
         Error("Error during posix_spawn_file_actions_add");
@@ -354,7 +359,7 @@ bool Raw::Execute() {
     }
 
     // this can only fail with EINVAL - and we don't care too much about this.
-    posix_spawnattr_setflags(&attrs, spawn_flags);
+    posix_spawnattr_setflags(&attrs, POSIX_SPAWN_SETPGROUP);
 
     // Signal mask is inherited, so reset any ignored
     // signals to default behavior and unblock any blocked signals.
@@ -363,11 +368,9 @@ bool Raw::Execute() {
     // code replicates this behavior.
     sigset_t mask;
     sigemptyset(&mask);
-    spawn_flags |= POSIX_SPAWN_SETSIGMASK;
     // this can only fail with EINVAL - which is not fatal
     posix_spawnattr_setsigmask(&attrs, &mask);
 
-    spawn_flags |= POSIX_SPAWN_SETSIGDEF;
     sigset_t sigdefault;
     sigemptyset(&sigdefault);
     sigaddset(&sigdefault, SIGPIPE);

@@ -330,15 +330,24 @@ bool Raw::Execute() {
         return false;
     }
 
-    auto file_actions_res = posix_spawn_file_actions_addclose(&actions, pipes[stdout_in]);
-    file_actions_res |= posix_spawn_file_actions_adddup2(&actions, pipes[stdout_out], stdout_fileno);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stdout_out]);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stdin_out]);
-    file_actions_res |= posix_spawn_file_actions_adddup2(&actions, pipes[stdin_in], stdin_fileno);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stdin_in]);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stderr_in]);
-    file_actions_res |= posix_spawn_file_actions_adddup2(&actions, pipes[stderr_out], stderr_fileno);
-    file_actions_res |= posix_spawn_file_actions_addclose(&actions, pipes[stderr_out]);
+    auto posix_addclose = [](posix_spawn_file_actions_t* actions, int pipe_fd) -> uint32_t {
+        return static_cast<uint32_t>(posix_spawn_file_actions_addclose(actions, pipe_fd));
+    };
+
+    auto posix_adddup2 = [](posix_spawn_file_actions_t* actions, int pipe_fd, int std_fileno) -> uint32_t {
+        return static_cast<uint32_t>(posix_spawn_file_actions_adddup2(actions, pipe_fd, std_fileno));
+    };
+
+    uint32_t file_actions_res = 0;
+    file_actions_res |= posix_addclose(&actions, pipes[stdout_in]);
+    file_actions_res |= posix_adddup2(&actions, pipes[stdout_out], stdout_fileno);
+    file_actions_res |= posix_addclose(&actions, pipes[stdout_out]);
+    file_actions_res |= posix_addclose(&actions, pipes[stdin_out]);
+    file_actions_res |= posix_adddup2(&actions, pipes[stdin_in], stdin_fileno);
+    file_actions_res |= posix_addclose(&actions, pipes[stdin_in]);
+    file_actions_res |= posix_addclose(&actions, pipes[stderr_in]);
+    file_actions_res |= posix_adddup2(&actions, pipes[stderr_out], stderr_fileno);
+    file_actions_res |= posix_addclose(&actions, pipes[stderr_out]);
 
     if ( file_actions_res != 0 ) {
         Error("Error during posix_spawn_file_actions_add");

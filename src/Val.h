@@ -1617,6 +1617,11 @@ public:
 
     static void DoneParsing();
 
+    /**
+     * Return a read-only span over the ZValElements stored in record_val.
+     */
+    std::span<const ZValElement> GetZValElements() const { return {record_val.get(), num_fields}; }
+
 protected:
     friend class zeek::logging::Manager;
     friend class zeek::detail::ValTrace;
@@ -2009,6 +2014,12 @@ extern zeek::expected<ValPtr, std::string> ValFromJSON(std::string_view json_str
 // type to concretize it to if appropriate. *t* can be nil, in which
 // case nothing is done.
 extern void concretize_if_unspecified(VectorValPtr v, TypePtr t);
+
+// Return true if \a s is a vector of any and a cast to type \a t might succeed.
+bool can_cast_any_vec_to_type(const Type* s, const Type* t);
+
+// Cast a vector of any to one of record, table, set, pattern.
+ValPtr attempt_to_cast_any_vec_to_type(const VectorVal& vec, const TypePtr& t, std::string& err);
 
 } // namespace detail
 

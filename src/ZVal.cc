@@ -1,5 +1,6 @@
 // See the file "COPYING" in the main distribution directory for copyright.
 
+#include "zeek/Desc.h"
 #include "zeek/File.h"
 #include "zeek/Func.h"
 #include "zeek/OpaqueVal.h"
@@ -23,7 +24,8 @@ ZVal::ZVal(ValPtr v, const TypePtr& t) {
 
     if ( vt->Tag() != t->Tag() && t->Tag() != TYPE_ANY ) {
         if ( t->InternalType() == TYPE_INTERNAL_OTHER || t->InternalType() != vt->InternalType() )
-            reporter->InternalError("type inconsistency in ZVal constructor");
+            reporter->InternalError("type inconsistency in ZVal constructor vt=%s t=%s", obj_desc_short(vt).c_str(),
+                                    obj_desc_short(vt).c_str());
     }
 
     switch ( t->Tag() ) {

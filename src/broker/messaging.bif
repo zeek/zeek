@@ -44,9 +44,7 @@ std::set<std::string> val_to_topic_set(zeek::Val* val)
 
 		for ( const auto& te : *tbl )
 			{
-			auto k = te.GetHashKey();
-
-			auto index = val->AsTableVal()->RecreateIndex(*k);
+			auto index = val->AsTableVal()->RecreateIndex(te.BorrowHashKey());
 			rval.emplace(index->Idx(0)->AsString()->CheckString());
 			}
 		}

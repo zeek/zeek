@@ -81,7 +81,7 @@ public:
     // Performs the next iteration (assuming IsDoneIterating() returned
     // false), assigning to the index variables.
     void NextIter() {
-        auto ind_lv = tv->RecreateIndex(*(*tbl_iter)->GetHashKey());
+        auto ind_lv = tv->RecreateIndex((*tbl_iter)->BorrowHashKey());
         for ( int i = 0; i < ind_lv->Length(); ++i ) {
             auto lv = loop_vars[i];
             if ( ! lv )

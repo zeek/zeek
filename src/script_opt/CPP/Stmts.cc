@@ -440,9 +440,8 @@ void CPPCompile::GenForOverTable(const ExprPtr& tbl, const IDPtr& value_var, con
     Emit("for ( const auto& lve__CPP : *loop_vals__CPP )");
     StartBlock();
 
-    Emit("auto k__CPP = lve__CPP.GetHashKey();");
     Emit("auto* current_tev__CPP = lve__CPP.value;");
-    Emit("auto ind_lv__CPP = tv__CPP->RecreateIndex(*k__CPP);");
+    Emit("auto ind_lv__CPP = tv__CPP->RecreateIndex(lve__CPP.BorrowHashKey());");
 
     if ( value_var && ! value_var->IsBlank() )
         Emit("%s = %s;", IDName(value_var),

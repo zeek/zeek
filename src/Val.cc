@@ -435,9 +435,7 @@ static void BuildJSON(json::detail::NullDoubleWriter& writer, Val* val, bool onl
 
             for ( const auto& te : *table ) {
                 auto* entry = te.value;
-                auto k = te.GetHashKey();
-
-                auto lv = tval->RecreateIndex(*k);
+                auto lv = tval->RecreateIndex(te.BorrowHashKey());
                 Val* entry_key = lv->Length() == 1 ? lv->Idx(0).get() : lv.get();
 
                 if ( tval->GetType()->IsSet() )
@@ -1690,9 +1688,8 @@ void detail::TablePatternMatcher::Build() {
     std::vector<ListValPtr> hash_key_vals;
 
     for ( auto& iter : tbl_dict ) {
-        auto k = iter.GetHashKey();
         auto v = iter.value;
-        auto vl = tbl_hash.RecoverVals(*k);
+        auto vl = tbl_hash.RecoverVals(iter.BorrowHashKey());
 
         char* pt = const_cast<char*>(vl->AsListVal()->Idx(0)->AsPattern()->PatternText());
         pattern_list.push_back(pt);
@@ -2034,11 +2031,11 @@ bool TableVal::EqualTo(const TableVal& tv) const {
         return false;
 
     for ( const auto& tble : *t0 ) {
-        auto k = tble.GetHashKey();
+        auto k = tble.BorrowHashKey();
 
         // Here we leverage the same assumption about consistent
         // hashes as in TableVal::RemoveFrom above.
-        if ( ! t1->Lookup(k.get()) )
+        if ( ! t1->Lookup(&k) )
             return false;
     }
 
@@ -2520,10 +2517,9 @@ void TableVal::Describe(ODesc* d) const {
         if ( iter == table_val->end() )
             reporter->InternalError("hash table underflow in TableVal::Describe");
 
-        auto k = iter->GetHashKey();
         auto* v = iter->value;
 
-        auto vl = GetTableHash()->RecoverVals(*k);
+        auto vl = GetTableHash()->RecoverVals(iter->BorrowHashKey());
         int dim = vl->Length();
 
         ODesc intermediary_d;
@@ -2868,8 +2864,7 @@ unsigned int TableVal::ComputeFootprint(std::unordered_set<const Val*>* analyzed
     unsigned int fp = table_val->Length();
 
     for ( const auto& iter : *table_val ) {
-        auto k = iter.GetHashKey();
-        auto vl = GetTableHash()->RecoverVals(*k);
+        auto vl = GetTableHash()->RecoverVals(iter.BorrowHashKey());
         auto v = iter.value->GetVal();
 
         fp += vl->Footprint(analyzed_vals);
@@ -2917,10 +2912,9 @@ void TableVal::DoneParsing() { parse_time_table_record_dependencies.clear(); }
 TableVal::ParseTimeTableState TableVal::DumpTableState() {
     ParseTimeTableState rval;
     for ( const auto& tble : *table_val ) {
-        auto key = tble.GetHashKey();
         auto* val = tble.value;
 
-        rval.emplace_back(RecreateIndex(*key), val->GetVal());
+        rval.emplace_back(RecreateIndex(tble.BorrowHashKey()), val->GetVal());
     }
 
     RemoveAll();
@@ -3985,8 +3979,7 @@ ValPtr attempt_to_cast_value_to_type(Val* v, Type* t, std::string& err) {
         auto* tval = v->AsTableVal();
         int index = 0;
         for ( const auto& te : *table ) {
-            auto k = te.GetHashKey();
-            auto lv = tval->RecreateIndex(*k);
+            auto lv = tval->RecreateIndex(te.BorrowHashKey());
             ValPtr entry_key = lv->Length() == 1 ? lv->Idx(0) : lv;
             ret->Assign(index, entry_key);
             index++;

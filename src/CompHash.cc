@@ -20,16 +20,19 @@ namespace zeek::detail {
 // A comparison callable to assist with consistent iteration order over tables
 // during reservation & writes.
 struct HashKeyComparer {
-    bool operator()(const std::unique_ptr<HashKey>& a, const std::unique_ptr<HashKey>& b) const {
-        if ( a->Hash() != b->Hash() )
-            return a->Hash() < b->Hash();
-        if ( a->Size() != b->Size() )
-            return a->Size() < b->Size();
-        return memcmp(a->Key(), b->Key(), a->Size()) < 0;
+    bool operator()(const HashKey& a, const HashKey& b) const {
+        if ( a.Hash() != b.Hash() )
+            return a.Hash() < b.Hash();
+        if ( a.Size() != b.Size() )
+            return a.Size() < b.Size();
+        return memcmp(a.Key(), b.Key(), a.Size()) < 0;
     }
 };
 
-using HashkeyMap = std::map<std::unique_ptr<HashKey>, ListValPtr, HashKeyComparer>;
+// Note that the HashKey instances are based on BorrowHashKey(). The
+// corresponding TableVal must outlive the map. This is local to
+// ordered_hashkeys() and its uses.
+using HashkeyMap = std::map<HashKey, ListValPtr, HashKeyComparer>;
 using HashkeyMapPtr = std::unique_ptr<HashkeyMap>;
 
 // Helper that produces a table from HashKeys to the ListVal indexes into the
@@ -40,7 +43,7 @@ static HashkeyMapPtr ordered_hashkeys(const TableVal* tv) {
     auto idx = 0;
 
     for ( const auto& entry : *tbl ) {
-        auto k = entry.GetHashKey();
+        auto k = entry.BorrowHashKey();
         // Potential optimization: we could do without the following if
         // the caller uses k directly to determine key length &
         // content. But: the way k got serialized might differ somewhat
@@ -48,7 +51,7 @@ static HashkeyMapPtr ordered_hashkeys(const TableVal* tv) {
         // non-singleton), and looking up a table value with the hashkey
         // is tricky in case of subnets (consider the special-casing in
         // TableVal::Find()).
-        auto lv = tv->RecreateIndex(*k);
+        auto lv = tv->RecreateIndex(k);
         res->insert_or_assign(std::move(k), lv);
     }
 

@@ -119,6 +119,11 @@ New Functionality
   Studio easier. The file is named ``launch.vs.json.template`` to avoid overwriting any
   existing ``launch.vs.json`` file.
 
+- Added a new ``get_checksum_stats()`` BiF returning bad checksum counts for
+  IPv4, TCP, UDP, ICMP, and Mobility headers. In addition, when ``policy/misc/stats.zeek``
+  is loaded, a new ``zeek_net_bad_checksums_total`` counter metric is exposed
+  via Prometheus or in ``telemetry.log``.
+
 - Added a new BiF ``x509_get_original_subject_name()`` returning the
   subject distinguished name of a certificate as encoded in it.
   Unlike the ``subject`` field of ``X509::Certificate``, it preserves

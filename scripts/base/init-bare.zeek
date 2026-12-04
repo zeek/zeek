@@ -1252,6 +1252,17 @@ type NetStats: record {
 	pkts_filtered: count &optional;  ##< Packets filtered by the packet source.
 };
 
+## Checksum statistics. All counts are cumulative.
+##
+## .. zeek:see:: get_checksum_stats
+type ChecksumStats: record {
+	bad_ipv4:     count &default=0; ##< Number of bad IPv4 checksums.
+	bad_tcp:      count &default=0; ##< Number of bad TCP checksums.
+	bad_udp:      count &default=0; ##< Number of bad UDP checksums.
+	bad_icmp:     count &default=0; ##< Number of bad ICMP checksums.
+	bad_mobility: count &default=0; ##< Number of bad Mobility checksums.
+};
+
 type ConnStats: record {
 	total_conns: count;           ##<
 	current_conns: count;         ##<

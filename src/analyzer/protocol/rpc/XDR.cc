@@ -65,7 +65,7 @@ const u_char* zeek::analyzer::rpc::extract_XDR_opaque(const u_char*& buf, int& l
         return nullptr;
     }
 
-    int n4 = ((n + 3) >> 2) << 2; // n rounded up to next multiple of 4
+    int n4 = ((n + 3) / 4) * 4; // n rounded up to next multiple of 4
 
     len -= n4;
     const u_char* opaque = buf;
@@ -81,7 +81,8 @@ const u_char* zeek::analyzer::rpc::extract_XDR_opaque_fixed(const u_char*& buf, 
         buf = nullptr;
         return nullptr;
     }
-    int n4 = ((n + 3) >> 2) << 2; // n rounded up to next multiple of 4
+
+    int n4 = ((n + 3) / 4) * 4; // n rounded up to next multiple of 4
 
     len -= n4;
     const u_char* opaque = buf;

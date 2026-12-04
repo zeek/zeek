@@ -237,7 +237,7 @@ bool DNP3_Base::ProcessData(int len, const u_char* data, bool orig) {
             // until a frame starts a new fragment, instead of failing on
             // the missing first chunk.
             if ( endp->need_fir ) {
-                if ( endp->tpflags & 0x40 )
+                if ( static_cast<uint32_t>(endp->tpflags) & 0x40u )
                     endp->need_fir = false;
                 else
                     endp->discard_frame = true;
@@ -351,8 +351,8 @@ bool DNP3_Base::ParseAppLayer(Endpoint* endp) {
     // bytes or not. FIN indicate whether the following DNP3 Serial Application Layer is last chunk
     // of bytes or not.
 
-    int is_first = (endp->tpflags & 0x40) >> 6; // Initial chunk of data in this packet.
-    int is_last = (endp->tpflags & 0x80) >> 7;  // Last chunk of data in this packet.
+    int is_first = (static_cast<uint32_t>(endp->tpflags) & 0x40u) >> 6u; // Initial chunk of data in this packet.
+    int is_last = (static_cast<uint32_t>(endp->tpflags) & 0x80u) >> 7u;  // Last chunk of data in this packet.
 
     int transport = PSEUDO_TRANSPORT_LEN;
 

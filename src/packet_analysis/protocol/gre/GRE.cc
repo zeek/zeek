@@ -10,24 +10,24 @@
 
 using namespace zeek::packet_analysis::GRE;
 
-static unsigned int gre_header_len(uint16_t flags = 0) {
+static unsigned int gre_header_len(unsigned int flags = 0) {
     unsigned int len = 4; // Always has 2 byte flags and 2 byte protocol type.
 
-    if ( flags & 0x8000 )
+    if ( flags & 0x8000u )
         // Checksum/Reserved1 present.
         len += 4;
 
     // Not considering routing presence bit since it's deprecated ...
 
-    if ( flags & 0x2000 )
+    if ( flags & 0x2000u )
         // Key present.
         len += 4;
 
-    if ( flags & 0x1000 )
+    if ( flags & 0x1000u )
         // Sequence present.
         len += 4;
 
-    if ( flags & 0x0080 )
+    if ( flags & 0x0080u )
         // Acknowledgement present.
         len += 4;
 
@@ -52,7 +52,7 @@ bool GREAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet)
 
     uint16_t flags_ver = ntohs(*reinterpret_cast<const uint16_t*>(data + 0));
     uint16_t proto_typ = ntohs(*reinterpret_cast<const uint16_t*>(data + 2));
-    int gre_version = flags_ver & 0x0007;
+    uint16_t gre_version = flags_ver & 0x0007u;
 
     unsigned int eth_len = 0;
     unsigned int gre_len = gre_header_len(flags_ver);
@@ -107,7 +107,7 @@ bool GREAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet)
                 gre_link_type = DLT_EN10MB;
 
                 auto flags = data + gre_len + erspan_len - 1;
-                bool have_opt_header = ((*flags & 0x01) == 0x01);
+                bool have_opt_header = ((static_cast<unsigned int>(*flags) & 0x01u) == 0x01u);
 
                 if ( have_opt_header ) {
                     if ( len > gre_len + erspan_len + 8 + eth_len )

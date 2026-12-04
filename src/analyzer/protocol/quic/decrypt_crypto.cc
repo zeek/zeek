@@ -140,8 +140,8 @@ Calculate the nonce for the AEAD by XOR'ing the CLIENT_IV and the
 decoded packet number, and returns the nonce
 */
 std::vector<uint8_t> calculate_nonce(std::vector<uint8_t> client_iv, uint64_t packet_number) {
-    for ( int i = 0; i < 8; ++i )
-        client_iv[AEAD_IV_LEN - 1 - i] ^= (uint8_t)(packet_number >> 8 * i);
+    for ( unsigned int i = 0; i < 8; ++i )
+        client_iv[AEAD_IV_LEN - 1 - i] ^= packet_number >> 8 * i;
 
     return client_iv;
 }

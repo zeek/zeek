@@ -72,7 +72,7 @@ int ones_complement_checksum(const void* p, int b, uint32_t sum) {
 
     /* No need for endian conversions. */
     while ( --b >= 0 ) {
-        sum += *sp + (*(sp + 1) << 8);
+        sum += *sp + (static_cast<uint32_t>(*(sp + 1)) << 8u);
         sp += 2;
     }
 

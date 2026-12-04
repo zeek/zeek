@@ -894,9 +894,9 @@ bool DNS_Interpreter::ParseRR_EDNS(detail::DNS_MsgInfo* msg, const u_char*& data
 
                 detail::EDNS_ECS opt{};
                 auto ecs_family = ExtractShort(option_data, option_remaining);
-                auto source_scope = ExtractShort(option_data, option_remaining);
-                opt.ecs_src_pfx_len = (source_scope >> 8) & 0xff;
-                opt.ecs_scp_pfx_len = source_scope & 0xff;
+                unsigned int source_scope = ExtractShort(option_data, option_remaining);
+                opt.ecs_src_pfx_len = (source_scope >> 8) & 0xffu;
+                opt.ecs_scp_pfx_len = source_scope & 0xffu;
 
                 // ADDRESS, variable number of octets, contains either an IPv4 or
                 // IPv6 address, depending on FAMILY, which MUST be truncated to the
@@ -922,7 +922,7 @@ bool DNS_Interpreter::ParseRR_EDNS(detail::DNS_MsgInfo* msg, const u_char*& data
                     int bits_left = opt.ecs_src_pfx_len;
 
                     while ( bits_left > 0 ) {
-                        addr |= option_data[0] << (shift_factor * 8);
+                        addr |= static_cast<uint32_t>(option_data[0]) << (shift_factor * 8u);
                         option_data++;
                         shift_factor--;
                         option_remaining--;
@@ -953,7 +953,7 @@ bool DNS_Interpreter::ParseRR_EDNS(detail::DNS_MsgInfo* msg, const u_char*& data
                     int i = 0;
 
                     while ( bits_left > 0 ) {
-                        addr[i / 4] |= option_data[0] << ((shift_factor % 4) * 8);
+                        addr[i / 4] |= static_cast<uint32_t>(option_data[0]) << ((shift_factor % 4) * 8u);
                         option_data++;
                         i++;
                         shift_factor--;
@@ -1156,8 +1156,8 @@ bool DNS_Interpreter::ParseRR_RRSIG(detail::DNS_MsgInfo* msg, const u_char*& dat
 
     auto type_covered = ExtractShort(data, len);
     // split the two bytes for algo and labels extraction
-    auto algo_lab = ExtractShort(data, len);
-    auto algo = (algo_lab >> 8) & 0xff;
+    unsigned int algo_lab = ExtractShort(data, len);
+    auto algo = (algo_lab >> 8) & 0xffu;
     auto lab = algo_lab & 0xff;
 
     auto orig_ttl = ExtractLong(data, len);
@@ -1231,8 +1231,8 @@ bool DNS_Interpreter::ParseRR_DNSKEY(detail::DNS_MsgInfo* msg, const u_char*& da
 
     auto dflags = ExtractShort(data, len);
     // split the two bytes for protocol and algorithm extraction
-    auto proto_algo = ExtractShort(data, len);
-    auto dprotocol = (proto_algo >> 8) & 0xff;
+    unsigned int proto_algo = ExtractShort(data, len);
+    auto dprotocol = (proto_algo >> 8) & 0xffu;
     auto dalgorithm = proto_algo & 0xff;
     auto dsa = static_cast<detail::DNSSEC_Algo>(dalgorithm);
     // Evaluating the size of remaining bytes for Public Key
@@ -1317,8 +1317,8 @@ bool DNS_Interpreter::ParseRR_NSEC(detail::DNS_MsgInfo* msg, const u_char*& data
     size_t bitmaps_total = 0;
 
     while ( typebitmaps_len > 0 && len > 0 ) {
-        auto block_bmlen = ExtractShort(data, len);
-        auto win_blck = (block_bmlen >> 8) & 0xff;
+        unsigned int block_bmlen = ExtractShort(data, len);
+        auto win_blck = (block_bmlen >> 8) & 0xffu;
         auto bmlen = block_bmlen & 0xff;
 
         if ( bmlen == 0 ) {
@@ -1362,8 +1362,8 @@ bool DNS_Interpreter::ParseRR_NSEC3(detail::DNS_MsgInfo* msg, const u_char*& dat
         return false;
 
     const u_char* data_start = data;
-    auto halgo_flags = ExtractShort(data, len);
-    auto hash_algo = (halgo_flags >> 8) & 0xff;
+    unsigned int halgo_flags = ExtractShort(data, len);
+    auto hash_algo = (halgo_flags >> 8) & 0xffu;
     auto nsec_flags = halgo_flags & 0xff;
     auto iter = ExtractShort(data, len);
 
@@ -1394,8 +1394,8 @@ bool DNS_Interpreter::ParseRR_NSEC3(detail::DNS_MsgInfo* msg, const u_char*& dat
     size_t bitmaps_total = 0;
 
     while ( typebitmaps_len > 0 && len > 0 ) {
-        auto block_bmlen = ExtractShort(data, len);
-        auto win_blck = (block_bmlen >> 8) & 0xff;
+        unsigned int block_bmlen = ExtractShort(data, len);
+        auto win_blck = (block_bmlen >> 8) & 0xffu;
         auto bmlen = block_bmlen & 0xff;
 
         if ( bmlen == 0 ) {
@@ -1448,8 +1448,8 @@ bool DNS_Interpreter::ParseRR_NSEC3PARAM(detail::DNS_MsgInfo* msg, const u_char*
     if ( len < 5 )
         return false;
 
-    auto halgo_flags = ExtractShort(data, len);
-    auto hash_algo = (halgo_flags >> 8) & 0xff;
+    unsigned int halgo_flags = ExtractShort(data, len);
+    auto hash_algo = (halgo_flags >> 8) & 0xffu;
     auto nsec_flags = halgo_flags & 0xff;
     auto iter = ExtractShort(data, len);
 
@@ -1491,8 +1491,8 @@ bool DNS_Interpreter::ParseRR_DS(detail::DNS_MsgInfo* msg, const u_char*& data, 
 
     auto ds_key_tag = ExtractShort(data, len);
     // split the two bytes for algorithm and digest type extraction
-    auto ds_algo_dtype = ExtractShort(data, len);
-    auto ds_algo = (ds_algo_dtype >> 8) & 0xff;
+    unsigned int ds_algo_dtype = ExtractShort(data, len);
+    auto ds_algo = (ds_algo_dtype >> 8) & 0xffu;
     auto ds_dtype = ds_algo_dtype & 0xff;
     auto ds_digest_type = static_cast<detail::DNSSEC_Digest>(ds_dtype);
     String* ds_digest = ExtractStream(data, len, rdlength - 4);
@@ -1567,8 +1567,8 @@ bool DNS_Interpreter::ParseRR_SSHFP(detail::DNS_MsgInfo* msg, const u_char*& dat
     if ( len < 2 )
         return false;
 
-    auto algo_fptype = ExtractShort(data, len);
-    auto algo = (algo_fptype >> 8) & 0xff;
+    unsigned int algo_fptype = ExtractShort(data, len);
+    auto algo = (algo_fptype >> 8) & 0xffu;
     auto fptype = algo_fptype & 0xff;
 
     String* fingerprint = ExtractStream(data, len, rdlength - 2);
@@ -1599,13 +1599,13 @@ bool DNS_Interpreter::ParseRR_LOC(detail::DNS_MsgInfo* msg, const u_char*& data,
     int remaining = rdlength;
 
     // split the two bytes for version and size extraction
-    auto ver_size = ExtractShort(rr_data, remaining);
-    auto version = (ver_size >> 8) & 0xff;
+    unsigned int ver_size = ExtractShort(rr_data, remaining);
+    auto version = (ver_size >> 8) & 0xffu;
     auto size = ver_size & 0xff;
 
     // split the two bytes for horizontal and vertical precision extraction
-    auto horiz_vert = ExtractShort(rr_data, remaining);
-    auto horiz_pre = (horiz_vert >> 8) & 0xff;
+    unsigned int horiz_vert = ExtractShort(rr_data, remaining);
+    auto horiz_pre = (horiz_vert >> 8) & 0xffu;
     auto vert_pre = horiz_vert & 0xff;
 
     auto latitude = ExtractLong(rr_data, remaining);

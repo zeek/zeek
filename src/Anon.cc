@@ -21,7 +21,8 @@ namespace zeek::detail {
 AnonymizeIPAddr* ip_anonymizer[NUM_ADDR_ANONYMIZATION_METHODS] = {nullptr};
 
 static uint32_t rand32() {
-    return ((util::detail::random_number() & 0xffff) << 16) | (util::detail::random_number() & 0xffff);
+    return ((static_cast<uint32_t>(util::detail::random_number()) & 0xffffu) << 16u) |
+           (static_cast<uint32_t>(util::detail::random_number()) & 0xffffu);
 }
 
 // From tcpdpriv, adapted to return uint32_t

@@ -64,7 +64,7 @@ private:
 
     struct InterfaceInfo {
         int index = -1;
-        int flags = 0;
+        uint32_t flags = 0;
 
         bool Valid() { return index >= 0; }
         bool IsUp() { return flags & IFF_UP; }

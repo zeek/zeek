@@ -28,8 +28,8 @@ Tag::Tag(EnumValPtr arg_val) {
     val = std::move(arg_val);
 
     int64_t i = val->InternalInt();
-    type = i & 0xffffffff;
-    subtype = (i >> 31) & 0xffffffff;
+    type = static_cast<uint64_t>(i) & 0xffffffffu;
+    subtype = (static_cast<uint64_t>(i) >> 31u) & 0xffffffffu;
 }
 
 Tag::Tag(const Tag& other) {

@@ -98,7 +98,7 @@ type SequenceElement(grab_content: bool) = record {
 # 8 bytes, it reports a weird and returns zero.
 function binary_to_int64(bs: bytestring): int64
 	%{
-	int64 rval = 0;
+	uint64 rval = 0;
 
 	if ( bs.length() > 8 )
 		{
@@ -109,10 +109,10 @@ function binary_to_int64(bs: bytestring): int64
 	for ( int i = 0; i < bs.length(); ++i )
 		{
 		uint64 byte = bs[i];
-		rval |= byte << (8 * (bs.length() - (i + 1)));
+		rval |= static_cast<uint64>(byte << (8u * (bs.length() - (i + 1))));
 		}
 
-	return rval;
+	return static_cast<int64>(rval);
 	%}
 
 %code{

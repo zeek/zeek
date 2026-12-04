@@ -163,14 +163,14 @@ int expand_escape(const char*& s) {
             int digit = parse_octal_digit(*s);
 
             if ( digit >= 0 ) {
-                result = (result << 3) | digit;
+                result = static_cast<int>((static_cast<uint32_t>(result) << 3u) | static_cast<uint32_t>(digit));
                 ++s;
 
                 // third digit?
                 digit = parse_octal_digit(*s);
 
                 if ( digit >= 0 ) {
-                    result = (result << 3) | digit;
+                    result = static_cast<int>((static_cast<uint32_t>(result) << 3u) | static_cast<uint32_t>(digit));
                     ++s;
                 }
             }
@@ -194,7 +194,7 @@ int expand_escape(const char*& s) {
             int digit = parse_hex_digit(*s);
 
             if ( digit >= 0 ) {
-                result = (result << 4) | digit;
+                result = static_cast<int>((static_cast<uint32_t>(result) << 4u) | static_cast<uint32_t>(digit));
                 ++s;
             }
 
@@ -914,7 +914,8 @@ std::string get_unescaped_string(const std::string& arg_str) {
 
     while ( pos < arg_str.length() ) {
         if ( str[pos] == '\\' && str[pos + 1] == 'x' && isxdigit(str[pos + 2]) && isxdigit(str[pos + 3]) ) {
-            *bufpos = (decode_hex(str[pos + 2]) << 4) + decode_hex(str[pos + 3]);
+            *bufpos = (static_cast<uint32_t>(decode_hex(str[pos + 2])) << 4u) +
+                      static_cast<uint32_t>(decode_hex(str[pos + 3]));
 
             pos += 4;
             bufpos++;

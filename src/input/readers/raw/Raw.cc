@@ -320,9 +320,9 @@ bool Raw::Execute() {
         return false;
     }
 
-    short spawn_flags = 0;
+    unsigned short spawn_flags = 0;
     // equivalent to setpgid(0,0) in the child
-    spawn_flags |= POSIX_SPAWN_SETPGROUP;
+    spawn_flags |= static_cast<unsigned short>(POSIX_SPAWN_SETPGROUP);
 
     posix_spawn_file_actions_t actions;
     if ( posix_spawn_file_actions_init(&actions) != 0 ) {
@@ -372,11 +372,11 @@ bool Raw::Execute() {
     // code replicates this behavior.
     sigset_t mask;
     sigemptyset(&mask);
-    spawn_flags |= POSIX_SPAWN_SETSIGMASK;
+    spawn_flags |= static_cast<unsigned short>(POSIX_SPAWN_SETSIGMASK);
     // this can only fail with EINVAL - which is not fatal
     posix_spawnattr_setsigmask(&attrs, &mask);
 
-    spawn_flags |= POSIX_SPAWN_SETSIGDEF;
+    spawn_flags |= static_cast<unsigned short>(POSIX_SPAWN_SETSIGDEF);
     sigset_t sigdefault;
     sigemptyset(&sigdefault);
     sigaddset(&sigdefault, SIGPIPE);

@@ -69,7 +69,7 @@ bool TeredoEncapsulation::DoParse(const u_char* data, size_t& len, bool found_or
         return DoParse(data, len, found_origin, true);
     }
 
-    else if ( ((tag & 0xf000) >> 12) == 6 ) {
+    else if ( ((static_cast<uint32_t>(tag) & 0xf000u) >> 12u) == 6u ) {
         // IPv6
         if ( len < 40 ) {
             Weird("truncated_IPv6_in_Teredo");

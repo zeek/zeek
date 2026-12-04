@@ -2015,6 +2015,12 @@ extern zeek::expected<ValPtr, std::string> ValFromJSON(std::string_view json_str
 // case nothing is done.
 extern void concretize_if_unspecified(VectorValPtr v, TypePtr t);
 
+// Return true if \a s is a vector of any and a cast to type \a t might succeed.
+bool can_cast_any_vec_to_type(const Type* s, const Type* t);
+
+// Cast a vector of any to one of record, table, set, pattern.
+ValPtr attempt_to_cast_any_vec_to_type(const VectorVal& vec, const TypePtr& t, std::string& err);
+
 } // namespace detail
 
 } // namespace zeek

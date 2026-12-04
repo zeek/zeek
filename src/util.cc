@@ -1733,7 +1733,7 @@ const void* memory_align(const void* ptr, size_t size) {
 
     const char* buf = reinterpret_cast<const char*>(ptr);
     size_t mask = size - 1; // Assume size is a power of 2.
-    intptr_t l_ptr = reinterpret_cast<intptr_t>(ptr);
+    uintptr_t l_ptr = reinterpret_cast<uintptr_t>(ptr);
     ptrdiff_t offset = l_ptr & mask;
 
     if ( offset > 0 )
@@ -1750,7 +1750,7 @@ void* memory_align_and_pad(void* ptr, size_t size) {
 
     char* buf = reinterpret_cast<char*>(ptr);
     size_t mask = size - 1;
-    while ( (reinterpret_cast<intptr_t>(buf) & mask) != 0 )
+    while ( (reinterpret_cast<uintptr_t>(buf) & mask) != 0 )
         // Not aligned - zero pad.
         *buf++ = '\0';
 

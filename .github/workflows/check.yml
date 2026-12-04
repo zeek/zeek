@@ -65,6 +65,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
+        - id: package-cmake-setup
+          file: ci/ubuntu-26.04/Dockerfile
+          run: |
+            # Validate that the plugin skeleton works with cmake 3.15.
+
+            # We need to configure Zeek so required files are in place.
+            ./ci/pre-build.sh
+            ./configure --builddir=build
+
+            # Install cmake-3.15.
+            apt-get remove --purge --yes cmake
+            curl -L "https://github.com/Kitware/CMake/releases/download/v3.15.0/cmake-3.15.0-Linux-x86_64.tar.gz" | tar xzf - -C /opt
+            mv "/opt/cmake-3.15.0-Linux-x86_64" /opt/cmake
+            export PATH=/opt/cmake/bin:$PATH
+
+            # Instantiate and configure a sample plugin to validate that cmake-3.15 supports all involved code.
+            auxil/zeek-aux/plugin-support/init-plugin test-plugin Test Pkg
+            cd test-plugin
+            ./configure --zeek-dist=$ZEEK_CI_WORKING_DIR
+
         - id: fedora-44
           file: ci/fedora-44/Dockerfile
           env:

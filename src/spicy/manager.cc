@@ -129,7 +129,7 @@ void Manager::registerProtocolAnalyzer(const hilti::rt::String& name, hilti::rt:
 
     info.tag = c->Tag();
     _protocol_analyzers_by_type.resize(info.tag.Type() + 1);
-    _protocol_analyzers_by_type[info.tag.Type()] = info;
+    _protocol_analyzers_by_type[info.tag.Type()] = std::move(info);
 }
 
 void Manager::registerFileAnalyzer(const hilti::rt::String& name,
@@ -177,7 +177,7 @@ void Manager::registerFileAnalyzer(const hilti::rt::String& name,
 
     info.tag = c->Tag();
     _file_analyzers_by_type.resize(info.tag.Type() + 1);
-    _file_analyzers_by_type[info.tag.Type()] = info;
+    _file_analyzers_by_type[info.tag.Type()] = std::move(info);
 }
 
 void Manager::registerPacketAnalyzer(const hilti::rt::String& name, const hilti::rt::String& parser,
@@ -227,7 +227,7 @@ void Manager::registerPacketAnalyzer(const hilti::rt::String& name, const hilti:
 
     info.tag = c->Tag();
     _packet_analyzers_by_type.resize(info.tag.Type() + 1);
-    _packet_analyzers_by_type[info.tag.Type()] = info;
+    _packet_analyzers_by_type[info.tag.Type()] = std::move(info);
 }
 
 void Manager::registerType(const hilti::rt::String& id, const TypePtr& type) {

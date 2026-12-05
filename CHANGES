@@ -1,3 +1,11 @@
+9.1.0-dev.750 | 2026-12-04 09:56:11 +0100
+
+  * GH-5927: Fixes #5927: Return error if an invalid string is pushed through x509_from_der (Jordan Cowan)
+
+9.1.0-dev.748 | 2026-12-04 09:43:17 +0100
+
+  * Add bad checksum counters, get_checksum_stats() BIF, and telemetry metric (Vishwas Kapoor)
+
 9.1.0-dev.744 | 2026-12-02 11:09:33 -0700
 
   * DNP3: test the port registration on UDP traffic to port 20000 (Lucas Sotomayor)

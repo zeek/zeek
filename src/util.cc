@@ -914,8 +914,7 @@ std::string get_unescaped_string(const std::string& arg_str) {
 
     while ( pos < arg_str.length() ) {
         if ( str[pos] == '\\' && str[pos + 1] == 'x' && isxdigit(str[pos + 2]) && isxdigit(str[pos + 3]) ) {
-            *bufpos = (decode_hex(str[pos + 2]) << 4) + decode_hex(str[pos + 3]);
-
+            *bufpos = decode_hex_pair(str[pos + 2], str[pos + 3]);
             pos += 4;
             bufpos++;
         }
@@ -1076,6 +1075,15 @@ int decode_hex(char ch) {
         return ch - 'a' + 10;
 
     return -1;
+}
+
+int decode_hex_pair(char ch1, char ch2) {
+    int ch1_dec = decode_hex(ch1);
+    int ch2_dec = decode_hex(ch2);
+    if ( ch1_dec < 0 || ch2_dec < 0 )
+        return -1;
+
+    return ch1_dec * 16 + ch2_dec;
 }
 
 unsigned char encode_hex(int h) {

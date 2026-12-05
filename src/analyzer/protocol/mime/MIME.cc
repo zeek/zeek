@@ -994,11 +994,9 @@ void MIME_Entity::DecodeQuotedPrintable(int len, const char* data) {
             else {
                 int legal = 0;
                 if ( i + 2 < len ) {
-                    int a = util::decode_hex(data[i + 1]);
-                    int b = util::decode_hex(data[i + 2]);
-
-                    if ( a >= 0 && b >= 0 ) {
-                        DataOctet((a << 4) + b);
+                    int dec = util::decode_hex_pair(data[i + 1], data[i + 2]);
+                    if ( dec >= 0 ) {
+                        DataOctet(dec);
                         legal = 1;
                         i += 2;
                     }

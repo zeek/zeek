@@ -325,6 +325,7 @@ extern void get_word(int length, const char* s, int& pwlen, const char*& pw);
 extern void to_upper(char* s);
 extern std::string to_upper(const std::string& s);
 extern int decode_hex(char ch);
+extern int decode_hex_pair(char ch1, char ch2);
 extern unsigned char encode_hex(int h);
 template<std::integral T>
 int atoi_n(int len, const char* s, const char** end, int base, T& result);

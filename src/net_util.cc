@@ -225,15 +225,4 @@ std::pair<std::unique_ptr<uint8_t[]>, int> fmt_mac_bytes(const unsigned char* m,
     return {std::move(buf), slen};
 }
 
-uint32_t extract_uint32(const u_char* data) {
-    uint32_t val;
-
-    val = static_cast<uint32_t>(data[0]) << 24;
-    val |= static_cast<uint32_t>(data[1]) << 16;
-    val |= static_cast<uint32_t>(data[2]) << 8;
-    val |= data[3];
-
-    return val;
-}
-
 } // namespace zeek

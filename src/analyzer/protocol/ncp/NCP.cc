@@ -122,9 +122,7 @@ int FrameBuffer::Deliver(int& len, const u_char*& data) {
 
 void NCP_FrameBuffer::compute_msg_length() {
     const u_char* data = Data();
-    msg_len = 0;
-    for ( int i = 0; i < 4; ++i )
-        msg_len = (msg_len << 8) | data[4 + i];
+    msg_len = extract_uint32(data + 4);
 }
 
 } // namespace detail
@@ -160,7 +158,7 @@ void Contents_NCP_Analyzer::DeliverStream(int len, const u_char* data, bool orig
         }
 
         int frame_type_index = IsOrig() ? 16 : 8;
-        int frame_type = (static_cast<int>(data[frame_type_index])) << 8 | data[frame_type_index + 1];
+        uint16_t frame_type = extract_uint16(data + frame_type_index);
 
         if ( frame_type != 0x1111 && frame_type != 0x2222 && frame_type != 0x3333 && frame_type != 0x5555 &&
              frame_type != 0x7777 && frame_type != 0x9999 )

@@ -13,11 +13,8 @@
 #include "zeek/session/Manager.h"
 
 static constexpr void MAKE_INT16(uint16_t& dest, const u_char*& src) {
-    dest = *src;
-    dest <<= 8;
-    src++;
-    dest |= *src;
-    src++;
+    dest = zeek::extract_uint16(src);
+    src += 2;
 }
 
 namespace zeek::analyzer::netbios_ssn {
@@ -28,12 +25,9 @@ NetbiosSSN_RawMsgHdr::NetbiosSSN_RawMsgHdr(const u_char*& data, int& len) {
     ++data, --len;
     flags = *data;
     ++data, --len;
-    length = *data;
-    ++data, --len;
 
-    length <<= 8;
-    length |= *data;
-    ++data, --len;
+    MAKE_INT16(length, data);
+    len -= 2;
 }
 
 NetbiosDGM_RawMsgHdr::NetbiosDGM_RawMsgHdr(const u_char*& data, int& len) {
@@ -54,7 +48,6 @@ NetbiosDGM_RawMsgHdr::NetbiosDGM_RawMsgHdr(const u_char*& data, int& len) {
     MAKE_INT16(length, data);
     len -= 2;
     MAKE_INT16(offset, data);
-    ;
     len -= 2;
 }
 

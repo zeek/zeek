@@ -94,7 +94,7 @@ bool IEEE802_11Analyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* 
             }
 
             // This is the length of everything after the A-MSDU subframe header.
-            size_t amsdu_len = (data[12] << 8) + data[13];
+            size_t amsdu_len = extract_uint16(data + 12);
             if ( len < amsdu_len + 14 ) {
                 Weird("truncated_802_11_amsdu_packet", packet);
                 return false;
@@ -155,7 +155,7 @@ bool IEEE802_11Analyzer::HandleInnerPacket(size_t len, const uint8_t* data, Pack
     }
 
     // Get the protocol and skip the rest of the LLC header.
-    uint32_t protocol = (data[0] << 8) + data[1];
+    uint16_t protocol = extract_uint16(data);
     data += 2;
     len -= 2;
 

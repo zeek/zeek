@@ -20,5 +20,5 @@ function session_id%(%): count
 	if ( spans.empty() || spans[0].size() <=8 )
 		return 0xFFFFFFFF;
 
-	return (spans[0][2] << 8u) + spans[0][3];
+	return extract_uint16(spans[0].data() + 2);
 	%}

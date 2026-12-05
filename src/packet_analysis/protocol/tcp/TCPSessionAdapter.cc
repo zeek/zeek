@@ -339,7 +339,7 @@ static zeek::RecordValPtr build_syn_packet_val(bool is_orig, const zeek::IP_Hdr*
                 if ( opt_len < 4 )
                     break; // bad length
 
-                MSS = (options[2] << 8) | options[3];
+                MSS = extract_uint16(options + 2);
                 break;
 
             case 3: // TCPOPT_WSCALE
@@ -353,10 +353,8 @@ static zeek::RecordValPtr build_syn_packet_val(bool is_orig, const zeek::IP_Hdr*
                 if ( opt_len < 10 )
                     break; // bad length
 
-                TSval =
-                    (((((static_cast<uint64_t>(options[2]) << 8) | options[3]) << 8) | options[4]) << 8) | options[5];
-                TSecr =
-                    (((((static_cast<uint64_t>(options[6]) << 8) | options[7]) << 8) | options[8]) << 8) | options[9];
+                TSval = extract_uint32(options + 2);
+                TSecr = extract_uint32(options + 6);
                 break;
 
             default: // just skip over

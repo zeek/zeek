@@ -27,10 +27,10 @@ bool PPPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet)
             return false;
         }
 
-        uint32_t protocol = (data[2] << 8) + data[3];
+        uint16_t protocol = extract_uint16(data + 2);
         return ForwardPacket(len - 4, data + 4, packet, protocol);
     }
 
-    uint32_t protocol = (data[0] << 8) + data[1];
+    uint16_t protocol = extract_uint16(data);
     return ForwardPacket(len - 2, data + 2, packet, protocol);
 }

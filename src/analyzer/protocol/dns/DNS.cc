@@ -644,17 +644,9 @@ uint16_t DNS_Interpreter::ExtractShort(const u_char*& data, int& len) {
     if ( len < 2 )
         return 0;
 
-    uint16_t val;
-
-    val = data[0] << 8;
-
-    ++data;
-    --len;
-
-    val |= data[0];
-
-    ++data;
-    --len;
+    uint16_t val = extract_uint16(data);
+    data += 2;
+    len -= 2;
 
     return val;
 }
@@ -663,15 +655,9 @@ uint32_t DNS_Interpreter::ExtractLong(const u_char*& data, int& len) {
     if ( len < 4 )
         return 0;
 
-    uint32_t val;
-
-    val = static_cast<uint32_t>(data[0]) << 24;
-    val |= static_cast<uint32_t>(data[1]) << 16;
-    val |= static_cast<uint32_t>(data[2]) << 8;
-    val |= data[3];
-
-    data += sizeof(val);
-    len -= sizeof(val);
+    uint32_t val = extract_uint32(data);
+    data += 4;
+    len -= 4;
 
     return val;
 }

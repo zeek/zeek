@@ -257,6 +257,13 @@
 
    Total number of threads
 
+.. zeek:metric:: zeek_net_bad_checksums_total
+
+   :Type: counter
+   :Labels: checksum_type
+
+   Total number of bad checksums
+
 .. zeek:metric:: zeek_net_dropped_packets_total
 
    :Type: counter

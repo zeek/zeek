@@ -286,14 +286,17 @@ extlinks_detect_hardcoded_links = True
 # -- Options for the link checker ---------------------------------------
 
 linkcheck_ignore = [
-    # False positive from sphinx-build, which thinks this is a URL
+    # False positives from sphinx-build, which think these are URLs
     r"^SSH::Password_Guessing",
+    r"^SMB::State",
     # Github's anchors always 404, plus so many GH requests eventually
     # rate-limit the checker. This should work with the option
     # linkcheck_anchors_ignore_for_url, but it wasn't working.
     r"^https://github\.com/.*?/.*?/blob/.*?#L\d+",
     r"^https://github\.com/.*?/.*?/blob/.*?#L\d+-L\d+",
     r"^https://github\.com/.*?/.*?/wiki#.*",
+    # GitHub does not expose this README anchor to the link checker reliably.
+    r"^https://github\.com/zeek/zeekctl\?tab=readme-ov-file#zeekcontrol-cron-command",
     # These are an intentional redirects.
     r"^https://zeek\.org/slack",
     r"^https://zeek\.readthedocs\.io",
@@ -321,6 +324,11 @@ linkcheck_ignore = [
     r"^https://dev.mysql.com/doc/dev/mysql-server/latest/PAGE_PROTOCOL.html",
     # Periodically reports a 403
     r"^https://developers.redhat.com/products/red-hat-developer-toolset/getting-started",
+    # These sites reject the link checker's non-browser user agent with 403.
+    r"^https://www\.lbl\.gov/",
+    r"^https://linux\.die\.net/man/8/numactl",
+    # zeek.org rate-limits the checker's requests to this page.
+    r"^https://zeek\.org/getting-started-in-the-zeek-community/",
 ]
 
 linkcheck_allowed_redirects = {

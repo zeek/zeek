@@ -41,7 +41,9 @@ event zeek_init() &priority=5
 	{
 	Log::create_stream(Syslog::LOG, Log::Stream($columns=Info, $path="syslog", $policy=log_policy));
 	Analyzer::register_for_ports(Analyzer::ANALYZER_SYSLOG, ports);
+@ifdef ( Analyzer::ANALYZER_SYSLOG_TCP )
 	Analyzer::register_for_ports(Analyzer::ANALYZER_SYSLOG_TCP, tcp_ports);
+@endif
 	}
 
 event syslog_message(c: connection, facility: count, severity: count, msg: string) &priority=5

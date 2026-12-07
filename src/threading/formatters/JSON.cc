@@ -143,6 +143,22 @@ void JSON::BuildJSON(zeek::json::detail::NullDoubleWriter& writer, Value* val, c
                 char buffer[40];
                 char buffer2[48];
                 time_t the_time = static_cast<time_t>(floor(val->val.double_val));
+                double integ;
+                double frac = modf(val->val.double_val, &integ);
+
+                if ( frac < 0 )
+                    frac += 1;
+
+                // Round here rather than in snprintf(), so that a fraction that
+                // rounds up to a full second carries into the next second instead
+                // of printing as ".1000000".
+                double usecs = std::nearbyint(fabs(frac) * 1000000);
+
+                if ( usecs >= 1000000 ) {
+                    usecs -= 1000000;
+                    ++the_time;
+                }
+
                 struct tm t;
 
                 if ( ! safe_gmtime(the_time, &t) || ! strftime(buffer, sizeof(buffer), "%Y-%m-%dT%H:%M:%S", &t) ) {
@@ -153,13 +169,7 @@ void JSON::BuildJSON(zeek::json::detail::NullDoubleWriter& writer, Value* val, c
                     writer.String("2000-01-01T00:00:00.000000");
                 }
                 else {
-                    double integ;
-                    double frac = modf(val->val.double_val, &integ);
-
-                    if ( frac < 0 )
-                        frac += 1;
-
-                    snprintf(buffer2, sizeof(buffer2), "%s.%06.0fZ", buffer, fabs(frac) * 1000000);
+                    snprintf(buffer2, sizeof(buffer2), "%s.%06.0fZ", buffer, usecs);
                     writer.String(buffer2, strlen(buffer2));
                 }
             }

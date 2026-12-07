@@ -1,5 +1,6 @@
 # @TEST-DOC: Ensures frames cannot close with over than 125 bytes (the RFC limit)
 #
+# @TEST-REQUIRES: have-spicy
 # @TEST-EXEC: zeek -br $TRACES/websocket/oversized-close-frame.pcapng WebSocket::use_spicy_analyzer=F %INPUT WebSocket::max_control_frame_size=0 >out-pac-uncapped
 # @TEST-EXEC: ! test -f weird.log
 # @TEST-EXEC: btest-diff out-pac-uncapped

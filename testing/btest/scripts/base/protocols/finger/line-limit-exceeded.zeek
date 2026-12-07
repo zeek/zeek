@@ -1,5 +1,6 @@
 # @TEST-DOC: Ensures if the line limit is exceeded, there is a violation.
 #
+# @TEST-REQUIRES: have-spicy
 # @TEST-EXEC: zeek -r $TRACES/finger/long-request.pcapng %INPUT >out-request
 # @TEST-EXEC: btest-diff-remove-abspath out-request
 #

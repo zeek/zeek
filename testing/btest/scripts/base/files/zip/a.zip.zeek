@@ -1,5 +1,6 @@
 # @TEST-DOC: Test ZIP analyzer with a ZIP containing a pdf, exe, png and webp file
 #
+# @TEST-REQUIRES: have-spicy
 # @TEST-EXEC: zeek -Cr ${TRACES}/zip/a.zip.pcap %INPUT
 #
 # @TEST-EXEC: btest-diff-cut -m uid service history conn.log

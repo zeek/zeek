@@ -798,8 +798,7 @@ std::optional<broker::data> val_to_data(const Val* v, bool unwrap_broker_data) {
                 rval = broker::table();
 
             for ( const auto& te : *table ) {
-                auto hk = te.GetHashKey();
-                auto vl = table_val->RecreateIndex(*hk);
+                auto vl = table_val->RecreateIndex(te.BorrowHashKey());
 
                 broker::vector composite_key;
                 composite_key.reserve(vl->Length());

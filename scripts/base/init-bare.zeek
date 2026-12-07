@@ -4159,6 +4159,21 @@ export {
 	## Changing this should usually not be necessary and will break
 	## several tests.
 	const heartbeat_interval = 1.0 secs &redef;
+
+	## How many ``InputMessages`` to process during ``MsgThread::Process()``
+	## before yielding back to the IO loop to give other threads or IO
+	## sources a chance to process their own work. Previously, this was
+	## unbounded and could result in one ``MsgThread`` monopolizing the
+	## IO loop and stall other IO sources due to never returning from
+	## ``MsgThread::Process()``. Setting this value to zero disables the
+	## yielding mechanism.
+	##
+	## .. zeek:see:: io_poll_interval_default
+	## .. zeek:see:: io_poll_interval_live
+	## .. zeek:see:: max_event_queue_size
+	##
+	## .. versionadded:: 9.1
+	const max_process_messages = 1000 &redef;
 }
 
 @load base/bif/plugins/Zeek_SSH.types.bif

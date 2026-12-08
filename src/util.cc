@@ -163,14 +163,14 @@ int expand_escape(const char*& s) {
             int digit = parse_octal_digit(*s);
 
             if ( digit >= 0 ) {
-                result = (result << 3) | digit;
+                result = result * 8 + digit;
                 ++s;
 
                 // third digit?
                 digit = parse_octal_digit(*s);
 
                 if ( digit >= 0 ) {
-                    result = (result << 3) | digit;
+                    result = result * 8 + digit;
                     ++s;
                 }
             }
@@ -194,7 +194,7 @@ int expand_escape(const char*& s) {
             int digit = parse_hex_digit(*s);
 
             if ( digit >= 0 ) {
-                result = (result << 4) | digit;
+                result = result * 16 + digit;
                 ++s;
             }
 
@@ -420,7 +420,7 @@ void init_random_seed(const char* read_file, const char* write_file, bool use_em
 
         for ( size_t i = 0; i < pos; ++i ) {
             seed ^= buf[i];
-            seed = (seed << 1) | (seed >> 31);
+            seed = (seed << 1u) | (seed >> 31u);
         }
     }
 

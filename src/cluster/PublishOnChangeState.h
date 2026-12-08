@@ -37,8 +37,8 @@ class Timer;
  * Convert a TableChange value to a bit.
  */
 constexpr uint8_t table_change_to_bit(BifEnum::TableChange change) {
-    assert(static_cast<int>(change) <= 7);
-    return uint8_t{1} << static_cast<int>(change);
+    assert(static_cast<unsigned int>(change) <= 7);
+    return uint8_t{1} << static_cast<unsigned int>(change);
 }
 
 /**

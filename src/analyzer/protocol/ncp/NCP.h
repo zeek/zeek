@@ -41,7 +41,7 @@ protected:
 
     analyzer::Analyzer* analyzer;
     int req_frame_type;
-    int req_func;
+    uint32_t req_func;
 };
 
 class FrameBuffer {

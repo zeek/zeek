@@ -105,10 +105,10 @@ void NetbiosSSN_Interpreter::ParseBroadcast(const u_char* data, int len, bool is
 void NetbiosSSN_Interpreter::ParseMessageTCP(const u_char* data, int len, bool is_query) {
     NetbiosSSN_RawMsgHdr hdr(data, len);
 
-    if ( hdr.length > static_cast<unsigned>(len) )
+    if ( hdr.length > static_cast<unsigned int>(len) )
         analyzer->Weird("excess_netbios_hdr_len", util::fmt("(%d > %d)", hdr.length, len));
 
-    else if ( hdr.length < static_cast<unsigned>(len) ) {
+    else if ( hdr.length < static_cast<unsigned int>(len) ) {
         analyzer->Weird("deficit_netbios_hdr_len");
         len = hdr.length;
     }
@@ -128,10 +128,10 @@ void NetbiosSSN_Interpreter::ParseMessageUDP(const u_char* data, int len, bool i
 
     NetbiosDGM_RawMsgHdr hdr(data, len);
 
-    if ( static_cast<unsigned>(hdr.length - 14) > static_cast<unsigned>(len) )
+    if ( static_cast<unsigned int>(hdr.length - 14) > static_cast<unsigned int>(len) )
         analyzer->Weird("excess_netbios_hdr_len", util::fmt("(%d > %d)", hdr.length, len));
 
-    else if ( hdr.length < static_cast<unsigned>(len) ) {
+    else if ( hdr.length < static_cast<unsigned int>(len) ) {
         analyzer->Weird("deficit_netbios_hdr_len", util::fmt("(%d < %d)", hdr.length, len));
         len = hdr.length;
     }
@@ -190,7 +190,7 @@ int NetbiosSSN_Interpreter::ConvertName(const u_char* name, int name_len, u_char
             return 0;
         }
 
-        *convert_name = ((name[0] - 'A') << 4) + (name[1] - 'A');
+        *convert_name = (name[0] - 'A') * 16 + (name[1] - 'A');
         name += 2;
         ++convert_name;
     }
@@ -321,7 +321,7 @@ void Contents_NetbiosSSN::ProcessChunk(int& len, const u_char*& data, bool orig)
     }
 
     if ( state == detail::NETBIOS_SSN_LEN_HI ) {
-        msg_size = (*data) << 8;
+        msg_size = static_cast<uint32_t>(*data) << 8u;
         state = detail::NETBIOS_SSN_LEN_LO;
 
         ++data;

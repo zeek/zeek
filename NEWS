@@ -18,19 +18,6 @@ Breaking Changes
 - Similarly, the ``broker_backend`` field has been removed from the ``script_id``
   record type. This is the type returned by the ``global_ids()`` BIF method.
 
-- Zeek no longer discards packets with bad IP, TCP, UDP, ICMP, or IPv6 mobility
-  header checksums by default. Instead, Zeek will analyze the packets. Zeek will
-  still produce weirds and ``C``/``c`` flags in conn.log's history field. This also
-  means that Zeek may analyze packets that the receiving endpoint drops.
-
-  Previously, the packets would not get analyzed. The new ``PacketAnalyzer::checksum_policy``
-  option restores the previous behavior:
-
-	redef PacketAnalyzer::checksum_policy = PacketAnalyzer::DROP_BAD;
-
-  ``ignore_checksums`` is now deprecated, see the "Deprecated Functionality" section
-  for more details.
-
 - Configuration of git checkouts now requires tags, which may not exist for forks.
   To quickly fetch tags from upstream, run the following:
 
@@ -132,6 +119,15 @@ New Functionality
 - Added a new BiF ``x509_get_original_issuer_name()`` doing the same
   for the issuer distinguished name, complementing the ``issuer``
   field of ``X509::Certificate``.
+
+- Zeek now can  analyze traffic with bad checksums while still producing
+  weirds and ``C``/``c`` flags in conn.log's history field. Enable this by
+  redefing the checksum policy:
+
+	redef PacketAnalyzer::checksum_policy = PacketAnalyzer::REPORT_BAD;
+
+  ``ignore_checksums`` is now deprecated, see the "Deprecated Functionality" section
+  for more details.
 
 Changed Functionality
 ---------------------

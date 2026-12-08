@@ -3,6 +3,7 @@
 #include "zeek/Anon.h"
 
 #include <sys/time.h>
+#include <bit>
 #include <cassert>
 #include <cstdlib>
 
@@ -25,33 +26,7 @@ static uint32_t rand32() {
 }
 
 // From tcpdpriv, adapted to return uint32_t
-static uint32_t bi_ffs(uint32_t value) {
-    uint32_t add = 0;
-    static uint8_t bvals[] = {0, 4, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1};
-
-    if ( (value & 0xFFFF0000) == 0 ) {
-        if ( value == 0 )
-            // Zero input ==> zero output.
-            return 0;
-
-        add += 16;
-    }
-
-    else
-        value >>= 16;
-
-    if ( (value & 0xFF00) == 0 )
-        add += 8;
-    else
-        value >>= 8;
-
-    if ( (value & 0xF0) == 0 )
-        add += 4;
-    else
-        value >>= 4;
-
-    return add + bvals[value & 0xf];
-}
+static uint32_t bi_ffs(uint32_t value) { return value == 0 ? 0 : std::countl_zero(value) + 1; }
 
 static inline uint64_t first_n_bit_mask(uint8_t n) { return ~(0xFFFFFFFFU >> n); }
 

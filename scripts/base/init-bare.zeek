@@ -7125,7 +7125,7 @@ export {
 	## all traffic regardless.
 	##
 	## If :zeek:see:`ignore_checksums` is set to true, then this value is ignored.
-	const checksum_policy: ChecksumPolicy = CHECKSUM_REPORT &redef;
+	const checksum_policy: ChecksumPolicy = CHECKSUM_DROP &redef;
 }
 
 module ZAM::Prof;

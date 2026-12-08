@@ -1,7 +1,7 @@
 # @TEST-DOC: A SumStat without $epoch_result still finishes its epochs when Zeek runs standalone: $epoch_finished is called and the results are reset, with and without $epoch_result and like in a cluster.
 #
-# @TEST-EXEC: zeek -b -r $TRACES/ssh/sshguess.pcap %INPUT >out
-# @TEST-EXEC: zeek -b -r $TRACES/ssh/sshguess.pcap %INPUT with_epoch_result=T >out-with-epoch-result
+# @TEST-EXEC: zeek -b -C -r $TRACES/ssh/sshguess.pcap %INPUT >out
+# @TEST-EXEC: zeek -b -C -r $TRACES/ssh/sshguess.pcap %INPUT with_epoch_result=T >out-with-epoch-result
 # @TEST-EXEC: btest-diff out
 # @TEST-EXEC: btest-diff out-with-epoch-result
 

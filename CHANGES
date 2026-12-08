@@ -1,3 +1,71 @@
+9.1.0-dev.770 | 2026-12-07 10:32:16 -0700
+
+  * GH-6138: Fix clearing of cached packet value for Spicy analyzers (Benjamin Bannier, Corelight)
+
+    We would previously clear the cached value after processing. If we did
+    that on all paths this can work, but we forgot to clear it on the error
+    path. Instead of adding that in also, this patch moves clearing from
+    after processing which prepared for next frame to before we start
+    processing so it acts on the current frame. The value is populated
+    lazily on first use anyway, so this works the same, but is less
+    errorprone.
+
+    Closes #6138.
+
+9.1.0-dev.768 | 2026-12-07 10:32:02 -0700
+
+  * GH-6129: Make maximum number of concurrent WebSocket connections customizable (Benjamin Bannier, Corelight)
+
+    We would previously hardcode a limit of 100 concurrent WebSocket
+    connections. With this patch users are now able to adjust that limit.
+    This can be useful to e.g., control the memory footprint of the
+    WebSocket API (likely by also tweaking `max_message_size`), or to allow
+    huge number of clients. We keep the previous maximum value as a default.
+
+    Closes #6129.
+
+9.1.0-dev.766 | 2026-12-07 11:22:12 +0100
+
+  * DHCPv6: Limit tracked transactions (Rp-13-byt)
+
+9.1.0-dev.764 | 2026-12-07 10:06:26 +0100
+
+  * script_opt/CPP: Replace GetHashKey() with BorrowHashKey() (Arne Welzel, Corelight)
+
+    I think that's right, but it's untested.
+
+  * broker: Use BorrowHashKey() in val_to_topic_set() (Arne Welzel, Corelight)
+
+  * broker: Use BorrowHashKey() in val_to_data() (Arne Welzel, Corelight)
+
+    This function is still used, so might help a bit.
+
+  * strings.bif: Use BorrowHashKey() in join_string_set() (Arne Welzel, Corelight)
+
+  * zeek.bif: Use BorrowHashKey() in table_keys() (Arne Welzel, Corelight)
+
+  * PublishOnChangeState: Use BorrowHashKey() (Arne Welzel, Corelight)
+
+  * Val: Convert Some GetHashKey() uses to BorrowHashKey() (Arne Welzel, Corelight)
+
+    These are mostly the ones that seemed obvious.
+
+  * ZAM: Use BorrowHashKey() in NextIter() (Arne Welzel, Corelight)
+
+  * ForStmt: Use BorrowHashKey() (Arne Welzel, Corelight)
+
+  * CompHash: Avoid GetHashKey() copying during ordered_keys() (Arne Welzel, Corelight)
+
+    The underlying dict will not be modified or vanish during hash computation,
+    so we can borrow the key instead of copying and allocating.
+
+  * Dict: Introduce DictEntry::BorrowHashKey() (Arne Welzel, Corelight)
+
+    Provide an accessor to get a detail::HashKey instance without heap
+    allocations. The existing GetHashKey() method 1) copies the key
+    and 2) allocates a new detail::HashKey instance on the heap via
+    std::make_unique, both which aren't necessary for most callers.
+
 9.1.0-dev.750 | 2026-12-04 09:56:11 +0100
 
   * GH-5927: Fixes #5927: Return error if an invalid string is pushed through x509_from_der (Jordan Cowan)

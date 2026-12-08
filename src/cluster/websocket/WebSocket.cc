@@ -484,7 +484,7 @@ void WebSocketEventDispatcher::HandleSubscriptions(WebSocketClientEntry& entry, 
         zeek::id::find_val<CountVal>("Cluster::max_websocket_client_subscriptions")->AsCount();
 
     rapidjson::Reader reader;
-    SubscriptionsArrayHandler subscriptions_array_handler{max_subscriptions};
+    SubscriptionsArrayHandler subscriptions_array_handler{static_cast<size_t>(max_subscriptions)};
     rapidjson::MemoryStream stream{buf.data(), buf.size()};
 
     auto result = reader.Parse<rapidjson::ParseFlag::kParseIterativeFlag>(stream, subscriptions_array_handler);

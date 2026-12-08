@@ -1335,7 +1335,7 @@ zeek::expected<ValPtr, std::string> detail::ValFromJSON(std::string_view json_st
 
     if ( ! ok )
         return zeek::unexpected<std::string>(
-            util::fmt("JSON parse error: %s Offset: %lu", rapidjson::GetParseError_En(ok.Code()), ok.Offset()));
+            util::fmt("JSON parse error: %s Offset: %zu", rapidjson::GetParseError_En(ok.Code()), ok.Offset()));
 
     return BuildVal(doc, t, key_func);
 }

@@ -305,7 +305,7 @@ void HashKey::Reserve(const char* tag, size_t addl_size, size_t alignment) {
     size_t s1 = util::memory_size_align(key_size, alignment);
     key_size = s1 + addl_size;
 
-    DBG_LOG(DBG_HASHKEY, "HashKey %p reserving %lu/%lu: %lu -> %lu -> %lu [%s]", this, addl_size, alignment, s0, s1,
+    DBG_LOG(DBG_HASHKEY, "HashKey %p reserving %zu/%zu: %zu -> %zu -> %zu [%s]", this, addl_size, alignment, s0, s1,
             key_size, tag);
 }
 
@@ -378,12 +378,12 @@ void HashKey::Write(const char* tag, const void* bytes, size_t n, size_t alignme
     memcpy(key + write_size, bytes, n);
     write_size += n;
 
-    DBG_LOG(DBG_HASHKEY, "HashKey %p writing %lu/%lu: %lu -> %lu -> %lu [%s]", this, n, alignment, s0, s1, write_size,
+    DBG_LOG(DBG_HASHKEY, "HashKey %p writing %zu/%zu: %zu -> %zu -> %zu [%s]", this, n, alignment, s0, s1, write_size,
             tag);
 }
 
 void HashKey::SkipWrite(const char* tag, size_t n) {
-    DBG_LOG(DBG_HASHKEY, "HashKey %p skip-writing %lu: %lu -> %lu [%s]", this, n, write_size, write_size + n, tag);
+    DBG_LOG(DBG_HASHKEY, "HashKey %p skip-writing %zu: %zu -> %zu [%s]", this, n, write_size, write_size + n, tag);
 
     EnsureWriteSpace(n);
     write_size += n;
@@ -402,7 +402,7 @@ void HashKey::AlignWrite(size_t alignment) {
     if ( write_size > key_size )
         reporter->InternalError(
             "buffer overflow in HashKey::AlignWrite(): "
-            "after alignment, %lu bytes used of %lu allocated",
+            "after alignment, %zu bytes used of %zu allocated",
             write_size, key_size);
 
     while ( old_size < write_size )
@@ -422,7 +422,7 @@ void HashKey::AlignRead(size_t alignment) const {
     if ( read_size > key_size )
         reporter->InternalError(
             "buffer overflow in HashKey::AlignRead(): "
-            "after alignment, %lu bytes used of %lu allocated",
+            "after alignment, %zu bytes used of %zu allocated",
             read_size, key_size);
 }
 
@@ -458,12 +458,12 @@ void HashKey::Read(const char* tag, void* out, size_t n, size_t alignment) const
         read_size += n;
     }
 
-    DBG_LOG(DBG_HASHKEY, "HashKey %p reading %lu/%lu: %lu -> %lu -> %lu [%s]", this, n, alignment, s0, s1, read_size,
+    DBG_LOG(DBG_HASHKEY, "HashKey %p reading %zu/%zu: %zu -> %zu -> %zu [%s]", this, n, alignment, s0, s1, read_size,
             tag);
 }
 
 void HashKey::SkipRead(const char* tag, size_t n) const {
-    DBG_LOG(DBG_HASHKEY, "HashKey %p skip-reading %lu: %lu -> %lu [%s]", this, n, read_size, read_size + n, tag);
+    DBG_LOG(DBG_HASHKEY, "HashKey %p skip-reading %zu: %zu -> %zu [%s]", this, n, read_size, read_size + n, tag);
 
     EnsureReadSpace(n);
     read_size += n;
@@ -479,8 +479,8 @@ void HashKey::EnsureWriteSpace(size_t n) const {
             "size-checking unreserved buffer");
     if ( write_size + n > key_size )
         reporter->InternalError(
-            "buffer overflow in HashKey::Write(): writing %lu "
-            "bytes with %lu remaining",
+            "buffer overflow in HashKey::Write(): writing %zu "
+            "bytes with %zu remaining",
             n, key_size - write_size);
 }
 
@@ -494,8 +494,8 @@ void HashKey::EnsureReadSpace(size_t n) const {
             "size-checking unreserved buffer");
     if ( read_size + n > key_size )
         reporter->InternalError(
-            "buffer overflow in HashKey::EnsureReadSpace(): reading %lu "
-            "bytes with %lu remaining",
+            "buffer overflow in HashKey::EnsureReadSpace(): reading %zu "
+            "bytes with %zu remaining",
             n, key_size - read_size);
 }
 

@@ -32,27 +32,27 @@ enum RuleStateKind : uint8_t {
 // Implements the "tcp-state" keyword.
 class RuleConditionTCPState : public RuleCondition {
 public:
-    explicit RuleConditionTCPState(int arg_tcpstates) { tcpstates = arg_tcpstates; }
+    explicit RuleConditionTCPState(uint8_t arg_tcpstates) { tcpstates = arg_tcpstates; }
 
     bool DoMatch(Rule* rule, RuleEndpointState* state, const u_char* data, int len) override;
 
     void PrintDebug() override;
 
 private:
-    int tcpstates;
+    uint8_t tcpstates;
 };
 
 // Implements the "udp-state" keyword.
 class RuleConditionUDPState : public RuleCondition {
 public:
-    explicit RuleConditionUDPState(int arg_states) { states = arg_states; }
+    explicit RuleConditionUDPState(uint8_t arg_states) { states = arg_states; }
 
     bool DoMatch(Rule* rule, RuleEndpointState* state, const u_char* data, int len) override;
 
     void PrintDebug() override;
 
 private:
-    int states;
+    uint8_t states;
 };
 
 // Implements "ip-options".

@@ -16,8 +16,8 @@
 #include "zeek/analyzer/protocol/tcp/types.bif.h"
 #include "zeek/packet_analysis/protocol/tcp/TCP.h"
 
-constexpr int ORIG = 1;
-constexpr int RESP = 2;
+constexpr unsigned int ORIG = 1;
+constexpr unsigned int RESP = 2;
 constexpr int32_t TOO_LARGE_SEQ_DELTA = 1048576;
 
 using namespace zeek;
@@ -245,7 +245,7 @@ static void update_window(analyzer::tcp::TCP_Endpoint* endpoint, unsigned int wi
     // whose window value is always unscaled.  However, we don't
     // check the window's value for recision in that case anyway, so
     // no-harm-no-foul.
-    int scale = endpoint->window_scale;
+    uint32_t scale = static_cast<uint32_t>(endpoint->window_scale);
     window = window << scale;
 
     // Zero windows are boring if either (1) they come with a RST packet
@@ -284,7 +284,7 @@ static void update_window(analyzer::tcp::TCP_Endpoint* endpoint, unsigned int wi
                 // because sometimes there will be an
                 // apparent recision due to the granularity
                 // of the scaling.
-                if ( (-advance) >= (1 << scale) )
+                if ( static_cast<uint32_t>(-advance) >= (1u << scale) )
                     endpoint->Conn()->Weird("window_recision");
             }
 
@@ -1372,7 +1372,7 @@ void TCPSessionAdapter::CheckPIA_FirstPacket(bool is_orig, const IP_Hdr* ip) {
 bool TCPSessionAdapter::IsReuse(double t, const u_char* pkt) {
     const struct tcphdr* tp = reinterpret_cast<const tcphdr*>(pkt);
 
-    if ( static_cast<unsigned>(tp->th_off) < sizeof(struct tcphdr) / 4 )
+    if ( static_cast<uint32_t>(tp->th_off) < sizeof(struct tcphdr) / 4 )
         // Bogus header, don't interpret further.
         return false;
 

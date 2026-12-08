@@ -17,10 +17,14 @@ Summary
 ~~~~~~~
 Runtime Options
 ###############
-================================================================================= ==============================================================
-:zeek:id:`DHCPv6::transaction_timeout`: :zeek:type:`interval` :zeek:attr:`&redef` The maximum amount of time a transaction is tracked before its
-                                                                                  aggregated record is written to the log.
-================================================================================= ==============================================================
+=================================================================================== ====================================================================
+:zeek:id:`DHCPv6::max_tracked_transactions`: :zeek:type:`count` :zeek:attr:`&redef` The maximum number of transactions the manager will keep
+                                                                                    track of in the ``transactions`` table before starting to forcefully
+                                                                                    evict and log the oldest entry from the table to make room for
+                                                                                    newer entries.
+:zeek:id:`DHCPv6::transaction_timeout`: :zeek:type:`interval` :zeek:attr:`&redef`   The maximum amount of time a transaction is tracked before its
+                                                                                    aggregated record is written to the log.
+=================================================================================== ====================================================================
 
 Redefinable Options
 ###################
@@ -65,6 +69,19 @@ Detailed Interface
 ~~~~~~~~~~~~~~~~~~
 Runtime Options
 ###############
+.. zeek:id:: DHCPv6::max_tracked_transactions
+   :source-code: base/protocols/dhcpv6/main.zeek 90 90
+
+   :Type: :zeek:type:`count`
+   :Attributes: :zeek:attr:`&redef`
+   :Default: ``100000``
+
+   The maximum number of transactions the manager will keep
+   track of in the ``transactions`` table before starting to forcefully
+   evict and log the oldest entry from the table to make room for
+   newer entries. When reached, Zeek will raise a
+   ``DHCPv6_max_tracked_transactions_exceeded`` weird.
+
 .. zeek:id:: DHCPv6::transaction_timeout
    :source-code: base/protocols/dhcpv6/main.zeek 83 83
 
@@ -242,7 +259,7 @@ Types
 Events
 ######
 .. zeek:id:: DHCPv6::aggregate_msgs
-   :source-code: base/protocols/dhcpv6/main.zeek 116 176
+   :source-code: base/protocols/dhcpv6/main.zeek 129 211
 
    :Type: :zeek:type:`event` (ts: :zeek:type:`time`, uid: :zeek:type:`string`, msg: :zeek:type:`DHCPv6::MessageInfo`)
 
@@ -252,7 +269,7 @@ Events
    DHCPv6 log.
 
 .. zeek:id:: DHCPv6::log_dhcpv6
-   :source-code: base/protocols/dhcpv6/main.zeek 93 93
+   :source-code: base/protocols/dhcpv6/main.zeek 100 100
 
    :Type: :zeek:type:`event` (rec: :zeek:type:`DHCPv6::Info`)
 

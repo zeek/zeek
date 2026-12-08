@@ -1960,7 +1960,7 @@ Events
 ++++++
 
 .. zeek:id:: dhcpv6_message
-   :source-code: base/protocols/dhcpv6/main.zeek 189 196
+   :source-code: base/protocols/dhcpv6/main.zeek 224 231
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, is_orig: :zeek:type:`bool`, msg: :zeek:type:`DHCPv6::MessageInfo`)
 

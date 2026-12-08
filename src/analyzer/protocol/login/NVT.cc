@@ -424,10 +424,10 @@ void NVT_Analyzer::DeliverChunk(int& len, const u_char*& data) {
             }
         }
 
-        int c = data[0];
+        u_char c = data[0];
 
         if ( binary_mode && c != TELNET_IAC )
-            c &= 0x7f;
+            c &= 0x7fu;
 
         switch ( c ) {
             case '\r':

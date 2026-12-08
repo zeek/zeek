@@ -51,7 +51,7 @@ protected:
 
     NVT_Analyzer* endp = nullptr;
     unsigned int code;
-    int flags = 0;
+    unsigned int flags = 0;
     bool active = false;
 };
 

@@ -137,6 +137,10 @@ New Functionality
 Changed Functionality
 ---------------------
 
+- With ``JSON::TS_ISO8601``, a timestamp whose fraction rounds up to a full second
+  now carries into the next second. Before, Zeek printed it with a seven-digit
+  fraction and the wrong second, such as ``2026-12-07T15:13:17.1000000Z``.
+
 - DNS logging now produces separate ``dns.log`` entries for individual questions
   in multi-question DNS queries when answers can be associated unambiguously,
   including through CNAME chains. When association is ambiguous or the answer

@@ -1938,7 +1938,7 @@ static bool check_ok_utf8(const unsigned char* start, const unsigned char* end) 
     return true;
 }
 
-string escape_utf8(string_view val, int flags) {
+string escape_utf8(string_view val, uint8_t flags) {
     auto val_data = reinterpret_cast<const unsigned char*>(val.data());
 
     // Reserve at least the size of the existing string to avoid resizing the string in the

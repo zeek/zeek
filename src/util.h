@@ -548,7 +548,7 @@ enum UTF8EscapingFlags : uint8_t {
  * casing. Set to ESCAPE_NONE to disable all special cases.
  * @return the escaped string
  */
-std::string escape_utf8(std::string_view val, int flags);
+std::string escape_utf8(std::string_view val, uint8_t flags);
 
 /**
  * Escape a raw string (just some bytes) to a quoted string that may be safely

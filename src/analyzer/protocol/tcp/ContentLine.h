@@ -33,7 +33,7 @@ public:
     // If true, single CR / LF are considered as EOL. Default on for both.
     void SetCRLFAsEOL(int crlf = (CR_as_EOL | LF_as_EOL)) { CR_LF_as_EOL = crlf; }
 
-    int CRLFAsEOL() { return CR_LF_as_EOL; }
+    int CRLFAsEOL() const { return CR_LF_as_EOL; }
 
     bool HasPartialLine() const;
 
@@ -50,7 +50,7 @@ public:
     void SetPlainDelivery(int64_t length);
     void SetDeliverySize(int64_t length);
     int64_t GetPlainDeliveryLength() const { return plain_delivery_length; }
-    bool IsPlainDelivery() { return is_plain; }
+    bool IsPlainDelivery() const { return is_plain; }
 
     // Helper to check how many bytes are still in-flight for the
     // current DeliverStream() invocation. This can be called
@@ -62,7 +62,7 @@ public:
     void SkipBytesAfterThisLine(int64_t length);
     void SkipBytes(int64_t length);
 
-    bool IsSkippedContents(uint64_t seq, int64_t length) { return seq + length <= seq_to_skip; }
+    bool IsSkippedContents(uint64_t seq, int64_t length) const { return seq + length <= seq_to_skip; }
 
 protected:
     ContentLine_Analyzer(const char* name, Connection* conn, bool orig, int max_line_length = DEFAULT_MAX_LINE_LENGTH);

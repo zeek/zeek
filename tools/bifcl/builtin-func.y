@@ -250,7 +250,7 @@ static void append_argc_check(std::string& s, int argc, bool at_least) {
     appendf(s, "\tif ( %s->size() %s %d ) // NOLINT(readability-container-size-empty)\n", arg_list_name, op, argc);
     appendf(s, "\t\t{\n");
     appendf(s,
-            "\t\tzeek::emit_builtin_error(zeek::util::fmt(\"%s() takes %s %d argument(s), got %%lu\", %s->size()));\n",
+            "\t\tzeek::emit_builtin_error(zeek::util::fmt(\"%s() takes %s %d argument(s), got %%zu\", %s->size()));\n",
             func_emit.zeek_fullname.c_str(), word, argc, arg_list_name);
     appendf(s, "\t\treturn nullptr;\n");
     appendf(s, "\t\t}\n");
@@ -941,7 +941,7 @@ body_start:	TOK_LPB c_code_begin
 				emit_body("\tif ( %s->size() < %d ) // NOLINT(readability-container-size-empty)\n", arg_list_name, argc);
 				emit_body("\t\t{\n");
 				emit_body(
-					"\t\tzeek::emit_builtin_error(zeek::util::fmt(\"%s() takes at least %d argument(s), got %%lu\", %s->size()));\n",
+					"\t\tzeek::emit_builtin_error(zeek::util::fmt(\"%s() takes at least %d argument(s), got %%zu\", %s->size()));\n",
 					decl.zeek_fullname.c_str(), argc, arg_list_name);
 				emit_body("\t\treturn nullptr;\n");
 				emit_body("\t\t}\n");

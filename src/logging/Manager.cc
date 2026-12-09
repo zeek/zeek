@@ -447,7 +447,7 @@ void Manager::Stream::EvictDelayedWrites() {
 
             if ( current == start_queue_size && max_delay_queue_size > 0 &&
                  delay_queue.size() > max_delay_queue_size ) {
-                reporter->Warning("unable to evict delayed records for stream %s queue_size=%ld, all re-delayed?",
+                reporter->Warning("unable to evict delayed records for stream %s queue_size=%zu, all re-delayed?",
                                   id->GetType<EnumType>()->Lookup(id->InternalInt()), delay_queue.size());
                 break;
             }

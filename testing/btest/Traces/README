@@ -205,3 +205,6 @@ Trace Index/Sources:
   attached to https://gitlab.com/wireshark/wireshark/-/work_items/18810
 - modbus/pac3220-fc20.pcap
   Generated in a lab environment from a Siemens PAC3220
+- ntlm/smbtorture-negotiate.pcap
+  Flow extracted from smbtorture.cap, from the Wireshark library of
+  captures at https://wiki.wireshark.org/samplecaptures.

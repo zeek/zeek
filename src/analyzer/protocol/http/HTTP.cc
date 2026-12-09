@@ -1331,9 +1331,12 @@ void HTTP_Analyzer::DeliverStream(int len, const u_char* data, bool is_orig) {
                         RemoveSupportAnalyzer(content_line_resp);
                     }
 
-                    else
-                        // AddChildAnalyzer() will have deleted PIA.
+                    else {
+                        // AddChildAnalyzer() will have deleted PIA. No tunnel
+                        // follows, so later replies are normal messages again.
                         pia = nullptr;
+                        connect_request = false;
+                    }
                 }
 
                 break;

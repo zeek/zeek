@@ -1,3 +1,41 @@
+9.1.0-dev.778 | 2026-12-09 00:32:11 +0000
+
+  * docs: suppress known link checker false positives (NginxL)
+
+    Assisted-by: Little Code Sauce <noreply@localhost>
+    Signed-off-by: NginxL <8777777+NginxL@users.noreply.github.com>
+
+9.1.0-dev.776 | 2026-12-08 14:55:42 -0700
+
+  * build(deps): bump hendrikmuhs/ccache-action from 1.2.26 to 1.2.27 (dependabot[bot])
+
+    Bumps [hendrikmuhs/ccache-action](https://github.com/hendrikmuhs/ccache-action) from 1.2.26 to 1.2.27.
+    - [Release notes](https://github.com/hendrikmuhs/ccache-action/releases)
+    - [Commits](https://github.com/hendrikmuhs/ccache-action/compare/e91f31892a1d1b8c44424b1a94c0b7f52d337168...c8eb9d11a6190c4bad1cf7dbe822b648672895ae)
+
+    ---
+    updated-dependencies:
+    - dependency-name: hendrikmuhs/ccache-action
+      dependency-version: 1.2.27
+      dependency-type: direct:production
+      update-type: version-update:semver-patch
+    ...
+
+    Signed-off-by: dependabot[bot] <support@github.com>
+
+9.1.0-dev.774 | 2026-12-08 10:13:51 -0700
+
+  * formatters/JSON: Carry ISO 8601 fractions that round to a full second (Simon Dugas, Corelight)
+
+    With TS_ISO8601, the fraction was rounded by "%06.0f", so a fraction of
+    0.9999995 or more printed as ".1000000": seven digits, with the seconds
+    left unchanged. For example, 17.9999996 s became "...:17.1000000Z".
+
+    Round the fraction first, and when it reaches a full second, move to the
+    next second. The value above now prints as "...:18.000000Z".
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 9.1.0-dev.770 | 2026-12-07 10:32:16 -0700
 
   * GH-6138: Fix clearing of cached packet value for Spicy analyzers (Benjamin Bannier, Corelight)

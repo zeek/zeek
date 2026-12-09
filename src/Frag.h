@@ -39,6 +39,8 @@ public:
     void DeleteTimer();
     void ClearTimer() { expire_timer = nullptr; }
 
+    const bool Rejected() const { return rejected; }
+
     std::shared_ptr<IP_Hdr> ReassembledPkt() { return std::move(reassembled_pkt); }
     const FragReassemblerKey& Key() const { return key; }
 
@@ -54,6 +56,8 @@ protected:
     FragReassemblerKey key;
     uint16_t next_proto; // first IPv6 fragment header's next proto field
     uint16_t proto_hdr_len;
+
+    bool rejected = false;
 
     FragTimer* expire_timer;
 };

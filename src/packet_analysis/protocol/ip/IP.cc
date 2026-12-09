@@ -162,9 +162,15 @@ bool IPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet) 
                                                          packet->data + hdr_size);
             std::shared_ptr<IP_Hdr> ih = f->ReassembledPkt();
 
-            if ( ! ih )
+            if ( ! ih ) {
+                // Fragment reassembly rejected, remove reassembler.
+                if ( f->Rejected() ) {
+                    zeek::detail::fragment_mgr->Remove(f);
+                }
+
                 // It didn't reassemble into anything yet.
                 return true;
+            }
 
             // We fully reassembled a fragment, so remove the FragReassembler
             // instance from the manager's map. This is done to avoid re-using

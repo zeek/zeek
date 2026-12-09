@@ -174,8 +174,7 @@ function join_string_set%(ss: string_set, sep: string%): string
 
 		// Not sure this is fast - I guess we don't have access to the
 		// values used for the keys directly anymore.
-		auto k = iter.GetHashKey();
-		auto ind_lv = tv->RecreateIndex(*k);
+		auto ind_lv = tv->RecreateIndex(iter.BorrowHashKey());
 		ind_lv->Describe(&d);
 
 		++i;

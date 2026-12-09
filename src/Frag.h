@@ -92,15 +92,5 @@ private:
 
 ZEEK_EXTERN_DATA FragmentManager* fragment_mgr;
 
-class FragReassemblerTracker {
-public:
-    FragReassemblerTracker(FragReassembler* f) : frag_reassembler(f) {}
-
-    ~FragReassemblerTracker() { fragment_mgr->Remove(frag_reassembler); }
-
-private:
-    FragReassembler* frag_reassembler;
-};
-
 } // namespace detail
 } // namespace zeek

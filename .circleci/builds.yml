@@ -54,10 +54,10 @@ parameters:
   debian_unstable_image_version:
     type: string
     default: ""
-  fedora_43_image_version:
+  fedora_44_image_version:
     type: string
     default: ""
-  fedora_44_image_version:
+  fedora_45_image_version:
     type: string
     default: ""
   opensuse_leap_16_0_image_version:
@@ -73,6 +73,9 @@ parameters:
     type: string
     default: ""
   ubuntu_26_04_image_version:
+    type: string
+    default: ""
+  ubuntu_26_10_image_version:
     type: string
     default: ""
 
@@ -1007,12 +1010,12 @@ workflows:
           build_arm: true
           << : *FILTER_IF_PR_NOT_FULL_CI
       - create-build-image:
-          name: build-image-fedora-43
-          docker_image_version: << pipeline.parameters.fedora_43_image_version >>
-          << : *FILTER_IF_PR_NOT_FULL_CI
-      - create-build-image:
           name: build-image-fedora-44
           docker_image_version: << pipeline.parameters.fedora_44_image_version >>
+          << : *FILTER_IF_PR_NOT_FULL_CI
+      - create-build-image:
+          name: build-image-fedora-45
+          docker_image_version: << pipeline.parameters.fedora_45_image_version >>
           << : *FILTER_IF_SKIP_ALL
       - create-build-image:
           name: build-image-opensuse-leap-16.0
@@ -1033,6 +1036,10 @@ workflows:
       - create-build-image:
           name: build-image-ubuntu-26.04
           docker_image_version: << pipeline.parameters.ubuntu_26_04_image_version >>
+          << : *FILTER_IF_PR_NOT_FULL_CI
+      - create-build-image:
+          name: build-image-ubuntu-26.10
+          docker_image_version: << pipeline.parameters.ubuntu_26_10_image_version >>
           << : *FILTER_IF_PR_NOT_FULL_CI
 
       - macos-build:
@@ -1097,17 +1104,17 @@ workflows:
           requires: [fetch-test-traces, build-image-debian-13]
           << : *FILTER_IF_PR_NOT_FULL_CI
       - linux-build:
-          name: fedora-43
-          docker_image: zeek/zeek-ci:fedora-43
-          docker_image_version: << pipeline.parameters.fedora_43_image_version >>
-          requires: [fetch-test-traces, build-image-fedora-43]
-          << : *FILTER_IF_PR_NOT_FULL_CI
-      - linux-build:
           name: fedora-44
           docker_image: zeek/zeek-ci:fedora-44
           docker_image_version: << pipeline.parameters.fedora_44_image_version >>
-          << : *CONFIGURE_BINARY_BUILD
           requires: [fetch-test-traces, build-image-fedora-44]
+          << : *FILTER_IF_PR_NOT_FULL_CI
+      - linux-build:
+          name: fedora-45
+          docker_image: zeek/zeek-ci:fedora-45
+          docker_image_version: << pipeline.parameters.fedora_45_image_version >>
+          << : *CONFIGURE_BINARY_BUILD
+          requires: [fetch-test-traces, build-image-fedora-45]
           << : *FILTER_IF_SKIP_ALL
       - linux-build:
           name: opensuse-leap-16.0
@@ -1195,6 +1202,12 @@ workflows:
           docker_image: zeek/zeek-ci:ubuntu-26.04
           docker_image_version: << pipeline.parameters.ubuntu_26_04_image_version >>
           requires: [fetch-test-traces, build-image-ubuntu-26.04]
+          << : *FILTER_IF_PR_NOT_FULL_CI
+      - linux-build:
+          name: ubuntu-26.10
+          docker_image: zeek/zeek-ci:ubuntu-26.10
+          docker_image_version: << pipeline.parameters.ubuntu_26_10_image_version >>
+          requires: [fetch-test-traces, build-image-ubuntu-26.10]
           << : *FILTER_IF_PR_NOT_FULL_CI
       - linux-build:
           name: asan-sanitizer

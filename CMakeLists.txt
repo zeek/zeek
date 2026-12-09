@@ -248,6 +248,18 @@ else ()
     endif ()
 endif ()
 
+# musl gives new threads a 128 KiB stack by default, while glibc uses the stack
+# rlimit (usually 8 MiB). musl takes a larger default from the PT_GNU_STACK
+# header of the program and its libraries (up to 8 MiB), so request glibc's
+# usual size there. glibc ignores the size in that header.
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    include(CheckSymbolExists)
+    check_symbol_exists(__GLIBC__ "features.h" ZEEK_HAVE_GLIBC)
+    if (NOT ZEEK_HAVE_GLIBC)
+        add_link_options("LINKER:-z,stack-size=8388608")
+    endif ()
+endif ()
+
 include(cmake/CommonCMakeConfig.cmake)
 include(cmake/CheckCompilerArch.cmake)
 include(cmake/RequireCXXStd.cmake)
@@ -432,6 +444,37 @@ add_custom_target(zeek_autogen_files)
 
 # Define our main targets and place the output files under src (for historic
 # reasons and backwards compatibility).
+add_library(zeek_lib STATIC EXCLUDE_FROM_ALL )
+zeek_target_enable_sanitizers(zeek_lib)
+target_link_libraries(zeek_lib PUBLIC $<BUILD_INTERFACE:zeek_internal>)
+
+add_dependencies(zeek_lib zeek_autogen_files)
+set_target_properties(zeek_lib PROPERTIES RUNTIME_OUTPUT_NAME libzeek)
+if (NOT CMAKE_LIBRARY_OUTPUT_DIRECTORY)
+    set_target_properties(zeek_lib PROPERTIES LIBRARY_OUTPUT_DIRECTORY src)
+endif ()
+set(zeek_lib_access PUBLIC)
+
+if (${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")
+    target_link_libraries(zeek_lib PRIVATE /usr/lib/libutil.so)
+    target_link_libraries(zeek_lib PRIVATE procstat)
+endif ()
+
+# Helper to link `zeek_lib`. Since it is a STATIC archive, but contains e.g., global constructors we need to link everything.
+function (zeek_link_lib target)
+    if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+        # TODO: Remove platform-specific fallbacks once we require cmake-3.24.
+        target_link_libraries(${target} PRIVATE $<LINK_LIBRARY:WHOLE_ARCHIVE,zeek_lib>)
+    elseif (APPLE)
+        target_link_libraries(${target} PRIVATE "-Wl,-force_load,$<TARGET_FILE:zeek_lib>" zeek_lib)
+    elseif (MSVC)
+        target_link_libraries(${target} PRIVATE "/WHOLEARCHIVE:$<TARGET_FILE:zeek_lib>" zeek_lib)
+    elseif (UNIX)
+        target_link_libraries(${target} PRIVATE "-Wl,--whole-archive" zeek_lib
+                                                "-Wl,--no-whole-archive")
+    endif ()
+endfunction ()
+
 if (ZEEK_STANDALONE)
     add_executable(zeek_exe)
     zeek_target_enable_sanitizers(zeek_exe)
@@ -446,7 +489,6 @@ if (ZEEK_STANDALONE)
     install(TARGETS zeek_exe RUNTIME DESTINATION bin)
     # Export symbols from zeek executable for use by plugins
     set_target_properties(zeek_exe PROPERTIES ENABLE_EXPORTS ON)
-    # Tell zeek_target_link_libraries to add library dependencies as PRIVATE.
     set(zeek_exe_access PRIVATE)
 
     if (${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")
@@ -454,26 +496,8 @@ if (ZEEK_STANDALONE)
         target_link_libraries(zeek_exe PRIVATE procstat)
     endif ()
 else ()
-    add_library(zeek_lib STATIC)
-    zeek_target_enable_sanitizers(zeek_lib)
-endif ()
-
-if (TARGET zeek_lib)
-    target_link_libraries(zeek_lib PRIVATE $<BUILD_INTERFACE:zeek_internal>)
-    add_dependencies(zeek_lib zeek_autogen_files)
-    set_target_properties(zeek_lib PROPERTIES RUNTIME_OUTPUT_NAME libzeek)
-    if (NOT CMAKE_LIBRARY_OUTPUT_DIRECTORY)
-        set_target_properties(zeek_lib PROPERTIES LIBRARY_OUTPUT_DIRECTORY src)
-    endif ()
+    set_target_properties(zeek_lib PROPERTIES EXCLUDE_FROM_ALL OFF)
     install(TARGETS zeek_lib LIBRARY DESTINATION lib)
-    # Tell zeek_target_link_libraries to add library dependencies as PRIVATE.
-    set(zeek_lib_access PRIVATE)
-
-    if (${CMAKE_SYSTEM_NAME} MATCHES "FreeBSD")
-        target_link_libraries(zeek_lib PRIVATE /usr/lib/libutil.so)
-        target_link_libraries(zeek_lib PRIVATE procstat)
-    endif ()
-
 endif ()
 
 # When building our fuzzers, we also need one extra top-level target that
@@ -1149,14 +1173,16 @@ if (NOT DISABLE_SPICY)
         if (BINARY_PACKAGING_MODE)
             hilti_link_object_libraries_in_tree(zeek_exe PRIVATE)
             spicy_link_object_libraries_in_tree(zeek_exe PRIVATE)
+            hilti_link_object_libraries_in_tree(zeek_lib PUBLIC)
+            spicy_link_object_libraries_in_tree(zeek_lib PUBLIC)
         else ()
             if (TARGET zeek_exe)
                 hilti_link_libraries_in_tree(zeek_exe PRIVATE)
                 spicy_link_libraries_in_tree(zeek_exe PRIVATE)
             endif ()
             if (TARGET zeek_lib)
-                hilti_link_libraries_in_tree(zeek_lib PRIVATE)
-                spicy_link_libraries_in_tree(zeek_lib PRIVATE)
+                hilti_link_libraries_in_tree(zeek_lib PUBLIC)
+                spicy_link_libraries_in_tree(zeek_lib PUBLIC)
             endif ()
         endif ()
 
@@ -1233,6 +1259,19 @@ if (NOT DISABLE_GEOIP)
         list(APPEND OPTLIBS ${LibMMDB_LIBRARY})
     else ()
         message(STATUS "GeoIP disabled due to missing libmmdb")
+    endif ()
+endif ()
+
+set(USE_BROTLI false)
+if (NOT DISABLE_BROTLI)
+    find_path(BROTLI_INCLUDE_DIR brotli/decode.h)
+    find_library(BROTLIDEC_LIBRARY NAMES brotlidec)
+    if (BROTLI_INCLUDE_DIR AND BROTLIDEC_LIBRARY)
+        set(USE_BROTLI true)
+        include_directories(BEFORE SYSTEM ${BROTLI_INCLUDE_DIR})
+        list(APPEND OPTLIBS ${BROTLIDEC_LIBRARY})
+    else ()
+        message(STATUS "Brotli decompression disabled due to missing libbrotlidec")
     endif ()
 endif ()
 
@@ -1710,6 +1749,7 @@ message("")
 
 output_summary_bool("AF_PACKET" ${ZEEK_HAVE_AF_PACKET})
 output_summary_bool("Aux. Tools" ${INSTALL_AUX_TOOLS})
+output_summary_bool("Brotli" ${USE_BROTLI})
 output_summary_bool("BTest" ${INSTALL_BTEST})
 output_summary_line("BTest tooling" ${_install_btest_tools_msg})
 output_summary_bool("JavaScript" ${ZEEK_HAVE_JAVASCRIPT})

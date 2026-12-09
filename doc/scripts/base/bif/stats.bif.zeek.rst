@@ -11,8 +11,9 @@ Summary
 ~~~~~~~
 Functions
 #########
-========================================================= =======================================================
+========================================================= ===========================================================
 :zeek:id:`get_broker_stats`: :zeek:type:`function`        Returns statistics about Broker communication.
+:zeek:id:`get_checksum_stats`: :zeek:type:`function`      Returns checksum statistics across all supported protocols.
 :zeek:id:`get_conn_stats`: :zeek:type:`function`          Returns Zeek traffic statistics.
 :zeek:id:`get_dns_stats`: :zeek:type:`function`           Returns statistics about DNS lookup activity.
 :zeek:id:`get_event_handler_stats`: :zeek:type:`function` Returns statistics about calls to event handlers.
@@ -26,7 +27,7 @@ Functions
 :zeek:id:`get_reporter_stats`: :zeek:type:`function`      Returns statistics about reporter messages and weirds.
 :zeek:id:`get_thread_stats`: :zeek:type:`function`        Returns statistics about thread usage.
 :zeek:id:`get_timer_stats`: :zeek:type:`function`         Returns statistics about timer usage.
-========================================================= =======================================================
+========================================================= ===========================================================
 
 
 Detailed Interface
@@ -34,7 +35,7 @@ Detailed Interface
 Functions
 #########
 .. zeek:id:: get_broker_stats
-   :source-code: base/bif/stats.bif.zeek 240 240
+   :source-code: base/bif/stats.bif.zeek 260 260
 
    :Type: :zeek:type:`function` () : :zeek:type:`BrokerStats`
 
@@ -57,8 +58,32 @@ Functions
                 get_broker_stats
                 get_reporter_stats
 
+.. zeek:id:: get_checksum_stats
+   :source-code: base/bif/stats.bif.zeek 46 46
+
+   :Type: :zeek:type:`function` () : :zeek:type:`ChecksumStats`
+
+   Returns checksum statistics across all supported protocols.
+
+
+   :returns: A record of checksum statistics.
+
+   .. zeek:see:: get_conn_stats
+                get_dns_stats
+                get_event_stats
+                get_file_analysis_stats
+                get_gap_stats
+                get_matcher_stats
+                get_net_stats
+                get_proc_stats
+                get_reassembler_stats
+                get_thread_stats
+                get_timer_stats
+                get_broker_stats
+                get_reporter_stats
+
 .. zeek:id:: get_conn_stats
-   :source-code: base/bif/stats.bif.zeek 45 45
+   :source-code: base/bif/stats.bif.zeek 65 65
 
    :Type: :zeek:type:`function` () : :zeek:type:`ConnStats`
 
@@ -81,7 +106,7 @@ Functions
                 get_reporter_stats
 
 .. zeek:id:: get_dns_stats
-   :source-code: base/bif/stats.bif.zeek 122 122
+   :source-code: base/bif/stats.bif.zeek 142 142
 
    :Type: :zeek:type:`function` () : :zeek:type:`DNSStats`
 
@@ -104,7 +129,7 @@ Functions
                 get_reporter_stats
 
 .. zeek:id:: get_event_handler_stats
-   :source-code: base/bif/stats.bif.zeek 266 266
+   :source-code: base/bif/stats.bif.zeek 286 286
 
    :Type: :zeek:type:`function` () : :zeek:type:`EventNameStats`
 
@@ -115,7 +140,7 @@ Functions
 
 
 .. zeek:id:: get_event_stats
-   :source-code: base/bif/stats.bif.zeek 83 83
+   :source-code: base/bif/stats.bif.zeek 103 103
 
    :Type: :zeek:type:`function` () : :zeek:type:`EventStats`
 
@@ -138,7 +163,7 @@ Functions
                 get_reporter_stats
 
 .. zeek:id:: get_file_analysis_stats
-   :source-code: base/bif/stats.bif.zeek 160 160
+   :source-code: base/bif/stats.bif.zeek 180 180
 
    :Type: :zeek:type:`function` () : :zeek:type:`FileAnalysisStats`
 
@@ -161,7 +186,7 @@ Functions
                 get_reporter_stats
 
 .. zeek:id:: get_gap_stats
-   :source-code: base/bif/stats.bif.zeek 198 198
+   :source-code: base/bif/stats.bif.zeek 218 218
 
    :Type: :zeek:type:`function` () : :zeek:type:`GapStats`
 
@@ -184,7 +209,7 @@ Functions
                 get_reporter_stats
 
 .. zeek:id:: get_matcher_stats
-   :source-code: base/bif/stats.bif.zeek 220 220
+   :source-code: base/bif/stats.bif.zeek 240 240
 
    :Type: :zeek:type:`function` () : :zeek:type:`MatcherStats`
 
@@ -235,7 +260,7 @@ Functions
                 get_reporter_stats
 
 .. zeek:id:: get_proc_stats
-   :source-code: base/bif/stats.bif.zeek 64 64
+   :source-code: base/bif/stats.bif.zeek 84 84
 
    :Type: :zeek:type:`function` () : :zeek:type:`ProcStats`
 
@@ -258,7 +283,7 @@ Functions
                 get_reporter_stats
 
 .. zeek:id:: get_reassembler_stats
-   :source-code: base/bif/stats.bif.zeek 103 103
+   :source-code: base/bif/stats.bif.zeek 123 123
 
    :Type: :zeek:type:`function` () : :zeek:type:`ReassemblerStats`
 
@@ -283,7 +308,7 @@ Functions
    :param TODO: this should have been deprecated before?
 
 .. zeek:id:: get_reporter_stats
-   :source-code: base/bif/stats.bif.zeek 259 259
+   :source-code: base/bif/stats.bif.zeek 279 279
 
    :Type: :zeek:type:`function` () : :zeek:type:`ReporterStats`
 
@@ -306,7 +331,7 @@ Functions
                 get_broker_stats
 
 .. zeek:id:: get_thread_stats
-   :source-code: base/bif/stats.bif.zeek 179 179
+   :source-code: base/bif/stats.bif.zeek 199 199
 
    :Type: :zeek:type:`function` () : :zeek:type:`ThreadStats`
 
@@ -329,7 +354,7 @@ Functions
                 get_reporter_stats
 
 .. zeek:id:: get_timer_stats
-   :source-code: base/bif/stats.bif.zeek 141 141
+   :source-code: base/bif/stats.bif.zeek 161 161
 
    :Type: :zeek:type:`function` () : :zeek:type:`TimerStats`
 

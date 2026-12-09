@@ -330,9 +330,19 @@ void FragmentManager::Remove(detail::FragReassembler* f) {
     if ( ! f )
         return;
 
-    if ( fragments.erase(f->Key()) == 0 )
-        reporter->InternalWarning("fragment reassembler not in dict");
+    auto it = fragments.find(f->Key());
 
+    if ( it == fragments.end() ) {
+        reporter->InternalWarning("fragment reassembler not in dict");
+        return;
+    }
+
+    if ( it->second != f ) {
+        reporter->InternalWarning("fragment reassembler key maps to different instance");
+        return;
+    }
+
+    fragments.erase(it);
     Unref(f);
 }
 

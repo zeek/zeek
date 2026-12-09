@@ -9,6 +9,7 @@
 @load base/protocols/conn
 @load base/protocols/dce-rpc
 @load base/protocols/smb
+@load base/frameworks/notice/weird
 
 # Skip the NetrShareEnum, it'd assemble to more than max_frag_data.
 redef DCE_RPC::max_frag_data = 100 * 1024;

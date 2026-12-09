@@ -82,6 +82,13 @@ export {
 	## aggregated record is written to the log.
 	option transaction_timeout = 30secs;
 
+	## The maximum number of transactions the manager will keep
+	## track of in the ``transactions`` table before starting to forcefully
+	## evict and log the oldest entry from the table to make room for
+	## newer entries. When reached, Zeek will raise a
+	## ``DHCPv6_max_tracked_transactions_exceeded`` weird.
+	option max_tracked_transactions = 100000;
+
 	## This event is used internally to distribute messages to the manager
 	## for aggregation, since DHCPv6 does not follow the normal "connection"
 	## model used by most protocols. It can also be handled to extend the
@@ -102,9 +109,15 @@ event zeek_init() &priority=5
 
 @if ( ! Cluster::is_enabled() || Cluster::local_node_type() == Cluster::MANAGER )
 
+# Keeps transaction IDs in insert order within this set to quickly find the
+# oldest entry when hitting the max_tracked_transactions limit.
+# &ordered and &write_expire cannot be used together, so use this instead.
+global transactions_ordered: set[count] &ordered;
+
 function write_transaction(t: table[count] of Info, transaction_id: count): interval
 	{
 	Log::write(DHCPv6::LOG, t[transaction_id]);
+	delete transactions_ordered[transaction_id];
 	return 0secs;
 	}
 
@@ -118,7 +131,29 @@ event DHCPv6::aggregate_msgs(ts: time, uid: string, msg: DHCPv6::MessageInfo)
 	local id = msg$transaction_id;
 
 	if ( id !in transactions )
+		{
+		if ( max_tracked_transactions > 0 && |transactions| >= max_tracked_transactions )
+			{
+			Reporter::net_weird("DHCPv6_max_tracked_transactions_exceeded", cat(|transactions|), "DHCPv6");
+
+			# Remove the oldest entry to make room for the new one
+			# using for-one-entry-then-break over transactions_ordered.
+			local txid_to_delete = 0;
+
+			for ( txid in transactions_ordered )
+				{
+				txid_to_delete = txid;
+				Log::write(DHCPv6::LOG, transactions[txid]);
+				break;
+				}
+
+			delete transactions[txid_to_delete];
+			delete transactions_ordered[txid_to_delete];
+			}
+
 		transactions[id] = Info($ts=ts, $transaction_id=id);
+		add transactions_ordered[id];
+		}
 
 	local info = transactions[id];
 

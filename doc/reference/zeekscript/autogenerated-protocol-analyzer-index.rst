@@ -732,6 +732,16 @@ Events
       bittorrent_peer_port bittorrent_peer_request bittorrent_peer_unchoke
       bittorrent_peer_unknown bittorrent_peer_weird
 
+.. _plugin-zeek-brotli:
+
+Zeek::Brotli
+------------
+
+Brotli decompression support analyzer
+
+Components
+++++++++++
+
 .. _plugin-zeek-cluster-websocket:
 
 Zeek::Cluster_WebSocket
@@ -1010,7 +1020,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: DCE_RPC::max_cmd_reassembly
-   :source-code: base/init-bare.zeek 6267 6267
+   :source-code: base/init-bare.zeek 6284 6284
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1023,7 +1033,7 @@ Options/Constants
    Setting this variable to 0 disables the limit.
 
 .. zeek:id:: DCE_RPC::max_frag_data
-   :source-code: base/init-bare.zeek 6274 6274
+   :source-code: base/init-bare.zeek 6291 6291
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -1032,6 +1042,19 @@ Options/Constants
    The maximum number of fragmented bytes that the DCE_RPC analyzer
    will tolerate on a command before the analyzer will generate a weird
    and discard the fragment.
+
+   Setting this variable to 0 disables the limit.
+
+.. zeek:id:: DCE_RPC::max_opnum_map_size
+   :source-code: base/init-bare.zeek 6298 6298
+
+   :Type: :zeek:type:`count`
+   :Attributes: :zeek:attr:`&redef`
+   :Default: ``1000``
+
+   The maximum number of context_id and call_id tuples to keep in the
+   DCE_RPC analyzer to determine the operation number belonging to
+   a response. Once this limit is reached, the map is cleared.
 
    Setting this variable to 0 disables the limit.
 
@@ -1390,6 +1413,64 @@ Events
 
    .. zeek:see:: dce_rpc_message dce_rpc_bind dce_rpc_bind_ack dce_rpc_request_stub dce_rpc_response
 
+.. zeek:id:: dce_rpc_fault
+   :source-code: base/bif/plugins/Zeek_DCE_RPC.events.bif.zeek 210 210
+
+   :Type: :zeek:type:`event` (c: :zeek:type:`connection`, fid: :zeek:type:`count`, ctx_id: :zeek:type:`count`, opnum: :zeek:type:`count`, status: :zeek:type:`count`, stub_len: :zeek:type:`count`)
+
+   Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` fault message.
+
+
+   :param c: The connection.
+
+
+   :param fid: File ID of the PIPE that carried the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)`
+        message. Zero will be used if the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` was
+        not transported over a pipe.
+
+
+   :param ctx_id: The context identifier of the data representation.
+
+
+   :param opnum: Number of the RPC operation.
+
+
+   :param status: The fault's status value.
+
+
+   :param stub_len: Length of the data for the fault.
+
+   .. zeek:see:: dce_rpc_message dce_rpc_bind dce_rpc_bind_ack dce_rpc_request_stub dce_rpc_response dce_rpc_response_stub
+
+.. zeek:id:: dce_rpc_fault_stub
+   :source-code: base/bif/plugins/Zeek_DCE_RPC.events.bif.zeek 230 230
+
+   :Type: :zeek:type:`event` (c: :zeek:type:`connection`, fid: :zeek:type:`count`, ctx_id: :zeek:type:`count`, opnum: :zeek:type:`count`, status: :zeek:type:`count`, stub: :zeek:type:`string`)
+
+   Generated for every :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` fault message.
+
+
+   :param c: The connection.
+
+
+   :param fid: File ID of the PIPE that carried the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)`
+        message. Zero will be used if the :abbr:`DCE-RPC (Distributed Computing Environment/Remote Procedure Calls)` was
+        not transported over a pipe.
+
+
+   :param ctx_id: The context identifier of the data representation.
+
+
+   :param opnum: Number of the RPC operation.
+
+
+   :param status: The fault's status value.
+
+
+   :param stub: The data for the fault.
+
+   .. zeek:see:: dce_rpc_message dce_rpc_bind dce_rpc_bind_ack dce_rpc_request_stub dce_rpc_response dce_rpc_response_stub
+
 .. _plugin-zeek-dhcp:
 
 Zeek::DHCP
@@ -1406,7 +1487,7 @@ Types
 +++++
 
 .. zeek:type:: DHCP::Msg
-   :source-code: base/init-bare.zeek 5209 5224
+   :source-code: base/init-bare.zeek 5226 5241
 
    :Type: :zeek:type:`record`
 
@@ -1475,7 +1556,7 @@ Types
    .. zeek:see:: dhcp_message
 
 .. zeek:type:: DHCP::Addrs
-   :source-code: base/init-bare.zeek 5204 5204
+   :source-code: base/init-bare.zeek 5221 5221
 
    :Type: :zeek:type:`vector` of :zeek:type:`addr`
 
@@ -1485,7 +1566,7 @@ Types
    .. zeek:see:: dhcp_message
 
 .. zeek:type:: DHCP::SubOpt
-   :source-code: base/init-bare.zeek 5250 5253
+   :source-code: base/init-bare.zeek 5267 5270
 
    :Type: :zeek:type:`record`
 
@@ -1501,13 +1582,13 @@ Types
    .. zeek:see:: dhcp_message
 
 .. zeek:type:: DHCP::SubOpts
-   :source-code: base/init-bare.zeek 5255 5255
+   :source-code: base/init-bare.zeek 5272 5272
 
    :Type: :zeek:type:`vector` of :zeek:type:`DHCP::SubOpt`
 
 
 .. zeek:type:: DHCP::ClientFQDN
-   :source-code: base/init-bare.zeek 5235 5245
+   :source-code: base/init-bare.zeek 5252 5262
 
    :Type: :zeek:type:`record`
 
@@ -1536,7 +1617,7 @@ Types
    DHCP Client FQDN Option information (Option 81)
 
 .. zeek:type:: DHCP::ClientID
-   :source-code: base/init-bare.zeek 5229 5232
+   :source-code: base/init-bare.zeek 5246 5249
 
    :Type: :zeek:type:`record`
 
@@ -1552,7 +1633,7 @@ Types
    .. zeek:see:: dhcp_message
 
 .. zeek:type:: DHCP::Options
-   :source-code: base/init-bare.zeek 5257 5355
+   :source-code: base/init-bare.zeek 5274 5372
 
    :Type: :zeek:type:`record`
 
@@ -1879,7 +1960,7 @@ Events
 ++++++
 
 .. zeek:id:: dhcpv6_message
-   :source-code: base/protocols/dhcpv6/main.zeek 189 196
+   :source-code: base/protocols/dhcpv6/main.zeek 224 231
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, is_orig: :zeek:type:`bool`, msg: :zeek:type:`DHCPv6::MessageInfo`)
 
@@ -1936,7 +2017,7 @@ Events
 ++++++
 
 .. zeek:id:: dnp3_application_request_header
-   :source-code: base/protocols/dnp3/main.zeek 49 59
+   :source-code: base/protocols/dnp3/main.zeek 64 74
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, is_orig: :zeek:type:`bool`, application: :zeek:type:`count`, fc: :zeek:type:`count`)
 
@@ -1953,7 +2034,7 @@ Events
 
 
 .. zeek:id:: dnp3_application_response_header
-   :source-code: base/protocols/dnp3/main.zeek 61 76
+   :source-code: base/protocols/dnp3/main.zeek 76 91
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, is_orig: :zeek:type:`bool`, application: :zeek:type:`count`, fc: :zeek:type:`count`, iin: :zeek:type:`count`)
 
@@ -3960,7 +4041,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: Gnutella::max_line_length
-   :source-code: base/init-bare.zeek 6544 6544
+   :source-code: base/init-bare.zeek 6568 6568
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -3970,7 +4051,7 @@ Options/Constants
    a line terminator.
 
 .. zeek:id:: Gnutella::max_header_length
-   :source-code: base/init-bare.zeek 6548 6548
+   :source-code: base/init-bare.zeek 6572 6572
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -4136,7 +4217,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: HTTP::max_pending_requests
-   :source-code: base/init-bare.zeek 869 869
+   :source-code: base/init-bare.zeek 875 875
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -5838,7 +5919,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: KRB::keytab
-   :source-code: base/init-bare.zeek 5902 5902
+   :source-code: base/init-bare.zeek 5919 5919
 
    :Type: :zeek:type:`string`
    :Attributes: :zeek:attr:`&redef`
@@ -5847,7 +5928,7 @@ Options/Constants
    Kerberos keytab file name. Used to decrypt tickets encountered on the wire.
 
 .. zeek:id:: KRB::max_pa_data_records
-   :source-code: base/init-bare.zeek 6096 6096
+   :source-code: base/init-bare.zeek 6113 6113
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -5861,7 +5942,7 @@ Types
 +++++
 
 .. zeek:type:: KRB::Error_Msg
-   :source-code: base/init-bare.zeek 5997 6020
+   :source-code: base/init-bare.zeek 6014 6037
 
    :Type: :zeek:type:`record`
 
@@ -5924,7 +6005,7 @@ Types
    The data from the ERROR_MSG message. See :rfc:`4120`.
 
 .. zeek:type:: KRB::SAFE_Msg
-   :source-code: base/init-bare.zeek 5978 5994
+   :source-code: base/init-bare.zeek 5995 6011
 
    :Type: :zeek:type:`record`
 
@@ -5968,7 +6049,7 @@ Types
    The data from the SAFE message. See :rfc:`4120`.
 
 .. zeek:type:: KRB::KDC_Options
-   :source-code: base/init-bare.zeek 5904 5935
+   :source-code: base/init-bare.zeek 5921 5952
 
    :Type: :zeek:type:`record`
 
@@ -6045,7 +6126,7 @@ Types
    KDC Options. See :rfc:`4120`
 
 .. zeek:type:: KRB::AP_Options
-   :source-code: base/init-bare.zeek 5938 5943
+   :source-code: base/init-bare.zeek 5955 5960
 
    :Type: :zeek:type:`record`
 
@@ -6063,7 +6144,7 @@ Types
    AP Options. See :rfc:`4120`
 
 .. zeek:type:: KRB::Type_Value
-   :source-code: base/init-bare.zeek 5947 5952
+   :source-code: base/init-bare.zeek 5964 5969
 
    :Type: :zeek:type:`record`
 
@@ -6082,7 +6163,7 @@ Types
    that have a type and a string value.
 
 .. zeek:type:: KRB::Encrypted_Data
-   :source-code: base/init-bare.zeek 5956 5963
+   :source-code: base/init-bare.zeek 5973 5980
 
    :Type: :zeek:type:`record`
 
@@ -6104,7 +6185,7 @@ Types
 
 
 .. zeek:type:: KRB::Ticket
-   :source-code: base/init-bare.zeek 6023 6036
+   :source-code: base/init-bare.zeek 6040 6053
 
    :Type: :zeek:type:`record`
 
@@ -6142,13 +6223,13 @@ Types
    A Kerberos ticket. See :rfc:`4120`.
 
 .. zeek:type:: KRB::Ticket_Vector
-   :source-code: base/init-bare.zeek 6038 6038
+   :source-code: base/init-bare.zeek 6055 6055
 
    :Type: :zeek:type:`vector` of :zeek:type:`KRB::Ticket`
 
 
 .. zeek:type:: KRB::Host_Address
-   :source-code: base/init-bare.zeek 5966 5973
+   :source-code: base/init-bare.zeek 5983 5990
 
    :Type: :zeek:type:`record`
 
@@ -6171,7 +6252,7 @@ Types
    A Kerberos host address See :rfc:`4120`.
 
 .. zeek:type:: KRB::KDC_Request
-   :source-code: base/init-bare.zeek 6041 6072
+   :source-code: base/init-bare.zeek 6058 6089
 
    :Type: :zeek:type:`record`
 
@@ -6249,7 +6330,7 @@ Types
    The data from the AS_REQ and TGS_REQ messages. See :rfc:`4120`.
 
 .. zeek:type:: KRB::KDC_Response
-   :source-code: base/init-bare.zeek 6075 6091
+   :source-code: base/init-bare.zeek 6092 6108
 
    :Type: :zeek:type:`record`
 
@@ -7644,7 +7725,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: MIME::max_depth
-   :source-code: base/init-bare.zeek 3925 3925
+   :source-code: base/init-bare.zeek 3942 3942
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -7654,7 +7735,7 @@ Options/Constants
    reached. Setting this value to 0 removes the limit.
 
 .. zeek:id:: MIME::max_header_bytes
-   :source-code: base/init-bare.zeek 3929 3929
+   :source-code: base/init-bare.zeek 3946 3946
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -7664,7 +7745,7 @@ Options/Constants
    Setting this value to 0 removes the limit.
 
 .. zeek:id:: MIME::max_header_continuation_lines
-   :source-code: base/init-bare.zeek 3933 3933
+   :source-code: base/init-bare.zeek 3950 3950
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -7674,7 +7755,7 @@ Options/Constants
    continuation lines. Setting this value to 0 removes the limit.
 
 .. zeek:id:: MIME::max_mime_entity_data_size
-   :source-code: base/init-bare.zeek 3943 3943
+   :source-code: base/init-bare.zeek 3960 3960
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -7690,7 +7771,7 @@ Options/Constants
    implementing a custom file analyzer or extending protocol parsers.
 
 .. zeek:id:: MIME::max_mime_all_data_size
-   :source-code: base/init-bare.zeek 3953 3953
+   :source-code: base/init-bare.zeek 3970 3970
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -8618,7 +8699,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: MQTT::max_topics_per_subscription
-   :source-code: base/init-bare.zeek 6536 6536
+   :source-code: base/init-bare.zeek 6560 6560
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -8631,7 +8712,7 @@ Types
 +++++
 
 .. zeek:type:: MQTT::ConnectMsg
-   :source-code: base/init-bare.zeek 6462 6492
+   :source-code: base/init-bare.zeek 6486 6516
 
    :Type: :zeek:type:`record`
 
@@ -8696,7 +8777,7 @@ Types
 
 
 .. zeek:type:: MQTT::ConnectAckMsg
-   :source-code: base/init-bare.zeek 6494 6503
+   :source-code: base/init-bare.zeek 6518 6527
 
    :Type: :zeek:type:`record`
 
@@ -8716,7 +8797,7 @@ Types
 
 
 .. zeek:type:: MQTT::PublishMsg
-   :source-code: base/init-bare.zeek 6505 6527
+   :source-code: base/init-bare.zeek 6529 6551
 
    :Type: :zeek:type:`record`
 
@@ -8978,7 +9059,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: MySQL::max_com_query_attributes
-   :source-code: base/init-bare.zeek 4290 4290
+   :source-code: base/init-bare.zeek 4307 4307
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -9237,7 +9318,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: NCP::max_frame_size
-   :source-code: base/init-bare.zeek 6281 6281
+   :source-code: base/init-bare.zeek 6305 6305
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -9636,7 +9717,7 @@ Types
 +++++
 
 .. zeek:type:: NTLM::Negotiate
-   :source-code: base/init-bare.zeek 4362 4371
+   :source-code: base/init-bare.zeek 4379 4388
 
    :Type: :zeek:type:`record`
 
@@ -9663,7 +9744,7 @@ Types
 
 
 .. zeek:type:: NTLM::Challenge
-   :source-code: base/init-bare.zeek 4399 4413
+   :source-code: base/init-bare.zeek 4416 4430
 
    :Type: :zeek:type:`record`
 
@@ -9698,7 +9779,7 @@ Types
 
 
 .. zeek:type:: NTLM::Authenticate
-   :source-code: base/init-bare.zeek 4415 4430
+   :source-code: base/init-bare.zeek 4432 4447
 
    :Type: :zeek:type:`record`
 
@@ -9740,7 +9821,7 @@ Types
 
 
 .. zeek:type:: NTLM::NegotiateFlags
-   :source-code: base/init-bare.zeek 4307 4360
+   :source-code: base/init-bare.zeek 4324 4377
 
    :Type: :zeek:type:`record`
 
@@ -9862,7 +9943,7 @@ Types
 
 
 .. zeek:type:: NTLM::Version
-   :source-code: base/init-bare.zeek 4296 4305
+   :source-code: base/init-bare.zeek 4313 4322
 
    :Type: :zeek:type:`record`
 
@@ -9889,7 +9970,7 @@ Types
 
 
 .. zeek:type:: NTLM::AVs
-   :source-code: base/init-bare.zeek 4373 4397
+   :source-code: base/init-bare.zeek 4390 4414
 
    :Type: :zeek:type:`record`
 
@@ -10007,7 +10088,7 @@ Types
 +++++
 
 .. zeek:type:: NTP::StandardMessage
-   :source-code: base/init-bare.zeek 6290 6343
+   :source-code: base/init-bare.zeek 6314 6367
 
    :Type: :zeek:type:`record`
 
@@ -10113,7 +10194,7 @@ Types
    for standard synchronization operations.
 
 .. zeek:type:: NTP::ControlMessage
-   :source-code: base/init-bare.zeek 6348 6382
+   :source-code: base/init-bare.zeek 6372 6406
 
    :Type: :zeek:type:`record`
 
@@ -10185,7 +10266,7 @@ Types
    for control operations.
 
 .. zeek:type:: NTP::Mode7Message
-   :source-code: base/init-bare.zeek 6391 6424
+   :source-code: base/init-bare.zeek 6415 6448
 
    :Type: :zeek:type:`record`
 
@@ -10249,7 +10330,7 @@ Types
    project <https://www.ntp.org>`_, code v. ntp-4.2.8p13, in include/ntp_request.h.
 
 .. zeek:type:: NTP::Message
-   :source-code: base/init-bare.zeek 6429 6456
+   :source-code: base/init-bare.zeek 6453 6480
 
    :Type: :zeek:type:`record`
 
@@ -10352,7 +10433,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: POP3::max_pending_commands
-   :source-code: base/init-bare.zeek 4128 4128
+   :source-code: base/init-bare.zeek 4145 4145
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -10364,7 +10445,7 @@ Options/Constants
    Setting this value to 0 removes the limit.
 
 .. zeek:id:: POP3::max_unknown_client_commands
-   :source-code: base/init-bare.zeek 4134 4134
+   :source-code: base/init-bare.zeek 4151 4151
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -11072,19 +11153,19 @@ Types
 +++++
 
 .. zeek:type:: RADIUS::AttributeList
-   :source-code: base/init-bare.zeek 5626 5626
+   :source-code: base/init-bare.zeek 5643 5643
 
    :Type: :zeek:type:`vector` of :zeek:type:`string`
 
 
 .. zeek:type:: RADIUS::Attributes
-   :source-code: base/init-bare.zeek 5627 5627
+   :source-code: base/init-bare.zeek 5644 5644
 
    :Type: :zeek:type:`table` [:zeek:type:`count`] of :zeek:type:`RADIUS::AttributeList`
 
 
 .. zeek:type:: RADIUS::Message
-   :source-code: base/init-bare.zeek 5629 5638
+   :source-code: base/init-bare.zeek 5646 5655
 
    :Type: :zeek:type:`record`
 
@@ -11168,7 +11249,7 @@ Types
 +++++
 
 .. zeek:type:: RDP::EarlyCapabilityFlags
-   :source-code: base/init-bare.zeek 5644 5654
+   :source-code: base/init-bare.zeek 5661 5671
 
    :Type: :zeek:type:`record`
 
@@ -11202,7 +11283,7 @@ Types
 
 
 .. zeek:type:: RDP::ClientCoreData
-   :source-code: base/init-bare.zeek 5656 5677
+   :source-code: base/init-bare.zeek 5673 5694
 
    :Type: :zeek:type:`record`
 
@@ -11269,7 +11350,7 @@ Types
 
 
 .. zeek:type:: RDP::ClientSecurityData
-   :source-code: base/init-bare.zeek 5681 5693
+   :source-code: base/init-bare.zeek 5698 5710
 
    :Type: :zeek:type:`record`
 
@@ -11295,7 +11376,7 @@ Types
    to advertise client cryptographic support.
 
 .. zeek:type:: RDP::ClientClusterData
-   :source-code: base/init-bare.zeek 5729 5748
+   :source-code: base/init-bare.zeek 5746 5765
 
    :Type: :zeek:type:`record`
 
@@ -11341,14 +11422,14 @@ Types
    or to request a connection to a given session identifier.
 
 .. zeek:type:: RDP::ClientChannelList
-   :source-code: base/init-bare.zeek 5751 5751
+   :source-code: base/init-bare.zeek 5768 5768
 
    :Type: :zeek:type:`vector` of :zeek:type:`RDP::ClientChannelDef`
 
    The list of channels requested by the client.
 
 .. zeek:type:: RDP::ClientChannelDef
-   :source-code: base/init-bare.zeek 5696 5724
+   :source-code: base/init-bare.zeek 5713 5741
 
    :Type: :zeek:type:`record`
 
@@ -12033,7 +12114,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: rpc_max_pending_calls
-   :source-code: base/init-bare.zeek 2066 2066
+   :source-code: base/init-bare.zeek 2083 2083
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -12048,7 +12129,7 @@ Options/Constants
    to 0 disables the limit. This may lead to unbounded state growth.
 
 .. zeek:id:: rpc_max_length
-   :source-code: base/init-bare.zeek 2069 2069
+   :source-code: base/init-bare.zeek 2086 2086
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -13492,7 +13573,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: SMB::pipe_filenames
-   :source-code: base/init-bare.zeek 4465 4465
+   :source-code: base/init-bare.zeek 4482 4482
 
    :Type: :zeek:type:`set` [:zeek:type:`string`]
    :Attributes: :zeek:attr:`&redef`
@@ -13511,7 +13592,7 @@ Options/Constants
    .. zeek:see:: smb_pipe_connect_heuristic
 
 .. zeek:id:: SMB::max_pending_messages
-   :source-code: base/init-bare.zeek 4475 4475
+   :source-code: base/init-bare.zeek 4492 4492
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -13527,7 +13608,7 @@ Options/Constants
    .. zeek:see:: smb2_discarded_messages_state
 
 .. zeek:id:: SMB::max_dce_rpc_analyzers
-   :source-code: base/init-bare.zeek 4481 4481
+   :source-code: base/init-bare.zeek 4498 4498
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -13539,7 +13620,7 @@ Options/Constants
    .. zeek:see:: smb_discarded_dce_rpc_analyzers
 
 .. zeek:id:: SMB::max_tree_is_pipe_map_size
-   :source-code: base/init-bare.zeek 4492 4492
+   :source-code: base/init-bare.zeek 4509 4509
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -13554,7 +13635,7 @@ Types
 +++++
 
 .. zeek:type:: SMB1::NegotiateResponse
-   :source-code: base/init-bare.zeek 4666 4675
+   :source-code: base/init-bare.zeek 4683 4692
 
    :Type: :zeek:type:`record`
 
@@ -13578,7 +13659,7 @@ Types
 
 
 .. zeek:type:: SMB1::NegotiateResponseCore
-   :source-code: base/init-bare.zeek 4595 4598
+   :source-code: base/init-bare.zeek 4612 4615
 
    :Type: :zeek:type:`record`
 
@@ -13590,7 +13671,7 @@ Types
 
 
 .. zeek:type:: SMB1::NegotiateResponseLANMAN
-   :source-code: base/init-bare.zeek 4600 4626
+   :source-code: base/init-bare.zeek 4617 4643
 
    :Type: :zeek:type:`record`
 
@@ -13653,7 +13734,7 @@ Types
 
 
 .. zeek:type:: SMB1::NegotiateResponseNTLM
-   :source-code: base/init-bare.zeek 4628 4664
+   :source-code: base/init-bare.zeek 4645 4681
 
    :Type: :zeek:type:`record`
 
@@ -13735,7 +13816,7 @@ Types
 
 
 .. zeek:type:: SMB1::NegotiateResponseSecurity
-   :source-code: base/init-bare.zeek 4578 4593
+   :source-code: base/init-bare.zeek 4595 4610
 
    :Type: :zeek:type:`record`
 
@@ -13768,7 +13849,7 @@ Types
 
 
 .. zeek:type:: SMB1::NegotiateRawMode
-   :source-code: base/init-bare.zeek 4527 4532
+   :source-code: base/init-bare.zeek 4544 4549
 
    :Type: :zeek:type:`record`
 
@@ -13785,7 +13866,7 @@ Types
 
 
 .. zeek:type:: SMB1::NegotiateCapabilities
-   :source-code: base/init-bare.zeek 4534 4576
+   :source-code: base/init-bare.zeek 4551 4593
 
    :Type: :zeek:type:`record`
 
@@ -13884,7 +13965,7 @@ Types
 
 
 .. zeek:type:: SMB1::SessionSetupAndXRequest
-   :source-code: base/init-bare.zeek 4693 4735
+   :source-code: base/init-bare.zeek 4710 4752
 
    :Type: :zeek:type:`record`
 
@@ -13972,7 +14053,7 @@ Types
 
 
 .. zeek:type:: SMB1::SessionSetupAndXResponse
-   :source-code: base/init-bare.zeek 4737 4750
+   :source-code: base/init-bare.zeek 4754 4767
 
    :Type: :zeek:type:`record`
 
@@ -14009,7 +14090,7 @@ Types
 
 
 .. zeek:type:: SMB1::SessionSetupAndXCapabilities
-   :source-code: base/init-bare.zeek 4677 4691
+   :source-code: base/init-bare.zeek 4694 4708
 
    :Type: :zeek:type:`record`
 
@@ -14047,7 +14128,7 @@ Types
 
 
 .. zeek:type:: SMB1::Trans_Sec_Args
-   :source-code: base/init-bare.zeek 4779 4796
+   :source-code: base/init-bare.zeek 4796 4813
 
    :Type: :zeek:type:`record`
 
@@ -14094,7 +14175,7 @@ Types
 
 
 .. zeek:type:: SMB1::Find_First2_Request_Args
-   :source-code: base/init-bare.zeek 4819 4833
+   :source-code: base/init-bare.zeek 4836 4850
 
    :Type: :zeek:type:`record`
 
@@ -14132,7 +14213,7 @@ Types
 
 
 .. zeek:type:: SMB1::Find_First2_Response_Args
-   :source-code: base/init-bare.zeek 4835 4845
+   :source-code: base/init-bare.zeek 4852 4862
 
    :Type: :zeek:type:`record`
 
@@ -14160,7 +14241,7 @@ Types
 
 
 .. zeek:type:: SMB1::Trans2_Args
-   :source-code: base/init-bare.zeek 4752 4777
+   :source-code: base/init-bare.zeek 4769 4794
 
    :Type: :zeek:type:`record`
 
@@ -14227,7 +14308,7 @@ Types
 
 
 .. zeek:type:: SMB1::Trans2_Sec_Args
-   :source-code: base/init-bare.zeek 4798 4817
+   :source-code: base/init-bare.zeek 4815 4834
 
    :Type: :zeek:type:`record`
 
@@ -14279,7 +14360,7 @@ Types
 
 
 .. zeek:type:: SMB2::CloseResponse
-   :source-code: base/init-bare.zeek 4960 4969
+   :source-code: base/init-bare.zeek 4977 4986
 
    :Type: :zeek:type:`record`
 
@@ -14312,7 +14393,7 @@ Types
    .. zeek:see:: smb2_close_response
 
 .. zeek:type:: SMB2::CreateRequest
-   :source-code: base/init-bare.zeek 5108 5115
+   :source-code: base/init-bare.zeek 5125 5132
 
    :Type: :zeek:type:`record`
 
@@ -14339,7 +14420,7 @@ Types
    .. zeek:see:: smb2_create_request
 
 .. zeek:type:: SMB2::CreateResponse
-   :source-code: base/init-bare.zeek 5123 5134
+   :source-code: base/init-bare.zeek 5140 5151
 
    :Type: :zeek:type:`record`
 
@@ -14377,7 +14458,7 @@ Types
    .. zeek:see:: smb2_create_response
 
 .. zeek:type:: SMB2::NegotiateResponse
-   :source-code: base/init-bare.zeek 5035 5052
+   :source-code: base/init-bare.zeek 5052 5069
 
    :Type: :zeek:type:`record`
 
@@ -14426,7 +14507,7 @@ Types
    .. zeek:see:: smb2_negotiate_response
 
 .. zeek:type:: SMB2::SessionSetupRequest
-   :source-code: base/init-bare.zeek 5060 5063
+   :source-code: base/init-bare.zeek 5077 5080
 
    :Type: :zeek:type:`record`
 
@@ -14444,7 +14525,7 @@ Types
    .. zeek:see:: smb2_session_setup_request
 
 .. zeek:type:: SMB2::SessionSetupResponse
-   :source-code: base/init-bare.zeek 5087 5090
+   :source-code: base/init-bare.zeek 5104 5107
 
    :Type: :zeek:type:`record`
 
@@ -14463,7 +14544,7 @@ Types
    .. zeek:see:: smb2_session_setup_response
 
 .. zeek:type:: SMB2::SessionSetupFlags
-   :source-code: base/init-bare.zeek 5071 5078
+   :source-code: base/init-bare.zeek 5088 5095
 
    :Type: :zeek:type:`record`
 
@@ -14491,7 +14572,7 @@ Types
    .. zeek:see:: smb2_session_setup_response
 
 .. zeek:type:: SMB2::TreeConnectResponse
-   :source-code: base/init-bare.zeek 5098 5101
+   :source-code: base/init-bare.zeek 5115 5118
 
    :Type: :zeek:type:`record`
 
@@ -14509,7 +14590,7 @@ Types
    .. zeek:see:: smb2_tree_connect_response
 
 .. zeek:type:: SMB2::Transform_header
-   :source-code: base/init-bare.zeek 5183 5194
+   :source-code: base/init-bare.zeek 5200 5211
 
    :Type: :zeek:type:`record`
 
@@ -14552,7 +14633,7 @@ Types
       smb2_write_request
 
 .. zeek:type:: SMB::MACTimes
-   :source-code: base/init-bare.zeek 4441 4458
+   :source-code: base/init-bare.zeek 4458 4475
 
    :Type: :zeek:type:`record`
 
@@ -14604,7 +14685,7 @@ Types
    .. zeek:see:: smb1_nt_create_andx_response smb2_create_response
 
 .. zeek:type:: SMB1::Header
-   :source-code: base/init-bare.zeek 4516 4525
+   :source-code: base/init-bare.zeek 4533 4542
 
    :Type: :zeek:type:`record`
 
@@ -14669,7 +14750,7 @@ Types
       smb1_write_andx_response
 
 .. zeek:type:: SMB2::Header
-   :source-code: base/init-bare.zeek 4864 4889
+   :source-code: base/init-bare.zeek 4881 4906
 
    :Type: :zeek:type:`record`
 
@@ -14741,7 +14822,7 @@ Types
       smb2_write_request
 
 .. zeek:type:: SMB2::GUID
-   :source-code: base/init-bare.zeek 4897 4902
+   :source-code: base/init-bare.zeek 4914 4919
 
    :Type: :zeek:type:`record`
 
@@ -14764,7 +14845,7 @@ Types
       smb2_file_rename smb2_file_delete smb2_write_request
 
 .. zeek:type:: SMB2::FileAttrs
-   :source-code: base/init-bare.zeek 4909 4952
+   :source-code: base/init-bare.zeek 4926 4969
 
    :Type: :zeek:type:`record`
 
@@ -14863,7 +14944,7 @@ Types
    .. zeek:see:: smb2_create_response
 
 .. zeek:type:: SMB2::Fscontrol
-   :source-code: base/init-bare.zeek 5140 5153
+   :source-code: base/init-bare.zeek 5157 5170
 
    :Type: :zeek:type:`record`
 
@@ -14904,7 +14985,7 @@ Types
 
 
 .. zeek:type:: SMB2::FileEA
-   :source-code: base/init-bare.zeek 5159 5164
+   :source-code: base/init-bare.zeek 5176 5181
 
    :Type: :zeek:type:`record`
 
@@ -14925,7 +15006,7 @@ Types
 
 
 .. zeek:type:: SMB2::FileEAs
-   :source-code: base/init-bare.zeek 5170 5170
+   :source-code: base/init-bare.zeek 5187 5187
 
    :Type: :zeek:type:`vector` of :zeek:type:`SMB2::FileEA`
 
@@ -14935,7 +15016,7 @@ Types
 
 
 .. zeek:type:: SMB2::PreAuthIntegrityCapabilities
-   :source-code: base/init-bare.zeek 4975 4984
+   :source-code: base/init-bare.zeek 4992 5001
 
    :Type: :zeek:type:`record`
 
@@ -14966,7 +15047,7 @@ Types
 
 
 .. zeek:type:: SMB2::EncryptionCapabilities
-   :source-code: base/init-bare.zeek 4990 4995
+   :source-code: base/init-bare.zeek 5007 5012
 
    :Type: :zeek:type:`record`
 
@@ -14987,7 +15068,7 @@ Types
 
 
 .. zeek:type:: SMB2::CompressionCapabilities
-   :source-code: base/init-bare.zeek 5001 5006
+   :source-code: base/init-bare.zeek 5018 5023
 
    :Type: :zeek:type:`record`
 
@@ -15008,7 +15089,7 @@ Types
 
 
 .. zeek:type:: SMB2::NegotiateContextValue
-   :source-code: base/init-bare.zeek 5012 5025
+   :source-code: base/init-bare.zeek 5029 5042
 
    :Type: :zeek:type:`record`
 
@@ -15049,7 +15130,7 @@ Types
 
 
 .. zeek:type:: SMB2::NegotiateContextValues
-   :source-code: base/init-bare.zeek 5027 5027
+   :source-code: base/init-bare.zeek 5044 5044
 
    :Type: :zeek:type:`vector` of :zeek:type:`SMB2::NegotiateContextValue`
 
@@ -16611,7 +16692,7 @@ Events
    :param c: The connection.
 
 .. zeek:id:: smb_discarded_dce_rpc_analyzers
-   :source-code: base/protocols/dce-rpc/main.zeek 231 238
+   :source-code: base/protocols/dce-rpc/main.zeek 237 244
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`)
 
@@ -16864,7 +16945,7 @@ Types
 +++++
 
 .. zeek:type:: SNMP::Header
-   :source-code: base/init-bare.zeek 5815 5820
+   :source-code: base/init-bare.zeek 5832 5837
 
    :Type: :zeek:type:`record`
 
@@ -16892,7 +16973,7 @@ Types
    determines what header field is initialized.
 
 .. zeek:type:: SNMP::HeaderV1
-   :source-code: base/init-bare.zeek 5761 5763
+   :source-code: base/init-bare.zeek 5778 5780
 
    :Type: :zeek:type:`record`
 
@@ -16904,7 +16985,7 @@ Types
    including the PDU data.  See :rfc:`1157`.
 
 .. zeek:type:: SNMP::HeaderV2
-   :source-code: base/init-bare.zeek 5767 5769
+   :source-code: base/init-bare.zeek 5784 5786
 
    :Type: :zeek:type:`record`
 
@@ -16916,7 +16997,7 @@ Types
    including the PDU data.  See :rfc:`1901`.
 
 .. zeek:type:: SNMP::HeaderV3
-   :source-code: base/init-bare.zeek 5799 5810
+   :source-code: base/init-bare.zeek 5816 5827
 
    :Type: :zeek:type:`record`
 
@@ -16955,7 +17036,7 @@ Types
    including the PDU data.  See :rfc:`3412`.
 
 .. zeek:type:: SNMP::UserSecurityParameters
-   :source-code: base/init-bare.zeek 5782 5795
+   :source-code: base/init-bare.zeek 5799 5812
 
    :Type: :zeek:type:`record`
 
@@ -16995,7 +17076,7 @@ Types
    Experimental: the format of this record can change till Zeek 9.
 
 .. zeek:type:: SNMP::PDU
-   :source-code: base/init-bare.zeek 5870 5875
+   :source-code: base/init-bare.zeek 5887 5892
 
    :Type: :zeek:type:`record`
 
@@ -17015,7 +17096,7 @@ Types
    A ``PDU`` data structure from either :rfc:`1157` or :rfc:`3416`.
 
 .. zeek:type:: SNMP::TrapPDU
-   :source-code: base/init-bare.zeek 5878 5885
+   :source-code: base/init-bare.zeek 5895 5902
 
    :Type: :zeek:type:`record`
 
@@ -17041,7 +17122,7 @@ Types
    A ``Trap-PDU`` data structure from :rfc:`1157`.
 
 .. zeek:type:: SNMP::BulkPDU
-   :source-code: base/init-bare.zeek 5888 5893
+   :source-code: base/init-bare.zeek 5905 5910
 
    :Type: :zeek:type:`record`
 
@@ -17061,7 +17142,7 @@ Types
    A ``BulkPDU`` data structure from :rfc:`3416`.
 
 .. zeek:type:: SNMP::ScopedPDU_Context
-   :source-code: base/init-bare.zeek 5774 5777
+   :source-code: base/init-bare.zeek 5791 5794
 
    :Type: :zeek:type:`record`
 
@@ -17077,7 +17158,7 @@ Types
    See :rfc:`3412`.
 
 .. zeek:type:: SNMP::ObjectValue
-   :source-code: base/init-bare.zeek 5831 5838
+   :source-code: base/init-bare.zeek 5848 5855
 
    :Type: :zeek:type:`record`
 
@@ -17111,7 +17192,7 @@ Types
    values will only have their corresponding tag value set.
 
 .. zeek:type:: SNMP::Binding
-   :source-code: base/init-bare.zeek 5860 5863
+   :source-code: base/init-bare.zeek 5877 5880
 
    :Type: :zeek:type:`record`
 
@@ -17126,7 +17207,7 @@ Types
    :rfc:`3416`, which maps an Object Identifier to a value.
 
 .. zeek:type:: SNMP::Bindings
-   :source-code: base/init-bare.zeek 5867 5867
+   :source-code: base/init-bare.zeek 5884 5884
 
    :Type: :zeek:type:`vector` of :zeek:type:`SNMP::Binding`
 
@@ -17500,7 +17581,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: SSH::max_packet_length
-   :source-code: base/init-bare.zeek 4193 4193
+   :source-code: base/init-bare.zeek 4210 4210
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -17518,7 +17599,7 @@ Options/Constants
    Setting this value to zero disables the capping mechanism.
 
 .. zeek:id:: SSH::max_string_length
-   :source-code: base/init-bare.zeek 4204 4204
+   :source-code: base/init-bare.zeek 4221 4221
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -17535,7 +17616,7 @@ Options/Constants
    Setting this value to zero disables the capping mechanism.
 
 .. zeek:id:: SSH::max_kexinit_kex_algorithms
-   :source-code: base/init-bare.zeek 4213 4213
+   :source-code: base/init-bare.zeek 4230 4230
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -17550,7 +17631,7 @@ Options/Constants
    weird is raised and an X added to the connection's history.
 
 .. zeek:id:: SSH::max_kexinit_hostkey_algorithms
-   :source-code: base/init-bare.zeek 4220 4220
+   :source-code: base/init-bare.zeek 4237 4237
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -17563,7 +17644,7 @@ Options/Constants
    weird is raised and an X added to the connection's history.
 
 .. zeek:id:: SSH::max_kexinit_encryption_algorithms
-   :source-code: base/init-bare.zeek 4227 4227
+   :source-code: base/init-bare.zeek 4244 4244
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -17576,7 +17657,7 @@ Options/Constants
    weird is raised and an X added to the connection's history.
 
 .. zeek:id:: SSH::max_kexinit_mac_algorithms
-   :source-code: base/init-bare.zeek 4234 4234
+   :source-code: base/init-bare.zeek 4251 4251
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -17589,7 +17670,7 @@ Options/Constants
    weird is raised and an X added to the connection's history.
 
 .. zeek:id:: SSH::max_kexinit_compression_algorithms
-   :source-code: base/init-bare.zeek 4241 4241
+   :source-code: base/init-bare.zeek 4258 4258
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -17602,7 +17683,7 @@ Options/Constants
    weird is raised and an X added to the connection's history.
 
 .. zeek:id:: SSH::max_kexinit_languages
-   :source-code: base/init-bare.zeek 4248 4248
+   :source-code: base/init-bare.zeek 4265 4265
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -17618,7 +17699,7 @@ Types
 +++++
 
 .. zeek:type:: SSH::Algorithm_Prefs
-   :source-code: base/init-bare.zeek 4154 4159
+   :source-code: base/init-bare.zeek 4171 4176
 
    :Type: :zeek:type:`record`
 
@@ -17637,7 +17718,7 @@ Types
    in each direction.
 
 .. zeek:type:: SSH::Capabilities
-   :source-code: base/init-bare.zeek 4166 4181
+   :source-code: base/init-bare.zeek 4183 4198
 
    :Type: :zeek:type:`record`
 
@@ -18215,7 +18296,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: SSL::dtls_max_version_errors
-   :source-code: base/init-bare.zeek 5519 5519
+   :source-code: base/init-bare.zeek 5536 5536
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -18227,7 +18308,7 @@ Options/Constants
    might be interleaved in the same UDP "connection".
 
 .. zeek:id:: SSL::dtls_max_reported_version_errors
-   :source-code: base/init-bare.zeek 5522 5522
+   :source-code: base/init-bare.zeek 5539 5539
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -18236,7 +18317,7 @@ Options/Constants
    Maximum number of invalid version errors to report in one DTLS connection.
 
 .. zeek:id:: SSL::max_alerts_per_record
-   :source-code: base/init-bare.zeek 5527 5527
+   :source-code: base/init-bare.zeek 5544 5544
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -18247,7 +18328,7 @@ Options/Constants
    TLS 1.3 connections, this is implicitly 1 as defined by RFC 8446.
 
 .. zeek:id:: SSL::max_certificates
-   :source-code: base/init-bare.zeek 5532 5532
+   :source-code: base/init-bare.zeek 5549 5549
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -18261,7 +18342,7 @@ Types
 +++++
 
 .. zeek:type:: SSL::SignatureAndHashAlgorithm
-   :source-code: base/init-bare.zeek 5505 5508
+   :source-code: base/init-bare.zeek 5522 5525
 
    :Type: :zeek:type:`record`
 
@@ -18278,7 +18359,7 @@ Types
 
 
 .. zeek:type:: SSL::PSKIdentity
-   :source-code: base/init-bare.zeek 5510 5513
+   :source-code: base/init-bare.zeek 5527 5530
 
    :Type: :zeek:type:`record`
 
@@ -20346,7 +20427,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: WebSocket::payload_chunk_size
-   :source-code: base/init-bare.zeek 889 889
+   :source-code: base/init-bare.zeek 895 895
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -20359,7 +20440,7 @@ Options/Constants
    testing reasons.
 
 .. zeek:id:: WebSocket::max_control_frame_size
-   :source-code: base/init-bare.zeek 895 895
+   :source-code: base/init-bare.zeek 901 901
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -20374,7 +20455,7 @@ Types
 +++++
 
 .. zeek:type:: WebSocket::AnalyzerConfig
-   :source-code: base/init-bare.zeek 910 926
+   :source-code: base/init-bare.zeek 916 932
 
    :Type: :zeek:type:`record`
 

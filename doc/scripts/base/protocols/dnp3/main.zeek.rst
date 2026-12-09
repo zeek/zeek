@@ -124,7 +124,7 @@ Events
 Hooks
 #####
 .. zeek:id:: DNP3::finalize_dnp3
-   :source-code: base/protocols/dnp3/main.zeek 78 85
+   :source-code: base/protocols/dnp3/main.zeek 93 100
 
    :Type: :zeek:type:`Conn::RemovalHook`
 

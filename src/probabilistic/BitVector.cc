@@ -443,6 +443,11 @@ std::unique_ptr<BitVector> BitVector::Unserialize(BrokerDataView data) {
     if ( v.Size() != 2 + size )
         return nullptr;
 
+    // The two independent fields must be consistent in order to unserialize.
+    // Otherwise later it will cause a buffer overflow.
+    if ( size != bits_to_blocks(num_bits) )
+        return nullptr;
+
     auto bv = std::make_unique<BitVector>();
     bv->num_bits = num_bits;
 

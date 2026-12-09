@@ -862,6 +862,12 @@ export {
 	## This applies to gzip content encoding. Set to 0 to disable the limit.
 	const max_uncompressed_size = 128 * 1024 * 1024 &redef;
 
+	## Maximum number of bytes the Brotli decoder may allocate for one
+	## HTTP body. A Brotli stream can request a window of up to 16 MiB.
+	## If decoding needs more memory, Zeek stops decompressing the body
+	## and reports a weird. Set to 0 to disable the limit.
+	const max_brotli_decoder_memory = 32 * 1024 * 1024 &redef;
+
 	## Only allow that many pending requests on a single connection.
 	## If this number is exceeded, all pending requests are flushed
 	## out and request/response tracking reset to prevent unbounded
@@ -1244,6 +1250,17 @@ type NetStats: record {
 	pkts_link:     count &default=0;
 	bytes_recvd:   count &default=0; ##< Bytes received by Zeek.
 	pkts_filtered: count &optional;  ##< Packets filtered by the packet source.
+};
+
+## Checksum statistics. All counts are cumulative.
+##
+## .. zeek:see:: get_checksum_stats
+type ChecksumStats: record {
+	bad_ipv4:     count &default=0; ##< Number of bad IPv4 checksums.
+	bad_tcp:      count &default=0; ##< Number of bad TCP checksums.
+	bad_udp:      count &default=0; ##< Number of bad UDP checksums.
+	bad_icmp:     count &default=0; ##< Number of bad ICMP checksums.
+	bad_mobility: count &default=0; ##< Number of bad Mobility checksums.
 };
 
 type ConnStats: record {
@@ -6272,6 +6289,13 @@ export {
 	##
 	## Setting this variable to 0 disables the limit.
 	const max_frag_data = 1024 * 1024 &redef;
+
+	## The maximum number of context_id and call_id tuples to keep in the
+	## DCE_RPC analyzer to determine the operation number belonging to
+	## a response. Once this limit is reached, the map is cleared.
+	##
+	## Setting this variable to 0 disables the limit.
+	const max_opnum_map_size = 1000 &redef;
 }
 
 module NCP;

@@ -1154,14 +1154,13 @@ ValPtr ForStmt::DoExec(Frame* f, Val* v, StmtFlowType& flow) {
             all_loop_vars_blank &= lv->IsBlank();
 
         for ( const auto& lve : *loop_vals ) {
-            auto k = lve.GetHashKey();
             auto* current_tev = lve.value;
 
             if ( value_var )
                 f->SetElement(value_var, current_tev->GetVal());
 
             if ( ! all_loop_vars_blank ) {
-                auto ind_lv = tv->RecreateIndex(*k);
+                auto ind_lv = tv->RecreateIndex(lve.BorrowHashKey());
                 for ( int i = 0; i < ind_lv->Length(); i++ ) {
                     const auto& lv = (*loop_vars)[i];
                     if ( ! lv->IsBlank() )

@@ -993,7 +993,7 @@ Functions
 
    :param hash_alg: the hash algorithm to use, according to the IANA mapping at
 
-             :param https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-18
+             :param https://www.iana.org/assignments/tls-parameters#tls-parameters-18
 
 
    :returns: The hash as a string.
@@ -1014,7 +1014,7 @@ Functions
 
    :param hash_alg: the hash algorithm to use, according to the IANA mapping at
 
-             :param https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-18
+             :param https://www.iana.org/assignments/tls-parameters#tls-parameters-18
 
 
    :returns: The hash as a string.
@@ -1035,7 +1035,7 @@ Functions
 
    :param hash_alg: the hash algorithm to use, according to the IANA mapping at
 
-             :param https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-18
+             :param https://www.iana.org/assignments/tls-parameters#tls-parameters-18
 
 
    :returns: The hash as a string.

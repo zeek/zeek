@@ -1091,7 +1091,7 @@ function find_all_ordered%(str: string, re: pattern, max_str_size: int &default=
 ## str: The string to inspect.
 ##
 ## re: The pattern to look for in *str*.
-## 
+##
 ## offset: The character offset to start the search from. The search will be confined to the substring s[offset:].
 ##
 ## Returns: The last string in *str* that matches *re*, or the empty string.
@@ -1104,7 +1104,7 @@ function find_last%(str: string, re: pattern, offset: count &default=0%) : strin
 
 	if ( offset >= static_cast<zeek_uint_t>(str->Len()) )
 		return zeek::val_mgr->EmptyString();
-			
+
 	// Scans backwards from end of string, but stops at the offset.
 	for ( const u_char* t = e - 1; t >=  s + offset; --t )
 		{
@@ -1552,7 +1552,7 @@ function swap_case%(str: string%) : string
 	%}
 
 ## Converts a string to Title Case. This changes the first character of each sequence of non-space characters
-## in the string to be capitalized. See https://docs.python.org/3/library/stdtypes.html#str.title for more info.
+## in the string to be capitalized. See https://docs.python.org/3/builtins/stdtypes.html#str.title for more info.
 ##
 ## str: The string to convert.
 ##

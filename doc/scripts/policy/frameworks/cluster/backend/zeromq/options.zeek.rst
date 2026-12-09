@@ -14,11 +14,11 @@ These sockets are connected via `zmq_proxy() <https://libzmq.readthedocs.io/en/l
 All other nodes connect to this central broker with their own XSUB and
 XPUB sockets, establishing a global many-to-many publish-subscribe system
 where each node sees subscriptions and messages from all other nodes in a
-Zeek cluster. ZeroMQ's `publish-subscribe pattern <http://api.zeromq.org/4-2:zmq-socket#toc9>`_
+Zeek cluster. ZeroMQ's `publish-subscribe pattern <https://api.zeromq.org/4-2:zmq-socket#toc9>`_
 documentation may be a good starting point. Elsewhere in ZeroMQ's documentation,
-the central broker is also called `forwarder <http://api.zeromq.org/4-2:zmq-proxy#toc5>`_.
+the central broker is also called `forwarder <https://api.zeromq.org/4-2:zmq-proxy#toc5>`_.
 
-For remote logging functionality, the ZeroMQ `pipeline pattern <http://api.zeromq.org/4-2:zmq-socket#toc14>`_
+For remote logging functionality, the ZeroMQ `pipeline pattern <https://api.zeromq.org/4-2:zmq-socket#toc14>`_
 is used. All logger nodes listen on a PULL socket. Other nodes connect
 via PUSH sockets to all of the loggers. Concretely, remote logging
 functionality is not publish-subscribe, but instead leverages ZeroMQ's
@@ -70,7 +70,7 @@ understanding about the events published and received.
 
 Encryption using the CURVE mechanism
 
-  http://api.zeromq.org/4-2:zmq-curve
+  https://api.zeromq.org/4-2:zmq-curve
 
 When a Zeek cluster spans multiple systems on a shared and untrusted network,
 it's strongly recommended to encrypt the network traffic between individual
@@ -264,7 +264,7 @@ Redefinable Options
    XPUB socket will always succeed. Unless you're developing on the
    ZeroMQ cluster backend, keep this set to **T**.
 
-   See ZeroMQ's `ZMQ_XPUB_NODROP documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc61>`_
+   See ZeroMQ's `ZMQ_XPUB_NODROP documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc61>`_
    for more details.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::connect_xsub_endpoint
@@ -398,7 +398,7 @@ Redefinable Options
    addresses at the same time, set this option to ``T``. If you're
    deploying Zeek using ZeekControl, this will happen automatically.
 
-   See ZeroMQ's `ZMQ_IPV6 documentation <http://api.zeromq.org/4-2:zmq-ctx-set#toc9>`_
+   See ZeroMQ's `ZMQ_IPV6 documentation <https://api.zeromq.org/4-2:zmq-ctx-set#toc9>`_
    for more details.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::linger_ms
@@ -417,7 +417,7 @@ Redefinable Options
    A value of ``-1`` configures blocking forever, while ``0`` would
    immediately discard any pending messages.
 
-   See ZeroMQ's `ZMQ_LINGER documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc24>`_
+   See ZeroMQ's `ZMQ_LINGER documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc24>`_
    for more details.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::listen_log_endpoint
@@ -466,7 +466,7 @@ Redefinable Options
    This setting applies to the XPUB/XSUB broker started when
    :zeek:see:`Cluster::Backend::ZeroMQ::run_proxy_thread` is ``T``.
 
-   See ZeroMQ's `ZMQ_XPUB_NODROP documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc61>`_
+   See ZeroMQ's `ZMQ_XPUB_NODROP documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc61>`_
    for more details.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::listen_xsub_endpoint
@@ -500,7 +500,7 @@ Redefinable Options
    connections. By default, log writes are queued to all potential
    endpoints listed in :zeek:see:`Cluster::Backend::ZeroMQ::connect_log_endpoints`.
 
-   See ZeroMQ's `ZMQ_IMMEDIATE documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc21>`_
+   See ZeroMQ's `ZMQ_IMMEDIATE documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc21>`_
    for more details.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::log_rcvbuf
@@ -514,7 +514,7 @@ Redefinable Options
 
    Using -1 will use the kernel's default.
 
-   See ZeroMQ's `ZMQ_RCVBUF documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc34>`_
+   See ZeroMQ's `ZMQ_RCVBUF documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc34>`_
    for more details.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::log_rcvhwm
@@ -528,7 +528,7 @@ Redefinable Options
 
    If reached, Zeek workers will block or drop messages.
 
-   See ZeroMQ's `ZMQ_RCVHWM documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc35>`_
+   See ZeroMQ's `ZMQ_RCVHWM documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc35>`_
    for more details.
 
    TODO: Make action configurable (block vs drop)
@@ -544,7 +544,7 @@ Redefinable Options
 
    Using -1 will use the kernel's default.
 
-   See ZeroMQ's `ZMQ_SNDBUF documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc45>`_.
+   See ZeroMQ's `ZMQ_SNDBUF documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc45>`_.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::log_sndhwm
    :source-code: policy/frameworks/cluster/backend/zeromq/options.zeek 263 263
@@ -557,7 +557,7 @@ Redefinable Options
 
    If reached, Zeek nodes will block or drop messages.
 
-   See ZeroMQ's `ZMQ_SNDHWM documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc46>`_
+   See ZeroMQ's `ZMQ_SNDHWM documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc46>`_
    for more details.
 
    TODO: Make action configurable (block vs drop)
@@ -602,7 +602,7 @@ Redefinable Options
 
    How many IO threads to configure for the ZeroMQ context that
    acts as a central broker.
-   See ZeroMQ's `ZMQ_IO_THREADS documentation <http://api.zeromq.org/4-2:zmq-ctx-set#toc4>`_
+   See ZeroMQ's `ZMQ_IO_THREADS documentation <https://api.zeromq.org/4-2:zmq-ctx-set#toc4>`_
    and the `I/O threads <https://zguide.zeromq.org/docs/chapter2/#I-O-Threads>`_
    section in the ZeroMQ guide for details.
 
@@ -646,7 +646,7 @@ Redefinable Options
 
    Using -1 will use the kernel's default.
 
-   See ZeroMQ's `ZMQ_SNDBUF documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc45>`_
+   See ZeroMQ's `ZMQ_SNDBUF documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc45>`_
    for more details.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::xpub_sndhwm
@@ -661,7 +661,7 @@ Redefinable Options
    Events published when the XPUB queue is full will be dropped and the
    ``zeek_cluster_zeromq_xpub_drops_total`` metric incremented.
 
-   See ZeroMQ's `ZMQ_SNDHWM documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc46>`_
+   See ZeroMQ's `ZMQ_SNDHWM documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc46>`_
    for more details.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::xsub_rcvbuf
@@ -675,7 +675,7 @@ Redefinable Options
 
    Using -1 will use the kernel's default.
 
-   See ZeroMQ's `ZMQ_RCVBUF documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc34>`_
+   See ZeroMQ's `ZMQ_RCVBUF documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc34>`_
    for more details.
 
 .. zeek:id:: Cluster::Backend::ZeroMQ::xsub_rcvhwm
@@ -690,7 +690,7 @@ Redefinable Options
    If reached, the Zeek node will start reporting back pressure
    to the central XPUB socket.
 
-   See ZeroMQ's `ZMQ_RCVHWM documentation <http://api.zeromq.org/4-2:zmq-setsockopt#toc35>`_
+   See ZeroMQ's `ZMQ_RCVHWM documentation <https://api.zeromq.org/4-2:zmq-setsockopt#toc35>`_
    for more details.
 
 State Variables

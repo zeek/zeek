@@ -4862,7 +4862,7 @@ Constants
 
    Use only for TLS 1.2 and below; starting with TLS 1.3
    the interpretation of these values changed; use
-   `TLS SignatureScheme <https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-signaturescheme>`_
+   `TLS SignatureScheme <https://www.iana.org/assignments/tls-parameters#tls-signaturescheme>`_
    for TLS 1.3.
 
 .. zeek:id:: SSL::signature_algorithms
@@ -4897,7 +4897,7 @@ Constants
 
    Use only for TLS 1.2 and below; starting with TLS 1.3
    the interpretation of these values changed; use
-   `TLS SignatureScheme <https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-signaturescheme>`_
+   `TLS SignatureScheme <https://www.iana.org/assignments/tls-parameters#tls-signaturescheme>`_
    for TLS 1.3.
 
 

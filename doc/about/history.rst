@@ -15,7 +15,7 @@ Detecting Network Intruders in Real-Time
 
 In 2003, the `National Science Foundation (NSF) <https://www.nsf.gov/>`_ began
 supporting research and advanced development on Bro at the `International
-Computer Science Institute (ICSI) <https://www.icsi.berkeley.edu/>`_.
+Computer Science Institute (ICSI) <https://icsi.berkeley.edu/>`_.
 
 Over the years, a growing team of ICSI researchers and students kept adding
 novel functions to Zeek, while LBNL continued its support with funding from the
@@ -33,7 +33,7 @@ As a result, deploying Zeek required overcoming a steep learning curve.
 
 In 2010, NSF sought to address this challenge by awarding ICSI a grant from its
 Software Development for Cyberinfrastructure fund. The `National Center for
-Supercomputing Applications (NCSA) <https://ncsa.illinois.edu/>`_ joined the
+Supercomputing Applications (NCSA) <https://www.ncsa.illinois.edu/>`_ joined the
 team as a core partner, and the Zeek project began to overhaul many of the
 user-visible parts of the system for the 2.0 release in 2012.
 

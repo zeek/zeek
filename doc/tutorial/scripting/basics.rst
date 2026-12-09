@@ -1,4 +1,4 @@
-.. _basics_video: https://youtu.be/nae8cdrUUKY?si=aGXnYaHPYjkcZk_j
+.. _basics_video: https://www.youtube.com/watch?v=nae8cdrUUKY
 
 .. _basics:
 
@@ -66,7 +66,7 @@ ordering events with the :zeek:see:`&priority` attribute:
    :language: zeek
    :linenos:
    :tab-width: 4
-      
+
 You can trigger your own events from a script with the :zeek:see:`event`
 statement:
 

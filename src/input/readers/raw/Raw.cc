@@ -112,7 +112,7 @@ void Raw::DoClose() {
             kill(-childpid, SIGTERM);
 
             if ( forcekill ) {
-                usleep(200); // 200 msecs should be enough for anyone ;)
+                usleep(200000); // 200 msecs should be enough for anyone ;)
 
                 if ( kill(childpid, 0) == 0 ) // perhaps it is already gone
                     kill(-childpid, SIGKILL);

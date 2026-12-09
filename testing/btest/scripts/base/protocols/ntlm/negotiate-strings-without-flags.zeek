@@ -14,3 +14,8 @@ event ntlm_negotiate(c: connection, negotiate: NTLM::Negotiate)
 	          negotiate?$workstation ? negotiate$workstation : "-",
 	          negotiate$flags$negotiate_oem_workstation_supplied);
 	}
+
+event conn_weird(name: string, c: connection, addl: string, source: string)
+	{
+	print fmt("weird %s %s", name, addl);
+	}

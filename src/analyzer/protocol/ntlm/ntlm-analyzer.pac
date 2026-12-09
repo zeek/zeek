@@ -172,6 +172,14 @@ refine connection NTLM_Conn += {
 		     ${val.workstation_fields.length} > 0 && ! ${val}->has_workstation() )
 			zeek_analyzer()->Weird("ntlm_negotiate_string_out_of_bounds", "workstation");
 
+		// Without its flag, a string MUST be ignored on receipt (MS-NLMP 2.2.1.1):
+		// the server probably doesn't see what we report.
+		if ( ! ${val.flags.negotiate_oem_domain_supplied} && ${val}->has_domain_name() )
+			zeek_analyzer()->Weird("ntlm_negotiate_string_without_flag", "domain");
+
+		if ( ! ${val.flags.negotiate_oem_workstation_supplied} && ${val}->has_workstation() )
+			zeek_analyzer()->Weird("ntlm_negotiate_string_without_flag", "workstation");
+
 		if ( ! ntlm_negotiate )
 			return true;
 

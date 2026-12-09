@@ -133,6 +133,10 @@ public:
     void Weird(const char* msg);
     bool IsOrig() { return is_orig; }
 
+    // Support for HTTP::enable_full_body_file_analysis.
+    void BodyFileDataIn(int len, const u_char* data);
+    bool WantBodyFileData() const { return ! body_fuid.empty(); }
+
 protected:
     HTTP_Analyzer* analyzer;
     analyzer::tcp::ContentLine_Analyzer* content_line;
@@ -152,6 +156,9 @@ protected:
     HTTP_Entity* current_entity;
 
     RecordValPtr BuildMessageStat(bool interrupted, const char* msg);
+
+private:
+    std::string body_fuid;
 };
 
 class HTTP_Analyzer final : public analyzer::tcp::TCP_ApplicationAnalyzer {

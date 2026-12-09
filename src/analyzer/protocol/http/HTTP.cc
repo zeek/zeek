@@ -8,10 +8,12 @@
 #include <cctype>
 #include <cinttypes>
 #include <cstdlib>
+#include <memory>
 #include <string>
 
 #include "zeek/Event.h"
 #include "zeek/NetVar.h"
+#include "zeek/analyzer/Analyzer.h"
 #include "zeek/analyzer/Manager.h"
 #include "zeek/analyzer/protocol/http/consts.bif.h"
 #include "zeek/analyzer/protocol/http/events.bif.h"
@@ -191,6 +193,11 @@ class HTTP_Entity::UncompressedOutput : public analyzer::OutputHandler {
 public:
     UncompressedOutput(HTTP_Entity* e) { entity = e; }
     void DeliverStream(int len, const u_char* data, bool orig) override {
+        // Forward uncompressed body data of the top-level (!) entity
+        // into the HTTP message body file for analysis.
+        if ( entity->Depth() == 0 && entity->http_message->WantBodyFileData() )
+            entity->http_message->BodyFileDataIn(len, data);
+
         entity->DeliverBodyClear(len, reinterpret_cast<const char*>(data), false);
     }
 
@@ -199,6 +206,9 @@ private:
 };
 
 void HTTP_Entity::DeliverBody(int len, const char* data, bool trailing_CRLF) {
+    if ( DEBUG_http )
+        DEBUG_MSG("%.6f HTTP_Entity::DeliverBody[%p, %" PRId64 "] len=%d is_orig=%d encoding=%d\n",
+                  run_state::network_time, this, Depth(), len, http_message->IsOrig(), encoding);
     if ( encoding == GZIP || encoding == DEFLATE ) {
         analyzer::zip::ZIP_Analyzer::Method method =
             encoding == GZIP ? analyzer::zip::ZIP_Analyzer::GZIP : analyzer::zip::ZIP_Analyzer::DEFLATE;
@@ -248,8 +258,16 @@ void HTTP_Entity::DeliverBody(int len, const char* data, bool trailing_CRLF) {
             brotli.reset();
         }
     }
-    else
+    else {
+        // If this is the top-level entity, it's not compressed, body file analysis
+        // is enabled and the content line analyzer is running in plain delivery mode,
+        // forward the bytes directly into the body file. This covers chunk delivery
+        // and non-multipart or message data with a content length or connection close.
+        if ( Depth() == 0 && http_message->WantBodyFileData() && http_message->content_line->IsPlainDelivery() )
+            http_message->BodyFileDataIn(len, reinterpret_cast<const u_char*>(data));
+
         DeliverBodyClear(len, data, trailing_CRLF);
+    }
 }
 
 void HTTP_Entity::DeliverBodyClear(int len, const char* data, bool trailing_CRLF) {
@@ -697,6 +715,8 @@ void HTTP_Entity::SubmitAllHeaders() {
         return;
     }
 
+    // XXX: Should this also check for encoding == IDENTITY? A gzip or br
+    // compressed multipart body should not go inside this!
     if ( content_type == analyzer::mime::CONTENT_TYPE_MULTIPART ||
          content_type == analyzer::mime::CONTENT_TYPE_MESSAGE ) {
         // Do nothing.
@@ -750,6 +770,54 @@ void HTTP_Entity::SubmitAllHeaders() {
             // there is no body
             EndOfData();
     }
+
+    // If body file analysis is enabled, this is the top-level entity
+    // and nothing above resulted in EndOfData(), allocate a file in
+    // the file analysis manager now.
+    if ( BifConst::HTTP::enable_full_body_file_analysis && Depth() == 0 && ! end_of_data ) {
+        assert(http_message->body_fuid.empty());
+
+        // First call initializes the body_fuid.
+        http_message->BodyFileDataIn(0, reinterpret_cast<const u_char*>(""));
+
+        if ( DEBUG_http )
+            DEBUG_MSG("%.6f HTTP_Entity: FULL BODY ANALYSIS enabled body_fuid %s encoding=%d content_type=%d\n",
+                      run_state::network_time, http_message->body_fuid.c_str(), encoding, content_type);
+
+
+        // Special case: For plain multipart or message, the ContentLine analyzer
+        // chops lines and invokes DeliverStream() without any \r or \n's but for
+        // HTTP body file analysis, we'd like to keep those, so install a plain
+        // output handler for the duration of the HTTP message to capture it.
+        if ( encoding == IDENTITY && (content_type == analyzer::mime::CONTENT_TYPE_MULTIPART ||
+                                      content_type == analyzer::mime::CONTENT_TYPE_MESSAGE) ) {
+            if ( DEBUG_http )
+                DEBUG_MSG("%.6f HTTP_Entity: Set plain output handler encoding=%d\n", run_state::network_time,
+                          encoding);
+
+            /**
+             * Helper class receiving the raw (plain) data from the ContentLine
+             * analyzer just before each DeliverStream() invocation.
+             */
+            class PlainOutputHandler : public OutputHandler {
+            public:
+                PlainOutputHandler(HTTP_Message* hm) : http_message(hm) {}
+
+                void DeliverStream(int len, const u_char* data, bool is_orig) override {
+                    if ( DEBUG_http )
+                        DEBUG_MSG("%.6f PlainOutputHandler::DeliverStream: Got %d bytes is_orig=%d\n",
+                                  run_state::network_time, len, is_orig);
+
+                    http_message->BodyFileDataIn(len, data);
+                }
+
+            private:
+                HTTP_Message* http_message;
+            };
+
+            http_message->content_line->SetPlainOutputHandler(std::make_unique<PlainOutputHandler>(http_message));
+        }
+    }
 }
 
 HTTP_Message::HTTP_Message(HTTP_Analyzer* arg_analyzer, analyzer::tcp::ContentLine_Analyzer* arg_cl, bool arg_is_orig,
@@ -796,6 +864,16 @@ void HTTP_Message::Done(bool interrupted, const char* detail) {
 
     // DEBUG_MSG("%.6f HTTP message done.\n", run_state::network_time);
     top_level->EndOfData();
+
+    if ( ! body_fuid.empty() ) {
+        if ( DEBUG_http )
+            DEBUG_MSG("%.6f HTTP_Message::Done: EndOfFile %s\n", run_state::network_time, body_fuid.c_str());
+
+        file_mgr->EndOfFile(body_fuid);
+        body_fuid.clear();
+
+        content_line->SetPlainOutputHandler(nullptr);
+    }
 
     if ( is_orig || MyHTTP_Analyzer()->HTTP_ReplyCode() != 206 ) {
         // multipart/byteranges may span multiple connections, so don't EOF.
@@ -865,6 +943,30 @@ void HTTP_Message::EndEntity(analyzer::mime::MIME_Entity* entity) {
         else
             file_mgr->EndOfFile(MyHTTP_Analyzer()->GetAnalyzerTag(), MyHTTP_Analyzer()->Conn(), is_orig);
     }
+}
+
+void HTTP_Message::BodyFileDataIn(int len, const u_char* data) {
+    // Derive the ID from the top-level entity's file handle so that
+    // Files::disable and HTTP::get_file_handle apply, while keeping the
+    // full body and the top-level entity in separate files. Handles may
+    // be shared across messages and connections, e.g. for range requests,
+    // and a connection may carry more than one HTTP analyzer, e.g. inside
+    // a CONNECT tunnel. A process-wide counter and the connection's UID
+    // keep each body in its own file.
+    const auto* a = MyHTTP_Analyzer();
+
+    if ( body_fuid.empty() ) {
+        static uint64_t num_full_body_files = 0;
+        if ( auto id = file_mgr->GetFileID(a->GetAnalyzerTag(), a->Conn(), is_orig); ! id.empty() ) {
+            body_fuid = file_mgr->HashHandle(id + "full-body" + std::to_string(++num_full_body_files) +
+                                             a->Conn()->GetUID().Base62("C"));
+
+            u_char nul = '\0';
+            body_fuid = zeek::file_mgr->DataIn(&nul, 0, a->GetAnalyzerTag(), a->Conn(), IsOrig(), body_fuid);
+        }
+    }
+
+    zeek::file_mgr->DataIn(data, len, a->GetAnalyzerTag(), a->Conn(), IsOrig(), body_fuid);
 }
 
 void HTTP_Message::SubmitHeader(analyzer::mime::MIME_Header* h) { MyHTTP_Analyzer()->HTTP_Header(is_orig, h); }

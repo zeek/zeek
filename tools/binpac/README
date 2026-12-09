@@ -29,7 +29,7 @@ installed before you begin:
     * Bison (GNU Parser Generator)
        Bison is also already installed on many system.
 
-    * CMake 3.15.0 or greater
+    * CMake 3.25.0 or greater
        CMake is a cross-platform, open-source build system, typically
        not installed by default.  See http://www.cmake.org for more
        information regarding CMake and the installation steps below for

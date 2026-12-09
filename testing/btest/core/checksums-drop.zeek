@@ -1,13 +1,13 @@
-# @TEST-DOC: Packets with bad checksums are analyzed and flagged by default, discarded with DROP_BAD, and not validated with -C.
+# @TEST-DOC: Packets with bad checksums are discarded by default, analyzed and flagged with REPORT_BAD, and not validated with -C.
 #
 # @TEST-EXEC: zeek -b -r $TRACES/chksums/localhost-bad-chksum.pcap %INPUT
 # @TEST-EXEC: btest-diff-cut -m uid history orig_pkts resp_pkts conn_state conn.log
 # @TEST-EXEC: btest-diff-cut -m uid name addl source weird.log
 #
-# @TEST-EXEC: zeek -b -r $TRACES/chksums/localhost-bad-chksum.pcap %INPUT PacketAnalyzer::checksum_policy=PacketAnalyzer::DROP_BAD
-# @TEST-EXEC: mv conn.log conn-drop.log && mv weird.log weird-drop.log
-# @TEST-EXEC: btest-diff-cut -m uid history orig_pkts resp_pkts conn_state conn-drop.log
-# @TEST-EXEC: btest-diff-cut -m uid name addl source weird-drop.log
+# @TEST-EXEC: zeek -b -r $TRACES/chksums/localhost-bad-chksum.pcap %INPUT PacketAnalyzer::checksum_policy=PacketAnalyzer::REPORT_BAD
+# @TEST-EXEC: mv conn.log conn-report.log && mv weird.log weird-report.log
+# @TEST-EXEC: btest-diff-cut -m uid history orig_pkts resp_pkts conn_state conn-report.log
+# @TEST-EXEC: btest-diff-cut -m uid name addl source weird-report.log
 #
 # @TEST-EXEC: zeek -b -C -r $TRACES/chksums/localhost-bad-chksum.pcap %INPUT
 # @TEST-EXEC: mv conn.log conn-ignore.log

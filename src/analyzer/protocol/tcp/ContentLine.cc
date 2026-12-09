@@ -105,7 +105,12 @@ void ContentLine_Analyzer::DeliverStream(int len, const u_char* data, bool is_or
     seq += len;
 }
 
-void ContentLine_Analyzer::Undelivered(uint64_t seq, int len, bool orig) { ForwardUndelivered(seq, len, orig); }
+void ContentLine_Analyzer::Undelivered(uint64_t seq, int len, bool orig) {
+    if ( plain_output_handler )
+        plain_output_handler->Undelivered(seq, len, orig);
+
+    ForwardUndelivered(seq, len, orig);
+}
 
 void ContentLine_Analyzer::EndpointEOF(bool is_orig) {
     if ( offset > 0 )
@@ -161,6 +166,10 @@ void ContentLine_Analyzer::DoDeliver(int len, const u_char* data) {
             is_plain = true;
 
             deliver_stream_remaining_length = len - deliver_plain;
+
+            if ( plain_output_handler )
+                plain_output_handler->DeliverStream(deliver_plain, data, IsOrig());
+
             ForwardStream(deliver_plain, data, IsOrig());
 
             is_plain = false;
@@ -215,6 +224,8 @@ int ContentLine_Analyzer::DoDeliverOnce(int len, const u_char* data) {
         seq_delivered_in_lines = seq + seq_len;                                                                        \
         last_char = c;                                                                                                 \
         deliver_stream_remaining_length = len - 1;                                                                     \
+        if ( plain_output_handler )                                                                                    \
+            plain_output_handler->DeliverStream(seq_len, data_start, IsOrig());                                        \
         ForwardStream(offset, buf, IsOrig());                                                                          \
         offset = 0;                                                                                                    \
         return seq_len;                                                                                                \

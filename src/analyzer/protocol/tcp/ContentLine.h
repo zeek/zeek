@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "zeek/analyzer/Analyzer.h"
 #include "zeek/analyzer/protocol/tcp/TCP.h"
 
 namespace zeek::analyzer::tcp {
@@ -64,6 +65,11 @@ public:
 
     bool IsSkippedContents(uint64_t seq, int64_t length) const { return seq + length <= seq_to_skip; }
 
+    // Allow attaching an output handler that receives all
+    // the original stream bytes, including the \r and \n.
+    void SetPlainOutputHandler(std::unique_ptr<OutputHandler> h) { plain_output_handler = std::move(h); }
+    OutputHandler* GetPlainOutputHandler() const { return plain_output_handler.get(); }
+
 protected:
     ContentLine_Analyzer(const char* name, Connection* conn, bool orig, int max_line_length = DEFAULT_MAX_LINE_LENGTH);
 
@@ -122,6 +128,10 @@ protected:
     bool skip_partial;
 
     int deliver_stream_remaining_length;
+
+    // An output handler that receives all plain data
+    // before delivering to the parent.
+    std::unique_ptr<OutputHandler> plain_output_handler = nullptr;
 };
 
 } // namespace zeek::analyzer::tcp

@@ -1014,7 +1014,7 @@ void HTTP_Analyzer::DeliverStream(int len, const u_char* data, bool is_orig) {
             "%.6f HTTP_Analyzer::DeliverStream len=%d deliver_stream_remaining=%d is_plain_delivery=%d "
             "request_state=%d reply_state=%d is_orig=%d\n",
             run_state::network_time, len, content_line->GetDeliverStreamRemainingLength(),
-            content_line->IsPlainDelivery(), is_orig, request_state, reply_state);
+            content_line->IsPlainDelivery(), request_state, reply_state, is_orig);
 
     if ( TCP() && TCP()->IsPartial() )
         return;

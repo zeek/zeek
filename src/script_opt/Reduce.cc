@@ -209,6 +209,22 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
             return same_expr(c1->Args(), c2->Args(), check_defs);
         }
 
+        case EXPR_INLINE: {
+            // Basically equivalent to the above call case
+            auto i1 = static_cast<const InlineExpr*>(e1);
+            auto i2 = static_cast<const InlineExpr*>(e2);
+            auto f1 = i1->Func();
+            auto f2 = i2->Func();
+
+            if ( f1 != f2 )
+                return false;
+
+            if ( ! f1->IsPure() )
+                return false;
+
+            return same_expr(i1->Args().get(), i2->Args().get(), check_defs);
+        }
+
         case EXPR_LAMBDA: return false;
 
         case EXPR_IS: {

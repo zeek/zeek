@@ -98,6 +98,13 @@ void IDOptInfo::SetDefinedAfter(const Stmt* s, const ExprPtr& e, const std::vect
         usage_regions.emplace_back(0, 0, false, NO_DEF);
     }
 
+    // An assignment's RHS can still read the region it closes, even if
+    // that region merges several definitions.
+    const auto num_regions = usage_regions.size();
+    const auto& previous_region = usage_regions.back();
+    const bool closes_previous_region =
+        e && previous_region.EndsAfter() == NO_DEF && previous_region.BlockLevel() == s_oi->block_level;
+
     // Any pending regions stop prior to this statement.
     EndRegionsAfter(stmt_num - 1, s_oi->block_level);
 
@@ -123,19 +130,8 @@ void IDOptInfo::SetDefinedAfter(const Stmt* s, const ExprPtr& e, const std::vect
     for ( ; conf_start < conf_blocks.size(); ++conf_start )
         StartConfluenceBlock(conf_blocks[conf_start]);
 
-    if ( e ) {
-        // If we just ended a region that's (1) at the same block level,
-        // (2) definitive in terms of having assigned to the identifier,
-        // and (3) adjacent to the one we're about to start (no intervening
-        // confluence), then mark it as ended-due-to-assignment (as opposed
-        // to ended-due-to-confluence). Doing so enables us to propagate that
-        // assignment value to the beginning of this block in
-        // FindRegionBeforeIndex() so we can collapse assignment cascades;
-        // see the comment in that method.
-        auto& ub = usage_regions.back();
-        if ( ub.BlockLevel() == s->GetOptInfo()->block_level && ub.EndsAfter() == stmt_num - 1 && ub.DefExprAfter() )
-            ub.SetEndedDueToAssignment();
-    }
+    if ( closes_previous_region && usage_regions.size() == num_regions )
+        usage_regions.back().SetEndedDueToAssignment();
 
     // Create a new region corresponding to this definition.
     // This needs to come after filling out the confluence

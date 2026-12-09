@@ -191,7 +191,7 @@ The ones listed below mostly add a bit of convenience features around the
 initial Handshake message, error handling and serializing Zeek events and
 values into the Broker-specific serialization format.
 
-For example, using the Node.js `builtin WebSocket functionality <https://nodejs.org/en/learn/getting-started/websocket>`_,
+For example, using the Node.js `builtin WebSocket functionality <https://nodejs.org/learn/getting-started/websocket>`_,
 the ``websocat`` example from above can be reproduced as follows:
 
 .. code-block:: javascript
@@ -224,7 +224,7 @@ Golang
 Rust
 ^^^^
 
-* `Rust types for interacting with Zeek over WebSocket <https://github.com/bbannier/zeek-websocket-rs>`_ (not an official Zeek project)
+* `Rust types for interacting with Zeek over WebSocket <https://github.com/zeek/zeek-websocket-rs>`_ (not an official Zeek project)
 
 Python
 ^^^^^^
@@ -337,7 +337,7 @@ Zeek cluster is established.
 Alternative Approaches
 ----------------------
 
-Since v21, Node.js contains a built-in `WebSocket client <https://nodejs.org/en/learn/getting-started/websocket>`_,
+Since v21, Node.js contains a built-in `WebSocket client <https://nodejs.org/learn/getting-started/websocket>`_,
 making it possible to use vanilla :ref:`javascript` within
 Zeek to establish outgoing WebSocket connections, too.
 

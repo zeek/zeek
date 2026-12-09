@@ -81,7 +81,7 @@ export {
 	##
 	## Use only for TLS 1.2 and below; starting with TLS 1.3
 	## the interpretation of these values changed; use
-	## `TLS SignatureScheme <https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-signaturescheme>`_
+	## `TLS SignatureScheme <https://www.iana.org/assignments/tls-parameters#tls-signaturescheme>`_
 	## for TLS 1.3.
 	const hash_algorithms: table[count] of string = {
 		[0] = "none",
@@ -99,7 +99,7 @@ export {
 	##
 	## Use only for TLS 1.2 and below; starting with TLS 1.3
 	## the interpretation of these values changed; use
-	## `TLS SignatureScheme <https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-signaturescheme>`_
+	## `TLS SignatureScheme <https://www.iana.org/assignments/tls-parameters#tls-signaturescheme>`_
 	## for TLS 1.3.
 	const signature_algorithms: table[count] of string = {
 		[0] = "anonymous",
@@ -333,7 +333,7 @@ export {
 	} &redef &default=function(i: count):string { return fmt("unknown-%d", i); };
 
 	## Mapping between numeric codes and human readable string for SSL/TLS elliptic curves.
-	# See https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-8
+	# See https://www.iana.org/assignments/tls-parameters#tls-parameters-8
 	const ec_curves: table[count] of string = {
 		[1] = "sect163k1", # 1-23 are TLS 1.3 obsoleted
 		[2] = "sect163r1",
@@ -416,7 +416,7 @@ export {
 	} &redef &default=function(i: count):string { return fmt("unknown-%d", i); };
 
 	## Mapping between numeric codes and human readable string for SSL/TLS EC point formats.
-	# See https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-9
+	# See https://www.iana.org/assignments/tls-parameters#tls-parameters-9
 	const ec_point_formats: table[count] of string = {
 		[0] = "uncompressed",
 		[1] = "ansiX962_compressed_prime",

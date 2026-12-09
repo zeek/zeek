@@ -97,7 +97,7 @@ X509* x509_get_ocsp_signer(const STACK_OF(X509)* certs,
 	}
 
 // Convert hash algorithm registry numbers to the OpenSSL EVP_MD.
-// Mapping at https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-18
+// Mapping at https://www.iana.org/assignments/tls-parameters#tls-parameters-18
 const EVP_MD* hash_to_evp(int hash)
 	{
 	switch ( hash )
@@ -1015,7 +1015,7 @@ function x509_get_original_issuer_name%(cert: opaque of x509%): string
 ## cert: The X509 certificate opaque handle.
 ##
 ## hash_alg: the hash algorithm to use, according to the IANA mapping at
-##           https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-18
+##           https://www.iana.org/assignments/tls-parameters#tls-parameters-18
 ##
 ## Returns: The hash as a string.
 ##
@@ -1033,7 +1033,7 @@ function x509_subject_name_hash%(cert: opaque of x509, hash_alg: count%): string
 ## cert: The X509 certificate opaque handle.
 ##
 ## hash_alg: the hash algorithm to use, according to the IANA mapping at
-##           https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-18
+##           https://www.iana.org/assignments/tls-parameters#tls-parameters-18
 ##
 ## Returns: The hash as a string.
 ##
@@ -1051,7 +1051,7 @@ function x509_issuer_name_hash%(cert: opaque of x509, hash_alg: count%): string
 ## cert: The X509 certificate opaque handle.
 ##
 ## hash_alg: the hash algorithm to use, according to the IANA mapping at
-##           https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-18
+##           https://www.iana.org/assignments/tls-parameters#tls-parameters-18
 ##
 ## Returns: The hash as a string.
 ##

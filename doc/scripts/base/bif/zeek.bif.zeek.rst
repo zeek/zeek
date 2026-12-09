@@ -1344,7 +1344,7 @@ Functions
    :Type: :zeek:type:`function` (data: :zeek:type:`string`) : :zeek:type:`entropy_test_result`
 
    Performs an entropy test on the given data.
-   See https://www.fourmilab.ch/random.
+   See https://www.fourmilab.ch:4430/random.
 
 
    :param data: The data to compute the entropy for.

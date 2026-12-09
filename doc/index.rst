@@ -45,7 +45,7 @@ Documentation Versioning
 .. attention::
 
   Zeek publishes both *feature* and *long-term support* releases. By default,
-  the Zeek documentation at `docs.zeek.org <https://docs.zeek.org>`_ points
+  the Zeek documentation at `docs.zeek.org <https://docs.zeek.org/en/current/>`_ points
   to whichever release is the most recent (or *current*). In the current
   documentation, you may also find a dropdown menu in the banner, which lets
   you select the documentation version. For your convenience, the most used

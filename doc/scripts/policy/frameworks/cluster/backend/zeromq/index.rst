@@ -19,11 +19,11 @@ Package: policy/frameworks/cluster/backend/zeromq
    All other nodes connect to this central broker with their own XSUB and
    XPUB sockets, establishing a global many-to-many publish-subscribe system
    where each node sees subscriptions and messages from all other nodes in a
-   Zeek cluster. ZeroMQ's `publish-subscribe pattern <http://api.zeromq.org/4-2:zmq-socket#toc9>`_
+   Zeek cluster. ZeroMQ's `publish-subscribe pattern <https://api.zeromq.org/4-2:zmq-socket#toc9>`_
    documentation may be a good starting point. Elsewhere in ZeroMQ's documentation,
-   the central broker is also called `forwarder <http://api.zeromq.org/4-2:zmq-proxy#toc5>`_.
+   the central broker is also called `forwarder <https://api.zeromq.org/4-2:zmq-proxy#toc5>`_.
 
-   For remote logging functionality, the ZeroMQ `pipeline pattern <http://api.zeromq.org/4-2:zmq-socket#toc14>`_
+   For remote logging functionality, the ZeroMQ `pipeline pattern <https://api.zeromq.org/4-2:zmq-socket#toc14>`_
    is used. All logger nodes listen on a PULL socket. Other nodes connect
    via PUSH sockets to all of the loggers. Concretely, remote logging
    functionality is not publish-subscribe, but instead leverages ZeroMQ's
@@ -75,7 +75,7 @@ Package: policy/frameworks/cluster/backend/zeromq
 
    Encryption using the CURVE mechanism
 
-     http://api.zeromq.org/4-2:zmq-curve
+     https://api.zeromq.org/4-2:zmq-curve
 
    When a Zeek cluster spans multiple systems on a shared and untrusted network,
    it's strongly recommended to encrypt the network traffic between individual

@@ -1748,7 +1748,7 @@ const mmdb_stale_check_interval: interval = 5min &redef;
 
 ## Computed entropy values. The record captures a number of measures that are
 ## computed in parallel. See `A Pseudorandom Number Sequence Test Program
-## <https://www.fourmilab.ch/random>`_ for more information, Zeek uses the same
+## <https://www.fourmilab.ch:4430/random>`_ for more information, Zeek uses the same
 ## code.
 ##
 ## .. zeek:see:: entropy_test_add entropy_test_finish entropy_test_init find_entropy

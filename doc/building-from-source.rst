@@ -340,7 +340,7 @@ the other programs that are in the ``auxil/zeek-aux`` directory.
 
 Finally, if you want to build the Zeek documentation (not required, because
 all of the documentation for the latest Zeek release is available at
-https://docs.zeek.org), there are instructions in ``doc/README`` in the source
+https://docs.zeek.org/en/current/), there are instructions in ``doc/README`` in the source
 distribution.
 
 Cross Compiling

@@ -384,7 +384,7 @@ The ``ip_proto`` Field
 .. versionadded:: 7.1
 
 The numeric ``ip_proto`` field reports the `IP protocol number
-<https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml>`_ of
+<https://www.iana.org/assignments/protocol-numbers>`_ of
 the connection. It relates to the ``proto`` field, but while the former
 represents a :zeek:type:`transport_proto` value that exclusively covers
 *transport* protocols Zeek knows how to parse (and ties into Zeek's

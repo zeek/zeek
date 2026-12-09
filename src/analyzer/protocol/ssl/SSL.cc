@@ -19,15 +19,8 @@ namespace zeek::analyzer::ssl {
 
 using byte_buffer = std::vector<u_char>;
 
-template<std::integral T>
-static inline T MSB(const T a) {
-    return ((a >> 8) & 0xff);
-}
-
-template<std::integral T>
-static inline T LSB(const T a) {
-    return (a & 0xff);
-}
+static inline uint8_t MSB(uint32_t a) { return (a >> 8u) & 0xffu; }
+static inline uint8_t LSB(uint32_t a) { return a & 0xffu; }
 
 static byte_buffer fmt_seq(uint32_t num) {
     byte_buffer out(4, '\0');

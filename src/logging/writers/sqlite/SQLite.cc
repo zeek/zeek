@@ -131,9 +131,11 @@ bool SQLite::DoInit(const WriterInfo& info, int arg_num_fields, const Field* con
     string quoted_tablename = quoted_name;
     sqlite3_free(quoted_name);
 
+    // NOLINTBEGIN(bugprone-signed-bitwise)
     if ( checkError(sqlite3_open_v2(fullpath.string().c_str(), &db,
                                     SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_NOMUTEX, nullptr)) )
         return false;
+    // NOLINTEND(bugprone-signed-bitwise)
 
     char* errorMsg = nullptr;
     int res;

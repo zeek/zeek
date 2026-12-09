@@ -30,7 +30,7 @@ zeek::TableValPtr characteristics_to_zeek(uint32_t c, uint8_t len)
 		{
 		if ( ((c >> i) & 0x1) == 1 )
 			{
-			auto ch = zeek::val_mgr->Count((1<<i)&mask);
+			auto ch = zeek::val_mgr->Count((1u << i) & mask);
 			char_set->Assign(std::move(ch), nullptr);
 			}
 		}

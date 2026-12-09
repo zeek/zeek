@@ -168,7 +168,7 @@ function decode_imsi(v: uint8[8]): uint64
 	uint8 digits[16];
 	for ( size_t i = 0; i < v->size(); ++i )
 		{
-		digits[2 * i + 1] = ((*v)[i] & 0xf0) >> 4;
+		digits[2 * i + 1] = (*v)[i] >> 4;
 		digits[2 * i] = (*v)[i] & 0x0f;
 		}
 	int power = 0;

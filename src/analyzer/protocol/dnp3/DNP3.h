@@ -28,7 +28,7 @@ protected:
         u_char buffer[MAX_BUFFER_SIZE] = {0};
         int buffer_len = 0;
         bool in_hdr = false;
-        int tpflags = 0;
+        u_char tpflags = 0;
         int pkt_length = 0;
         bool resync = false;   // after a TCP gap: skip to the next start bytes
         bool need_fir = false; // drop segments until one starts a fragment (FIR)

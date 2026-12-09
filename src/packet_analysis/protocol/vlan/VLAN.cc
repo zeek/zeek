@@ -16,10 +16,10 @@ bool VLANAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet
         return false;
     }
 
-    uint16_t tci = (data[0] << 8u) + data[1];
-    uint16_t vlan_id = tci & 0xfff;
-    uint8_t vlan_pcp = (tci & 0xe000) >> 13;
-    bool vlan_dei = (tci & 0x1000) != 0;
+    uint16_t tci = extract_uint16(data);
+    uint16_t vlan_id = tci & 0xfffu;
+    uint8_t vlan_pcp = static_cast<uint8_t>((tci & 0xe000u) >> 13u);
+    bool vlan_dei = (tci & 0x1000u) != 0;
     if ( ! packet->vlan )
         packet->vlan = {.id = vlan_id, .pcp = vlan_pcp, .dei = vlan_dei};
     else {
@@ -30,7 +30,7 @@ bool VLANAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet
     }
 
     // Get the protocol/length field from the last 2 bytes of the header.
-    uint32_t protocol = ((data[2] << 8u) + data[3]);
+    uint32_t protocol = extract_uint16(data + 2);
 
     if ( protocol >= 1536 ) {
         packet->eth_type = protocol;

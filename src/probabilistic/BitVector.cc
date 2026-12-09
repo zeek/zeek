@@ -3,6 +3,7 @@
 #include "zeek/probabilistic/BitVector.h"
 
 #include <openssl/sha.h>
+#include <bit>
 #include <cassert>
 #include <cstring>
 #include <limits>
@@ -14,21 +15,6 @@ namespace zeek::probabilistic::detail {
 
 BitVector::size_type BitVector::npos = static_cast<BitVector::size_type>(-1);
 BitVector::block_type BitVector::bits_per_block = std::numeric_limits<BitVector::block_type>::digits;
-
-namespace {
-
-constexpr uint8_t count_table[] = {0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4, 1, 2, 2, 3, 2, 3, 3, 4, 2, 3,
-                                   3, 4, 3, 4, 4, 5, 1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5, 2, 3, 3, 4,
-                                   3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6, 1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4,
-                                   4, 5, 2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6, 2, 3, 3, 4, 3, 4, 4, 5,
-                                   3, 4, 4, 5, 4, 5, 5, 6, 3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7, 1, 2,
-                                   2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5, 2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5,
-                                   4, 5, 5, 6, 2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6, 3, 4, 4, 5, 4, 5,
-                                   5, 6, 4, 5, 5, 6, 5, 6, 6, 7, 2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
-                                   3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7, 3, 4, 4, 5, 4, 5, 5, 6, 4, 5,
-                                   5, 6, 5, 6, 6, 7, 4, 5, 5, 6, 5, 6, 6, 7, 5, 6, 6, 7, 6, 7, 7, 8};
-
-} // namespace
 
 BitVector::Reference::Reference(block_type& block, block_type i) : block(block), mask(static_cast<block_type>(1) << i) {
     assert(i < bits_per_block);
@@ -355,22 +341,10 @@ BitVector::Reference BitVector::operator[](size_type i) {
 }
 
 BitVector::size_type BitVector::Count() const {
-    std::vector<block_type>::const_iterator first = bits.begin();
     size_t n = 0;
-    size_type length = Blocks();
 
-    while ( length ) {
-        block_type block = *first;
-
-        while ( block ) {
-            // TODO: use _popcnt if available.
-            n += count_table[block & ((1u << 8) - 1)];
-            block >>= 8;
-        }
-
-        ++first;
-        --length;
-    }
+    for ( auto block : bits )
+        n += std::popcount(block);
 
     return n;
 }
@@ -463,13 +437,11 @@ std::unique_ptr<BitVector> BitVector::Unserialize(BrokerDataView data) {
 }
 
 BitVector::size_type BitVector::lowest_bit(block_type block) {
-    block_type x = block - (block & (block - 1));
-    size_type log = 0;
+    // special cause block zero, otherwise countr_zero returns 64.
+    if ( block == 0 )
+        return 0;
 
-    while ( x >>= 1 )
-        ++log;
-
-    return log;
+    return std::countr_zero(block);
 }
 
 BitVector::block_type BitVector::extra_bits() const { return bit_index(Size()); }

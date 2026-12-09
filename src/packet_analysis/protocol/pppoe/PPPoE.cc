@@ -12,8 +12,8 @@ bool PPPoEAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packe
         return false;
     }
 
-    size_t payload_length = (data[4] << 8u) + data[5];
-    uint32_t protocol = (data[6] << 8u) + data[7];
+    size_t payload_length = extract_uint16(data + 4);
+    uint32_t protocol = extract_uint16(data + 6);
 
     // PPPoE header is six bytes. The protocol identifier is not part of the header
     if ( payload_length != len - 6 ) {

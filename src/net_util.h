@@ -233,8 +233,43 @@ extern std::string fmt_mac(const unsigned char* m, int len);
  */
 extern std::pair<std::unique_ptr<uint8_t[]>, int> fmt_mac_bytes(const unsigned char* m, int len);
 
-// Read 4 bytes from data and return in network order.
-extern uint32_t extract_uint32(const u_char* data);
+// Read 2 bytes from data in big-endian order.
+inline constexpr uint16_t extract_uint16(const u_char* data) {
+    return static_cast<uint16_t>((static_cast<uint32_t>(data[0]) << 8u) | data[1]);
+}
+
+// Read 2 bytes from data in little-endian order.
+inline constexpr uint16_t extract_uint16le(const u_char* data) {
+    return static_cast<uint16_t>((static_cast<uint32_t>(data[1]) << 8u) | data[0]);
+}
+
+// Read 4 bytes from data in big-endian order.
+inline constexpr uint32_t extract_uint32(const u_char* data) {
+    return (static_cast<uint32_t>(data[0]) << 24u) | (static_cast<uint32_t>(data[1]) << 16u) |
+           (static_cast<uint32_t>(data[2]) << 8u) | data[3];
+}
+
+// Read 4 bytes from data in little-endian order.
+inline constexpr uint32_t extract_uint32le(const u_char* data) {
+    return (static_cast<uint32_t>(data[3]) << 24u) | (static_cast<uint32_t>(data[2]) << 16u) |
+           (static_cast<uint32_t>(data[1]) << 8u) | data[0];
+}
+
+// Read 4 bytes from data in big-endian order.
+inline constexpr uint64_t extract_uint64(const u_char* data) {
+    return (static_cast<uint64_t>(data[0]) << 56u) | (static_cast<uint64_t>(data[1]) << 48u) |
+           (static_cast<uint64_t>(data[2]) << 40u) | (static_cast<uint64_t>(data[3]) << 32u) |
+           (static_cast<uint64_t>(data[4]) << 24u) | (static_cast<uint64_t>(data[5]) << 16u) |
+           (static_cast<uint64_t>(data[6]) << 8u) | data[7];
+}
+
+// Read 4 bytes from data in little-endian order.
+inline constexpr uint64_t extract_uint64le(const u_char* data) {
+    return (static_cast<uint64_t>(data[7]) << 56u) | (static_cast<uint64_t>(data[6]) << 48u) |
+           (static_cast<uint64_t>(data[5]) << 40u) | (static_cast<uint64_t>(data[4]) << 32u) |
+           (static_cast<uint64_t>(data[3]) << 24u) | (static_cast<uint64_t>(data[2]) << 16u) |
+           (static_cast<uint64_t>(data[1]) << 8u) | data[0];
+}
 
 // Endian conversions for double.
 // This is certainly not a very clean solution but should work on the

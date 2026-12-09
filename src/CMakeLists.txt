@@ -350,7 +350,6 @@ set(MAIN_SRCS
     Func.cc
     Hash.cc
     ID.cc
-    IntSet.cc
     IP.cc
     IPAddr.cc
     List.cc

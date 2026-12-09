@@ -3453,18 +3453,13 @@ function count_to_v4_addr%(ip: count%): addr
 ## .. zeek:see:: raw_bytes_to_v4_addr to_addr to_subnet
 function raw_bytes_to_v4_addr%(b: string%): addr
 	%{
-	uint32_t a = 0;
-
-	if ( b->Len() < 4 )
+	if ( b->Len() < 4 ) {
 		zeek::emit_builtin_error("too short a string as input to raw_bytes_to_v4_addr()");
+		return zeek::make_intrusive<zeek::AddrVal>(0);
+	}
 
-	else
-		{
-		const u_char* bp = b->Bytes();
-		a = (bp[0] << 24) | (bp[1] << 16) | (bp[2] << 8) | bp[3];
-		}
-
-	return zeek::make_intrusive<zeek::AddrVal>(htonl(a));
+	IPAddr addr{IPv4, reinterpret_cast<const uint32_t*>(b->Bytes()), IPAddr::ByteOrder::Network};
+	return zeek::make_intrusive<zeek::AddrVal>(addr);
 	%}
 
 ## Converts a :zeek:type:`string` of bytes into an IPv6 address. In particular,
@@ -3478,21 +3473,14 @@ function raw_bytes_to_v4_addr%(b: string%): addr
 ## .. zeek:see:: raw_bytes_to_v6_addr to_addr to_subnet
 function raw_bytes_to_v6_addr%(x: string%): addr
 	%{
-	uint32_t bytes[4] = {0, 0, 0, 0};
-
-	if ( x->Len() < 16 )
+	if ( x->Len() < 16 ) {
 		zeek::emit_builtin_error("too short a string as input to raw_bytes_to_v6_addr()");
+		uint32_t bytes[4] = {0, 0, 0, 0};
+		return zeek::make_intrusive<zeek::AddrVal>(bytes);
+	}
 
-	else
-		{
-		const u_char* xp = x->Bytes();
-		bytes[0] = htonl((xp[0] << 24) | (xp[1] << 16) | (xp[2] << 8) | xp[3]);
-		bytes[1] = htonl((xp[0+4] << 24) | (xp[1+4] << 16) | (xp[2+4] << 8) | xp[3+4]);
-		bytes[2] = htonl((xp[0+8] << 24) | (xp[1+8] << 16) | (xp[2+8] << 8) | xp[3+8]);
-		bytes[3] = htonl((xp[0+12] << 24) | (xp[1+12] << 16) | (xp[2+12] << 8) | xp[3+12]);
-		}
-
-	return zeek::make_intrusive<zeek::AddrVal>(bytes);
+	IPAddr addr{IPv6, reinterpret_cast<const uint32_t*>(x->Bytes()), IPAddr::ByteOrder::Network};
+	return zeek::make_intrusive<zeek::AddrVal>(addr);
 	%}
 
 ## Converts a :zeek:type:`string` to a :zeek:type:`port`.
@@ -3690,22 +3678,20 @@ function ptr_name_to_addr%(s: string%): addr
 	%{
 	if ( s->Len() != 72 )
 		{
-		int a[4];
-		uint32_t addr;
+		uint8_t a[4];
 		char ss[13]; // this will contain "in-addr.arpa"
 
 		if ( sscanf(s->CheckString(),
-			"%d.%d.%d.%d.%12s",
+			"%" SCNu8 ".%" SCNu8 ".%" SCNu8 ".%" SCNu8 ".%12s",
 			a, a+1, a+2, a+3, ss) != 5
 			|| strcmp(ss, "in-addr.arpa") != 0 )
 			{
 			zeek::emit_builtin_error("bad PTR name", s);
-			addr = 0;
+			return zeek::make_intrusive<zeek::AddrVal>(0);
 			}
-		else
-			addr = (a[3] << 24) | (a[2] << 16) | (a[1] << 8) | a[0];
 
-		return zeek::make_intrusive<zeek::AddrVal>(htonl(addr));
+		IPAddr addr{IPv4, reinterpret_cast<const uint32_t*>(a), IPAddr::ByteOrder::Host};
+		return zeek::make_intrusive<zeek::AddrVal>(addr);
 		}
 	else
 		{
@@ -3717,7 +3703,7 @@ function ptr_name_to_addr%(s: string%): addr
 			".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32
 			".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32
 			".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32 ".%1" SCNx32
-            ".%8s",
+			".%8s",
 			b+31, b+30, b+29, b+28, b+27, b+26, b+25, b+24,
 			b+23, b+22, b+21, b+20, b+19, b+18, b+17, b+16,
 			b+15, b+14, b+13, b+12, b+11, b+10, b+9, b+8,

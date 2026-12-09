@@ -193,7 +193,7 @@ refine connection SSL_Conn += {
 		// the data stream
 		if ( record_layer_version_ != UNKNOWN_VERSION && record_layer_version_ != SSLv20 )
 			{
-			uint16 version = (head1<<8) | head2;
+			uint16 version = static_cast<uint16>(head1 << 8u) | head2;
 			if ( version != SSLv30 && version != TLSv10 &&
 			     version != TLSv11 && version != TLSv12 )
 				{
@@ -210,7 +210,7 @@ refine connection SSL_Conn += {
 			{
 			if ( head2 == 0x01 && is_orig ) // SSLv2 client hello.
 				{
-				uint16 version = (head3 << 8) | head4;
+				uint16 version = static_cast<uint16>(head3 << 8) | head4;
 				if ( version != SSLv20 && version != SSLv30 && version != TLSv10 &&
 				     version != TLSv11 && version != TLSv12 )
 					{
@@ -237,7 +237,7 @@ refine connection SSL_Conn += {
 				}
 			}
 
-		uint16 version = (head1<<8) | head2;
+		uint16 version = static_cast<uint16>(head1 << 8u) | head2;
 		if ( version != SSLv30 && version != TLSv10 &&
 		     version != TLSv11 && version != TLSv12 )
 			{

@@ -12,7 +12,7 @@ bool VNTagAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packe
         return false;
     }
 
-    uint32_t protocol = ((data[4] << 8u) + data[5]);
+    uint32_t protocol = extract_uint16(data + 4);
     // Skip the VNTag header
     return ForwardPacket(len - 6, data + 6, packet, protocol);
 }

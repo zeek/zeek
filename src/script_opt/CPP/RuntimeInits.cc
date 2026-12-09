@@ -115,7 +115,7 @@ void CPP_IndexedInits<T>::Generate(InitsManager* im, std::vector<ListValPtr>& iv
     for ( auto& iv : init_vals )
         l->Append(im->ConstVals(iv));
 
-    ivec[offset] = l;
+    ivec[offset] = std::move(l);
 }
 
 template<class T>
@@ -131,7 +131,7 @@ void CPP_IndexedInits<T>::Generate(InitsManager* im, std::vector<VectorValPtr>& 
     while ( iv_it != iv_end )
         vv->Append(im->ConstVals(*(iv_it++)));
 
-    ivec[offset] = vv;
+    ivec[offset] = std::move(vv);
 }
 
 template<class T>
@@ -152,7 +152,7 @@ void CPP_IndexedInits<T>::Generate(InitsManager* im, std::vector<RecordValPtr>& 
         ++field;
     }
 
-    ivec[offset] = rv;
+    ivec[offset] = std::move(rv);
 }
 
 template<class T>
@@ -176,7 +176,7 @@ void CPP_IndexedInits<T>::Generate(InitsManager* im, std::vector<TableValPtr>& i
         tv->Assign(index, value);
     }
 
-    ivec[offset] = tv;
+    ivec[offset] = std::move(tv);
 }
 
 template<class T>
@@ -187,7 +187,7 @@ void CPP_IndexedInits<T>::Generate(InitsManager* im, std::vector<FileValPtr>& iv
     auto fn = im->Strings(init_vals[1]);
     auto fv = make_intrusive<FileVal>(make_intrusive<File>(fn, "w"));
 
-    ivec[offset] = fv;
+    ivec[offset] = std::move(fv);
 }
 
 template<class T>
@@ -362,7 +362,7 @@ void CPP_TypeInits::Generate(InitsManager* im, vector<TypePtr>& ivec, int offset
         default: ASSERT(0);
     }
 
-    ivec[offset] = t;
+    ivec[offset] = std::move(t);
 
     CheckBuiltType(im, tag, offset);
 }

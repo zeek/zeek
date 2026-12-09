@@ -274,8 +274,8 @@ refine connection Handshake_Conn += {
 				for ( unsigned int i = 0; i < supported_signature_algorithms->size(); ++i )
 					{
 					auto el = zeek::make_intrusive<zeek::RecordVal>(zeek::BifType::Record::SSL::SignatureAndHashAlgorithm);
-					el->Assign(0, ((*supported_signature_algorithms)[i] & 0xFF00) >> 8);
-					el->Assign(1, (*supported_signature_algorithms)[i] & 0x00FF);
+					el->Assign(0, (*supported_signature_algorithms)[i] >> 8);
+					el->Assign(1, (*supported_signature_algorithms)[i] & 0x00FFu);
 					slist->Assign(i, std::move(el));
 					}
 				}
@@ -683,8 +683,8 @@ refine connection Handshake_Conn += {
 				for ( unsigned int i = 0; i < sigalgs->size(); ++i )
 					{
 					auto el = zeek::make_intrusive<zeek::RecordVal>(zeek::BifType::Record::SSL::SignatureAndHashAlgorithm);
-					el->Assign(0, ((*sigalgs)[i] & 0xFF00) >> 8);
-					el->Assign(1, (*sigalgs)[i] & 0x00FF);
+					el->Assign(0, (*sigalgs)[i] >> 8);
+					el->Assign(1, (*sigalgs)[i] & 0x00FFu);
 					slist->Assign(i, std::move(el));
 					}
 				}

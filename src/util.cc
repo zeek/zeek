@@ -163,14 +163,14 @@ int expand_escape(const char*& s) {
             int digit = parse_octal_digit(*s);
 
             if ( digit >= 0 ) {
-                result = (result << 3) | digit;
+                result = result * 8 + digit;
                 ++s;
 
                 // third digit?
                 digit = parse_octal_digit(*s);
 
                 if ( digit >= 0 ) {
-                    result = (result << 3) | digit;
+                    result = result * 8 + digit;
                     ++s;
                 }
             }
@@ -194,7 +194,7 @@ int expand_escape(const char*& s) {
             int digit = parse_hex_digit(*s);
 
             if ( digit >= 0 ) {
-                result = (result << 4) | digit;
+                result = result * 16 + digit;
                 ++s;
             }
 
@@ -420,7 +420,7 @@ void init_random_seed(const char* read_file, const char* write_file, bool use_em
 
         for ( size_t i = 0; i < pos; ++i ) {
             seed ^= buf[i];
-            seed = (seed << 1) | (seed >> 31);
+            seed = (seed << 1u) | (seed >> 31u);
         }
     }
 
@@ -914,8 +914,7 @@ std::string get_unescaped_string(const std::string& arg_str) {
 
     while ( pos < arg_str.length() ) {
         if ( str[pos] == '\\' && str[pos + 1] == 'x' && isxdigit(str[pos + 2]) && isxdigit(str[pos + 3]) ) {
-            *bufpos = (decode_hex(str[pos + 2]) << 4) + decode_hex(str[pos + 3]);
-
+            *bufpos = decode_hex_pair(str[pos + 2], str[pos + 3]);
             pos += 4;
             bufpos++;
         }
@@ -1076,6 +1075,15 @@ int decode_hex(char ch) {
         return ch - 'a' + 10;
 
     return -1;
+}
+
+int decode_hex_pair(char ch1, char ch2) {
+    int ch1_dec = decode_hex(ch1);
+    int ch2_dec = decode_hex(ch2);
+    if ( ch1_dec < 0 || ch2_dec < 0 )
+        return -1;
+
+    return ch1_dec * 16 + ch2_dec;
 }
 
 unsigned char encode_hex(int h) {
@@ -1733,7 +1741,7 @@ const void* memory_align(const void* ptr, size_t size) {
 
     const char* buf = reinterpret_cast<const char*>(ptr);
     size_t mask = size - 1; // Assume size is a power of 2.
-    intptr_t l_ptr = reinterpret_cast<intptr_t>(ptr);
+    uintptr_t l_ptr = reinterpret_cast<uintptr_t>(ptr);
     ptrdiff_t offset = l_ptr & mask;
 
     if ( offset > 0 )
@@ -1750,7 +1758,7 @@ void* memory_align_and_pad(void* ptr, size_t size) {
 
     char* buf = reinterpret_cast<char*>(ptr);
     size_t mask = size - 1;
-    while ( (reinterpret_cast<intptr_t>(buf) & mask) != 0 )
+    while ( (reinterpret_cast<uintptr_t>(buf) & mask) != 0 )
         // Not aligned - zero pad.
         *buf++ = '\0';
 
@@ -1938,7 +1946,7 @@ static bool check_ok_utf8(const unsigned char* start, const unsigned char* end) 
     return true;
 }
 
-string escape_utf8(string_view val, int flags) {
+string escape_utf8(string_view val, uint8_t flags) {
     auto val_data = reinterpret_cast<const unsigned char*>(val.data());
 
     // Reserve at least the size of the existing string to avoid resizing the string in the

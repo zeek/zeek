@@ -11,6 +11,7 @@
 #include "zeek/RE.h"
 #include "zeek/analyzer/protocol/bittorrent/events.bif.h"
 #include "zeek/analyzer/protocol/tcp/TCP_Reassembler.h"
+#include "zeek/net_util.h"
 
 #define FMT_INT "%" SCNd64
 #define FMT_UINT "%" SCNu64
@@ -417,7 +418,7 @@ void BitTorrentTracker_Analyzer::ResponseBenc(int name_len, char* name, detail::
             // take ports in host order.  BitTorrent specifies
             // that both are in network order here.
             uint32_t ad = extract_uint32(reinterpret_cast<u_char*>(value));
-            uint16_t pt = ntohs((value[4] << 8) | value[5]);
+            uint16_t pt = ntohs(extract_uint16(reinterpret_cast<const u_char*>(value + 4)));
 
             auto peer = make_intrusive<RecordVal>(bittorrent_peer);
             peer->Assign(0, make_intrusive<AddrVal>(ad));

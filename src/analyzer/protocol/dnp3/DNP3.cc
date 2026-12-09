@@ -244,7 +244,7 @@ bool DNP3_Base::ProcessData(int len, const u_char* data, bool orig) {
             // received packet is a response.
             u_char ctrl = endp->buffer[PSEUDO_CONTROL_FIELD_INDEX];
 
-            if ( orig != static_cast<bool>(ctrl & 0x80) )
+            if ( orig != static_cast<bool>(ctrl & 0x80u) )
                 analyzer->Weird("dnp3_unexpected_flow_direction");
 
             // Update state.
@@ -373,8 +373,8 @@ bool DNP3_Base::ParseAppLayer(Endpoint* endp) {
     const bool fin = endp->tpflags & 0x80;
     const int seq = endp->tpflags & 0x3f;
     const int app_len = len - static_cast<int>(PSEUDO_TRANSPORT_LEN);
-    const uint16_t dst = endp->buffer[4] | (endp->buffer[5] << 8);
-    const uint16_t src = endp->buffer[6] | (endp->buffer[7] << 8);
+    const uint16_t dst = static_cast<uint16_t>(endp->buffer[4]) | static_cast<uint16_t>(endp->buffer[5] << 8);
+    const uint16_t src = static_cast<uint16_t>(endp->buffer[6]) | static_cast<uint16_t>(endp->buffer[7] << 8);
 
     if ( fir ) {
         // A FIR segment starts a new fragment, dropping a partial one.
@@ -416,7 +416,7 @@ bool DNP3_Base::ParseAppLayer(Endpoint* endp) {
         return true;
     }
 
-    endp->next_seq = (seq + 1) & 0x3f;
+    endp->next_seq = static_cast<uint32_t>(seq + 1) & 0x3f;
 
     // It appears Application Layer Fragments should range between 2k and 4k
     // in size. Zeek's default limit of 100k should be more than sufficient to
@@ -507,7 +507,7 @@ void DNP3_Base::DiscardFlowBuffer(bool orig) {
 bool DNP3_Base::CheckCRC(int len, const u_char* data, const u_char* crc16, const char* where) {
     unsigned int crc = CalcCRC(len, data);
 
-    if ( crc16[0] == (crc & 0xff) && crc16[1] == (crc & 0xff00) >> 8 )
+    if ( crc16[0] == (crc & 0xffu) && crc16[1] == (crc & 0xff00u) >> 8u )
         return true;
 
     analyzer->Weird(util::fmt("dnp3_corrupt_%s_checksum", where));
@@ -519,10 +519,10 @@ void DNP3_Base::PrecomputeCRCTable() {
         unsigned int crc = i;
 
         for ( unsigned int j = 0; j < 8; ++j ) {
-            if ( crc & 0x0001 )
-                crc = (crc >> 1) ^ 0xA6BC; // Generating polynomial.
+            if ( crc & 0x0001u )
+                crc = (crc >> 1u) ^ 0xA6BCu; // Generating polynomial.
             else
-                crc >>= 1;
+                crc >>= 1u;
         }
 
         crc_table[i] = crc;
@@ -533,11 +533,11 @@ unsigned int DNP3_Base::CalcCRC(int len, const u_char* data) {
     unsigned int crc = 0x0000;
 
     for ( int i = 0; i < len; i++ ) {
-        unsigned int index = (crc ^ data[i]) & 0xFF;
-        crc = crc_table[index] ^ (crc >> 8);
+        unsigned int index = (crc ^ data[i]) & 0xFFu;
+        crc = crc_table[index] ^ (crc >> 8u);
     }
 
-    return ~crc & 0xFFFF;
+    return ~crc & 0xFFFFu;
 }
 
 } // namespace detail

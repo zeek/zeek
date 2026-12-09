@@ -106,20 +106,19 @@ public:
 
     enum render_style : uint8_t {
         ESC_NONE = 0,
-        ESC_ESC = (1 << 1),  // '\' -> "\\"
-        ESC_QUOT = (1 << 2), // '"' -> "\"", ''' -> "\'"
-        ESC_HEX = (1 << 3),  // Not in [32, 126]? -> "\xXX"
-        ESC_DOT = (1 << 4),  // Not in [32, 126]? -> "."
+        ESC_ESC = 0x02,  // '\' -> "\\"
+        ESC_QUOT = 0x04, // '"' -> "\"", ''' -> "\'"
+        ESC_HEX = 0x08,  // Not in [32, 126]? -> "\xXX"
+        ESC_DOT = 0x10,  // Not in [32, 126]? -> "."
 
         // For serialization: '<string len> <string>'
-        ESC_SER = (1 << 7),
+        ESC_SER = 0x80,
     };
 
-    static constexpr int EXPANDED_STRING = // the original style
-        ESC_HEX;
+    static constexpr uint8_t EXPANDED_STRING = ESC_HEX;
 
-    static constexpr int ZEEK_STRING_LITERAL = // as in a Zeek string literal
-        ESC_ESC | ESC_QUOT | ESC_HEX;
+    static constexpr uint8_t ZEEK_STRING_LITERAL = static_cast<uint8_t>(
+        static_cast<uint32_t>(ESC_ESC) | static_cast<uint32_t>(ESC_QUOT) | static_cast<uint32_t>(ESC_HEX));
 
     // Renders a string into a newly allocated character array that
     // you have to delete[].  You can combine the render styles given
@@ -129,19 +128,19 @@ public:
     //
     // Note that you need to delete[] the resulting string.
     //
-    char* Render(int format = EXPANDED_STRING, int* len = nullptr) const;
+    char* Render(uint8_t format = EXPANDED_STRING, int* len = nullptr) const;
 
     // Similar to the above, but useful for output streams.
     // Also more useful for debugging purposes since no deallocation
     // is required on your part here.
     //
-    std::ostream& Render(std::ostream& os, int format = ESC_SER) const;
+    std::ostream& Render(std::ostream& os, uint8_t format = ESC_SER) const;
 
     // Reads a string from an input stream.  Unless you use a render
     // style combination that uses ESC_SER, note that the streams
     // will consider whitespace as a field delimiter.
     //
-    std::istream& Read(std::istream& is, int format = ESC_SER);
+    std::istream& Read(std::istream& is, uint8_t format = ESC_SER);
 
     // XXX Fix redundancy: strings.bif implements both to_lower
     // XXX and to_upper; the latter doesn't use String::ToUpper().

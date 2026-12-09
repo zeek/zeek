@@ -291,7 +291,7 @@ void delete_each(T* t) {
 
 inline void bytetohex(unsigned char byte, char* hex_out) {
     static constexpr char hex_chars[] = "0123456789abcdef";
-    hex_out[0] = hex_chars[(byte & 0xf0) >> 4];
+    hex_out[0] = hex_chars[byte >> 4];
     hex_out[1] = hex_chars[byte & 0x0f];
 }
 
@@ -325,6 +325,7 @@ extern void get_word(int length, const char* s, int& pwlen, const char*& pw);
 extern void to_upper(char* s);
 extern std::string to_upper(const std::string& s);
 extern int decode_hex(char ch);
+extern int decode_hex_pair(char ch1, char ch2);
 extern unsigned char encode_hex(int h);
 template<std::integral T>
 int atoi_n(int len, const char* s, const char** end, int base, T& result);
@@ -548,7 +549,7 @@ enum UTF8EscapingFlags : uint8_t {
  * casing. Set to ESCAPE_NONE to disable all special cases.
  * @return the escaped string
  */
-std::string escape_utf8(std::string_view val, int flags);
+std::string escape_utf8(std::string_view val, uint8_t flags);
 
 /**
  * Escape a raw string (just some bytes) to a quoted string that may be safely

@@ -18,7 +18,7 @@ bool SNAPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet
     // bytes long. Whether this is unnumbered is denoted by the last two bits being
     // set.
     size_t llc_header_len = 3;
-    if ( (data[2] & 0x03) != 0x03 )
+    if ( (data[2] & 0x03u) != 0x03u )
         llc_header_len++;
 
     // Check the full length of the SNAP header, which is the LLC header plus 5 bytes.
@@ -30,15 +30,15 @@ bool SNAPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet
     data += llc_header_len;
     len -= llc_header_len;
 
-    int oui = (static_cast<uint32_t>(data[0]) << 16u) | (static_cast<uint32_t>(data[1]) << 8u) | data[2];
-    int protocol = (static_cast<uint32_t>(data[3]) << 8u) | data[4];
+    unsigned int oui = (static_cast<uint32_t>(data[0]) << 16u) | (static_cast<uint32_t>(data[1]) << 8u) | data[2];
+    unsigned int protocol = (static_cast<uint32_t>(data[3]) << 8u) | data[4];
 
     data += 5;
     len -= 5;
 
     // Protocol values for SNAP can differ based what OUI publishes them, so use a
     // combination of them for the identifier used to forward.
-    int64_t identifier = oui;
+    uint64_t identifier = oui;
     identifier <<= 16;
     identifier |= protocol;
 

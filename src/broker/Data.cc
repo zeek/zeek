@@ -1198,6 +1198,7 @@ threading::Field* data_to_threading_field(const broker::data& d) {
 } // namespace zeek::Broker::detail
 
 namespace zeek {
+
 BrokerListView BrokerDataView::ToList() noexcept {
     return BrokerListView{std::addressof(broker::get<broker::vector>(*value_))};
 }

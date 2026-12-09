@@ -163,6 +163,15 @@ refine connection NTLM_Conn += {
 
 	function proc_ntlm_negotiate(val: NTLM_Negotiate): bool
 		%{
+		// A supplied non-empty string MUST be in the payload (MS-NLMP 2.2.1.1).
+		if ( ${val.flags.negotiate_oem_domain_supplied} &&
+		     ${val.domain_name_fields.length} > 0 && ! ${val}->has_domain_name() )
+			zeek_analyzer()->Weird("ntlm_negotiate_domain_string_out_of_bounds");
+
+		if ( ${val.flags.negotiate_oem_workstation_supplied} &&
+		     ${val.workstation_fields.length} > 0 && ! ${val}->has_workstation() )
+			zeek_analyzer()->Weird("ntlm_negotiate_workstation_string_out_of_bounds");
+
 		if ( ! ntlm_negotiate )
 			return true;
 

@@ -1,3 +1,187 @@
+9.1.0-dev.845 | 2026-12-09 14:29:27 -0700
+
+  * Fix permanent redirects in docs (Tim Wojtulewicz, Corelight)
+
+9.1.0-dev.843 | 2026-12-09 16:27:03 -0500
+
+  * AI_POLICY: require model disclosure instead of tool (Jan Grashoefer, Corelight)
+
+    The tool used to drive an AI is a wrapper; the model is what
+    actually produced the output, and that is what reviewers need
+    to assess the artifact.
+
+    Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+
+9.1.0-dev.841 | 2026-12-09 12:39:26 -0700
+
+  * Modbus: format the TCP gap trace generator with ruff (Lucas Sotomayor)
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+  * Modbus: update the exception_handling baseline for the gap resync (Lucas Sotomayor)
+
+    fuzz-72.pcap has fuzzed TCP sequence numbers, so the flow is full of
+    gaps (missed_bytes in conn.log is about 3e9). Before the resync, the
+    analyzer kept parsing across each gap and logged PDUs read from
+    misaligned data (unknown-33, -54, -63, -65, -71 and three responses).
+    Now each gap raises modbus_gap_resync and parsing resumes at the next
+    pair of plausible MBAP headers, so those PDUs are dropped and three
+    others (unknown-34, -46, -47) are found at the resync points.
+
+    The test still checks that the fuzzed input is handled without a crash;
+    only modbus.log changes.
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+  * GH-6038: Modbus: resynchronize after a TCP gap (Lucas Sotomayor)
+
+    ModbusTCP_Flow::NewGap only resets the flow buffer. The PDU being
+    parsed survived the gap and its remaining fields were taken from the
+    data after it, after which the flow could stay misaligned, waiting for
+    lengths read from the middle of later ADUs. Requests then went
+    unanalyzed for the rest of the connection without a weird or a
+    violation, while responses kept being logged.
+
+    On a gap, drop the half-parsed PDU (a new discard_pdu() flow function,
+    as the generated NewData already does after a binpac exception), raise
+    the weird modbus_gap_resync, and resume at the next plausible MBAP
+    header: protocol id 0, a length of 2 to 254, a nonzero function code,
+    and another plausible header where the announced ADU ends. Modbus has
+    no start marker, so this is a heuristic; requiring the next header
+    keeps the tail of a cut request from being taken as a header.
+
+    Closes #6038
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+9.1.0-dev.837 | 2026-12-09 09:21:54 -0700
+
+  * Remaining bugprone-signed-bitwise changes (Tim Wojtulewicz, Corelight)
+
+  * binpac: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * teredo: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * snap: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * ieee802_11: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * icmp: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * gtpv1: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * ayiya: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * af_packet: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * pe: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * tcp: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * smb: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * quic: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * ncp: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * ssl: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * netbios: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * mysql: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * login: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * http: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * ftp: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * dns: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * dnp3: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * asn.1: Fix various bugprone-signed-bitwise findings (Tim Wojtulewicz, Corelight)
+
+  * Anon: Replace bi_ffs implementation with std::countl_zero (Tim Wojtulewicz, Corelight)
+
+  * SSL: Replace templated MSB/LSB methods with fixed types (Tim Wojtulewicz, Corelight)
+
+  * DNP3: Make tpflags unsigned char (reduces casts) (Tim Wojtulewicz, Corelight)
+
+  * util: Add decode_hex_pair helper function (Tim Wojtulewicz, Corelight)
+
+  * net_util: Add additional extract_uint helpers (Tim Wojtulewicz, Corelight)
+
+    This move to inline constexpr was suggested by Claude Opus 5.5, since the
+    change to MAKE_INT16 in NetbiosSSN breaks its constexprness unless the
+    extract_uint methods are also constexpr.
+
+  * gen-zam: Suppres bugprone-signed-bitwise findings in generated code (Tim Wojtulewicz, Corelight)
+
+  * util: Use uintptr_t for memory alignment (Tim Wojtulewicz, Corelight)
+
+  * bloom-filter: Use std::bit_width instead of a hand-coded loop (Tim Wojtulewicz, Corelight)
+
+  * iosource::Manager: Use unsigned value for flags checks (Tim Wojtulewicz, Corelight)
+
+  * XDR: Use mult/div instead of shifting for rounding (Tim Wojtulewicz, Corelight)
+
+  * Gnutella: Make state variables/constants unsigned (Tim Wojtulewicz, Corelight)
+
+  * IntSet: replace implementation with std::vector<bool> (Tim Wojtulewicz, Corelight)
+
+  * input::Raw: Use lambdas to avoid repeated static_cast definitions (Tim Wojtulewicz, Corelight)
+
+  * ContentLine: Use unsigned for EOL flags (Tim Wojtulewicz, Corelight)
+
+  * binpac: Call Unsigned() for unsigned values instead of Num() (Tim Wojtulewicz, Corelight)
+
+  * binpac: Cast to uint64_t when generating bitwise operations (Tim Wojtulewicz, Corelight)
+
+  * binpac: Use unsigned int for flags arguments (Tim Wojtulewicz, Corelight)
+
+  * Dict: Make BucketByHash taken unsigned bit value (Tim Wojtulewicz, Corelight)
+
+  * Conn: make suppress_event unsigned (Tim Wojtulewicz, Corelight)
+
+  * Suppress bugprone-signed-bitwise findings for 3rd-party constants (Tim Wojtulewicz, Corelight)
+
+  * CounterVector: Use boolean logic instead of XOR (Tim Wojtulewicz, Corelight)
+
+  * ZeekString: Use uint8_t for render format flags (Tim Wojtulewicz, Corelight)
+
+  * Make bytes-to-addr BIFs use bytes directly instead of bitshifts (Tim Wojtulewicz, Corelight)
+
+  * RuleCondition: Use uint8_t for states values (Tim Wojtulewicz, Corelight)
+
+  * util: Use uint8_t for flags for utf8 escaping (Tim Wojtulewicz, Corelight)
+
+  * BitVector: replace shifting with std::countr_zero (Tim Wojtulewicz, Corelight)
+
+  * PriorityQueue: Make bin and size counters unsigned (Tim Wojtulewicz, Corelight)
+
+  * Enable the clang-tidy bugprone-signed-bitwise checker (Tim Wojtulewicz, Corelight)
+
+  * Anon: Fix some typing to make shifts easier (Tim Wojtulewicz, Corelight)
+
+  * Add a few missing std::move invocations (Tim Wojtulewicz, Corelight)
+
+    These are unrelated to the bugprone-signed-bitwise changes, but came up
+    while running clang-tidy 23 on macOS.
+
+  * Disable clang-tidy performance-unncessary-value-param checker (Tim Wojtulewicz, Corelight)
+
+    There's a bug in either our code or clang-tidy 23 that causes it to
+    crash with this checker. It's something down in the Broker code that
+    does it. Disable the checker for now until either clang-tidy gets fixed
+    or we remove Broker.
+
+9.1.0-dev.782 | 2026-12-09 09:21:03 -0700
+
+  * websocket: Cast max_subscriptions to size_t when making handler (Tim Wojtulewicz, Corelight)
+
+  * Fix printf-formatting directive used for size_t (Tim Wojtulewicz, Corelight)
+
 9.1.0-dev.778 | 2026-12-09 00:32:11 +0000
 
   * docs: suppress known link checker false positives (NginxL)

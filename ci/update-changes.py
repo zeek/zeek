@@ -26,6 +26,8 @@ TRAILER = "Changes-Through"
 
 BOT = "zeek-bot"
 
+EXCLUDE_DIRECTORIES = (".github", ".circleci")
+
 SOURCE = Path(__file__).resolve().parent.parent
 
 # GitHub issue references, as matched by update-changes.
@@ -83,25 +85,48 @@ def format_entry(author, email, msg):
     return "\n" + "\n".join(l.rstrip() for l in lines) + "\n"
 
 
+def include_entry(commit_hash, author, msg):
+    # Generated docs and CHANGES commits. Listing the latter would
+    # also make every run produce a new CHANGES.
+    if author == BOT:
+        return False
+
+    if not msg:
+        return False
+
+    # Don't include revs in excluded directories
+    if not git(
+        "diff-tree",
+        "--root",
+        "-r",
+        "--no-renames",
+        "--no-commit-id",
+        "--name-only",
+        commit_hash,
+        "--",
+        *(f":(top,exclude){directory}/" for directory in EXCLUDE_DIRECTORIES),
+    ):
+        return False
+
+    # Otherwise we're good :)
+    return True
+
+
 def generate(base, head, out):
     for h, parents, date, author, email, msg in parse_log(
         "--first-parent", f"{base}..{head}"
     ):
         if len(parents) == 1:
-            if author == BOT:
-                # Generated docs and CHANGES commits. Listing the latter would
-                # also make every run produce a new CHANGES.
-                continue
-            if not msg:
+            if not include_entry(h, author, msg):
                 continue
             entries = [format_entry(author, email, msg)]
         else:
             entries = [
                 format_entry(a, e, m)
-                for _, _, _, a, e, m in parse_log(
+                for commit_hash, _, _, a, e, m in parse_log(
                     "--no-merges", "--topo-order", f"{h}^1..{h}^2"
                 )
-                if m
+                if include_entry(commit_hash, a, m)
             ]
             if not entries:
                 continue

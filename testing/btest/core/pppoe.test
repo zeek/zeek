@@ -1,2 +1,3 @@
+# @TEST-REQUIRES: have-spicy
 # @TEST-EXEC: zeek -r $TRACES/pppoe.pcap %INPUT 
 # @TEST-EXEC: btest-diff conn.log

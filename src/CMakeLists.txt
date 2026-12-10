@@ -596,16 +596,23 @@ if (TARGET zeek_exe)
         # command-line length limits on Windows.
         get_property(_obj_targets GLOBAL PROPERTY ZEEK_OBJ_TARGETS)
 
+        set(_spicy_libs)
+        set(_spicy_deps)
+        if (NOT DISABLE_SPICY)
+            set(_spicy_libs
+                "$<TARGET_FILE:hilti-rt>" "$<TARGET_FILE:spicy-rt>"
+                "${CMAKE_BINARY_DIR}/src/spicy/CMakeFiles/zeek_spicy_obj.dir/runtime-support.cc.obj"
+            )
+            set(_spicy_deps hilti-rt spicy-rt zeek_spicy_obj)
+        endif ()
+
         add_custom_command(
             OUTPUT "${_def_file}"
             COMMAND
-                "${Python_EXECUTABLE}" "${_gen_script}" "${_dumpbin}" "${_def_file}"
-                "$<TARGET_FILE:hilti-rt>" "$<TARGET_FILE:spicy-rt>"
-                "${CMAKE_BINARY_DIR}/src/spicy/CMakeFiles/zeek_spicy_obj.dir/runtime-support.cc.obj"
+                "${Python_EXECUTABLE}" "${_gen_script}" "${_dumpbin}" "${_def_file}" ${_spicy_libs}
                 "${CMAKE_BINARY_DIR}/tools/binpac/lib/binpac.lib" --scan-dir
                 "${CMAKE_BINARY_DIR}/src"
-            DEPENDS hilti-rt spicy-rt zeek_spicy_obj ${BinPAC_LIBRARY} ${_obj_targets}
-                    "${_gen_script}"
+            DEPENDS ${_spicy_deps} ${BinPAC_LIBRARY} ${_obj_targets} "${_gen_script}"
             COMMENT "Generating JIT export DEF file from Zeek symbols"
             VERBATIM)
         add_custom_target(zeek_jit_exports DEPENDS "${_def_file}")

@@ -1,5 +1,6 @@
 # @TEST-DOC: Tests that large requests and responses get truncated
 #
+# @TEST-REQUIRES: have-spicy
 # @TEST-EXEC: zeek -b -r $TRACES/redis/large-requests-responses.pcap %INPUT 2>default.err
 # @TEST-EXEC: mv redis.log redis-default.log
 # @TEST-EXEC: btest-diff redis-default.log

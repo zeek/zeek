@@ -1,5 +1,6 @@
 # @TEST-DOC: Ensure a raw_pkt_hdr created from a VXLAN inner packet includes l2 information. Regression test for #6103
 #
+# @TEST-REQUIRES: have-spicy
 # @TEST-EXEC: zeek -b -r $TRACES/tunnels/vxlan-encapsulated-igmp-v2.pcap %INPUT >out
 #
 # @TEST-EXEC: btest-diff out

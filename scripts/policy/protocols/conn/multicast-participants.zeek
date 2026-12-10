@@ -1,6 +1,7 @@
 # Logs hosts known to take part in multicast conversations based on IGMP data. This is not
 # all multicast connections, but just the ones for which Zeek knows active recipients.
 
+@ifdef ( PacketAnalyzer::ANALYZER_IGMP )
 @load base/protocols/conn
 @load base/packet-protocols/igmp/types
 
@@ -178,3 +179,4 @@ event IGMP::leave_group(source: addr, group_addr: addr)
 	if ( |igmp_group_sources[group_addr]| == 0 )
 		delete igmp_group_sources[group_addr];
 	}
+@endif

@@ -1,5 +1,6 @@
 # @TEST-DOC: Test that the limits for excessive groups and sources-per-group report weirds as expected.
 #
+# @TEST-REQUIRES: have-spicy
 # @TEST-EXEC: zeek -b -r $TRACES/igmp/igmp-many-groups.pcap %INPUT
 # @TEST-EXEC: cp weird.log groups-weird.log
 # @TEST-EXEC: zeek -b -r $TRACES/igmp/igmp-many-sources.pcap %INPUT

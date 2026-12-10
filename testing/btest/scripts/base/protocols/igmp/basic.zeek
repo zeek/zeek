@@ -2,6 +2,7 @@
 #
 # Calling sort here is because events are coming out in different orders on
 # different platforms, and this forces them to be consistent.
+# @TEST-REQUIRES: have-spicy
 # @TEST-EXEC: zeek -r $TRACES/igmp/igmp.pcap %INPUT | sort > out
 # @TEST-EXEC: zeek -r $TRACES/igmp/multicast-igmp-version-membership-query-and-report.pcap %INPUT | sort >> out
 # @TEST-EXEC: TEST_DIFF_CANONIFIER= btest-diff out

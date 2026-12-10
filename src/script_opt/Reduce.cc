@@ -81,22 +81,7 @@ static bool same_op(const Expr* op1, const Expr* op2, bool check_defs) {
         return true;
     }
 
-    // We only get here if dealing with non-reduced operands.
-    auto subop1_1 = op1->GetOp1();
-    auto subop1_2 = op2->GetOp1();
-    ASSERT(subop1_1 && subop1_2);
-
-    if ( ! same_expr(subop1_1, subop1_2) )
-        return false;
-
-    auto subop2_1 = op1->GetOp2();
-    auto subop2_2 = op2->GetOp2();
-    if ( subop2_1 && ! same_expr(subop2_1, subop2_2) )
-        return false;
-
-    auto subop3_1 = op1->GetOp3();
-    auto subop3_2 = op2->GetOp3();
-    return ! subop3_1 || same_expr(subop3_1, subop3_2);
+    return same_expr(op1, op2, check_defs);
 }
 
 static bool same_op(const ExprPtr& op1, const ExprPtr& op2, bool check_defs) {

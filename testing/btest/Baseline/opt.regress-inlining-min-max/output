@@ -8,3 +8,6 @@ x after: 2 y after: 4
 assignment: T
 short-circuit AND: T
 short-circuit OR: T
+nested inline: T
+nested increment: T
+x after: 4 y after: 5

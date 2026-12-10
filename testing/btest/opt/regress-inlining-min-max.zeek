@@ -44,4 +44,12 @@ event zeek_init()
 	local values: table[bool] of int = { [T] = 2, [F] = 4 };
 	print fmt("short-circuit AND: %s", (values[a && b] > 3 ? values[a && b] : 3) == 4);
 	print fmt("short-circuit OR: %s", (values[a || b] < 3 ? values[a || b] : 3) == 2);
+
+	# Compare nested expressions using their own tags.
+	print fmt("nested inline: %s", (-f(v) > -f(p) ? -f(v) : -f(p)) == -2.5);
+
+	x = 2;
+	y = 4;
+	print fmt("nested increment: %s", (-(++x) > -(++y) ? -(++x) : -(++y)) == -4);
+	print fmt("x after: %d y after: %d", x, y);
 	}

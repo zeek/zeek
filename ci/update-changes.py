@@ -26,6 +26,7 @@ TRAILER = "Changes-Through"
 
 BOT = "zeek-bot"
 
+EXCLUDE_AUTHORS = {BOT}
 EXCLUDE_DIRECTORIES = (".github", ".circleci")
 
 SOURCE = Path(__file__).resolve().parent.parent
@@ -88,7 +89,7 @@ def format_entry(author, email, msg):
 def include_entry(commit_hash, author, msg):
     # Generated docs and CHANGES commits. Listing the latter would
     # also make every run produce a new CHANGES.
-    if author == BOT:
+    if author in EXCLUDE_AUTHORS:
         return False
 
     if not msg:

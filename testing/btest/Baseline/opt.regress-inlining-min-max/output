@@ -6,3 +6,5 @@ x after: 3 y after: 6
 decrement: T
 x after: 2 y after: 4
 assignment: T
+short-circuit AND: T
+short-circuit OR: T

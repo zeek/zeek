@@ -37,4 +37,11 @@ event zeek_init()
 	print fmt("x after: %d y after: %d", x, y);
 
 	print fmt("assignment: %s", ((x = 2) > (y = 3) ? (x = 2) : (y = 3)) == 3);
+
+	# The short-circuit expressions are still present inside the indices.
+	local a = T;
+	local b = F;
+	local values: table[bool] of int = { [T] = 2, [F] = 4 };
+	print fmt("short-circuit AND: %s", (values[a && b] > 3 ? values[a && b] : 3) == 4);
+	print fmt("short-circuit OR: %s", (values[a || b] < 3 ? values[a || b] : 3) == 2);
 	}

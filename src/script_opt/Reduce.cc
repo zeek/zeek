@@ -132,13 +132,9 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
         case EXPR_DECR:
         case EXPR_ASSIGN:
         case EXPR_FIELD_ASSIGN:
-        case EXPR_INDEX_SLICE_ASSIGN: return false;
-
+        case EXPR_INDEX_SLICE_ASSIGN:
         case EXPR_AND_AND:
-        case EXPR_OR_OR:
-            // All of these should have been translated into something
-            // else.
-            reporter->InternalError("Unexpected tag in Reducer::same_expr");
+        case EXPR_OR_OR: return false;
 
         case EXPR_ANY_INDEX: {
             auto a1 = static_cast<const AnyIndexExpr*>(e1);

@@ -89,13 +89,13 @@ The following lists steps you can take to protect your Zeek cluster.
   generated unit files.
 
 * Operators should distinguish between cryptographic mechanisms used to secure
-Zeek deployments, including cluster communications, log transport, and
-associated management interfaces, and those observed in monitored network
-traffic. Advances in classical and quantum cryptanalysis may accelerate the
-retirement of previously trusted algorithms. Operators should maintain
-inventories of cryptographic assets, algorithms, and dependencies, prioritize
-cryptographic agility, monitor authoritative security advisories, and prepare
-for migration to standardized post-quantum cryptographic mechanisms where
-supported. Passive network observations can inform cryptographic exposure
-assessments and migration planning but should not be interpreted as a
-comprehensive cryptographic inventory or assurance of cryptographic security.
+  Zeek deployments, including cluster communications, log transport, and
+  associated management interfaces, and those observed in monitored network
+  traffic. Advances in classical and quantum cryptanalysis may accelerate the
+  retirement of previously trusted algorithms. Operators should maintain
+  inventories of cryptographic assets, algorithms, and dependencies, prioritize
+  cryptographic agility, monitor authoritative security advisories, and prepare
+  for migration to standardized post-quantum cryptographic mechanisms where
+  supported. Passive network observations can inform cryptographic exposure
+  assessments and migration planning but should not be interpreted as a
+  comprehensive cryptographic inventory or assurance of cryptographic security.

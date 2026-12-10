@@ -1,4 +1,4 @@
-# @TEST-DOC: Regression test for internal error when inlining min/max check
+# @TEST-DOC: Regression test for internal errors during min/max optimization
 # @TEST-REQUIRES: test "${ZEEK_USE_CPP}" != "1"
 #
 # @TEST-EXEC: zeek -b -O ZAM %INPUT >output
@@ -26,4 +26,15 @@ event zeek_init()
 		r = f(p);
 
 	print fmt("inline if/else: %s", r == 3.1);
+
+	# The comparison and the chosen arm must each perform their updates.
+	local x = 2;
+	local y = 4;
+	print fmt("increment: %s", (++x > ++y ? ++x : ++y) == 6);
+	print fmt("x after: %d y after: %d", x, y);
+
+	print fmt("decrement: %s", (--x > --y ? --x : --y) == 4);
+	print fmt("x after: %d y after: %d", x, y);
+
+	print fmt("assignment: %s", ((x = 2) > (y = 3) ? (x = 2) : (y = 3)) == 3);
 	}

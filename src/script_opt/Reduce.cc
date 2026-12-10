@@ -119,6 +119,7 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
 
         case EXPR_REF: return same_expr(e1->GetOp1(), e2->GetOp1());
 
+        // Preserve separate evaluations of these expressions.
         case EXPR_CLONE:
         case EXPR_RECORD_CONSTRUCTOR:
         case EXPR_REC_CONSTRUCT_WITH_REC:
@@ -127,16 +128,14 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
         case EXPR_VECTOR_CONSTRUCTOR:
         case EXPR_EVENT:
         case EXPR_SCHEDULE:
-            // These always generate a new value.
-            return false;
-
         case EXPR_INCR:
         case EXPR_DECR:
-        case EXPR_AND_AND:
-        case EXPR_OR_OR:
         case EXPR_ASSIGN:
         case EXPR_FIELD_ASSIGN:
-        case EXPR_INDEX_SLICE_ASSIGN:
+        case EXPR_INDEX_SLICE_ASSIGN: return false;
+
+        case EXPR_AND_AND:
+        case EXPR_OR_OR:
             // All of these should have been translated into something
             // else.
             reporter->InternalError("Unexpected tag in Reducer::same_expr");

@@ -39,7 +39,7 @@ public:
     void DeleteTimer();
     void ClearTimer() { expire_timer = nullptr; }
 
-    const bool Rejected() const { return rejected; }
+    bool Rejected() const { return rejected; }
 
     std::shared_ptr<IP_Hdr> ReassembledPkt() { return std::move(reassembled_pkt); }
     const FragReassemblerKey& Key() const { return key; }

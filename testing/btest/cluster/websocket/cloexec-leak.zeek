@@ -58,8 +58,9 @@ event zeek_init()
 
 	if ( getenv("RUN") == "1" )
 		{
-		# Loop 30 seconds at most.
-		Input::add_event([$name="child", $source="bash -c 'echo $$ > child.pid; for i in {0..300}; do echo $$; sleep 0.1; done' |",
+		# Loop 30 seconds at most. Ignore SIGPIPE so the child survives
+		# writing to the pipe once the first Zeek process was killed.
+		Input::add_event([$name="child", $source="bash -c 'trap \"\" PIPE; echo $$ > child.pid; for i in {0..300}; do echo $$; sleep 0.1; done' |",
 				  $reader=Input::READER_RAW, $mode=Input::STREAM,
 				  $fields=Line, $ev=line, $want_record=F]);
 		}

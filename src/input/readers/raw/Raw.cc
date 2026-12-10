@@ -112,7 +112,7 @@ void Raw::DoClose() {
             kill(-childpid, SIGTERM);
 
             if ( forcekill ) {
-                usleep(200); // 200 msecs should be enough for anyone ;)
+                usleep(200 * 1000); // 200 msecs should be enough for anyone ;)
 
                 if ( kill(childpid, 0) == 0 ) // perhaps it is already gone
                     kill(-childpid, SIGKILL);
@@ -358,9 +358,6 @@ bool Raw::Execute() {
         return false;
     }
 
-    // this can only fail with EINVAL - and we don't care too much about this.
-    posix_spawnattr_setflags(&attrs, POSIX_SPAWN_SETPGROUP);
-
     // Signal mask is inherited, so reset any ignored
     // signals to default behavior and unblock any blocked signals.
     // The old code in the child process calls SIG_UNBLOCK on a full mask,
@@ -376,6 +373,9 @@ bool Raw::Execute() {
     sigaddset(&sigdefault, SIGPIPE);
     // this can only fail with EINVAL - which is not fatal
     posix_spawnattr_setsigdefault(&attrs, &sigdefault);
+
+    // this can only fail with EINVAL - and we don't care too much about this.
+    posix_spawnattr_setflags(&attrs, POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
 
     const char* spawn_argv[] = {"sh", "-c", fname.c_str(), nullptr};
     auto posix_spawn_res = posix_spawn(&childpid, "/bin/sh", &actions, &attrs, const_cast<char**>(spawn_argv), environ);

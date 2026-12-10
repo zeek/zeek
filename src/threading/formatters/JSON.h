@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 #include "zeek/Desc.h"
@@ -50,6 +51,11 @@ private:
 
     // Mutable because used in const BuildJSON() for string rendering.
     mutable ODesc desc;
+
+    // The TS_ISO8601 date and time of the second last formatted, empty if none.
+    // Mutable for the same reason as desc.
+    mutable int64_t iso8601_secs = 0;
+    mutable std::string iso8601_date;
 };
 
 } // namespace zeek::threading::formatter

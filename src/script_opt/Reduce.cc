@@ -217,9 +217,51 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
             return same_type(i1->TestType(), i2->TestType());
         }
 
-        default:
+        case EXPR_NOT:
+        case EXPR_COMPLEMENT:
+        case EXPR_POSITIVE:
+        case EXPR_NEGATE:
+        case EXPR_ADD:
+        case EXPR_SUB:
+        case EXPR_AGGR_ADD:
+        case EXPR_AGGR_DEL:
+        case EXPR_ADD_TO:
+        case EXPR_REMOVE_FROM:
+        case EXPR_TIMES:
+        case EXPR_DIVIDE:
+        case EXPR_MASK:
+        case EXPR_MOD:
+        case EXPR_AND:
+        case EXPR_OR:
+        case EXPR_XOR:
+        case EXPR_LSHIFT:
+        case EXPR_RSHIFT:
+        case EXPR_LT:
+        case EXPR_LE:
+        case EXPR_EQ:
+        case EXPR_NE:
+        case EXPR_GE:
+        case EXPR_GT:
+        case EXPR_COND:
+        case EXPR_INDEX:
+        case EXPR_IN:
+        case EXPR_ARITH_COERCE:
+        case EXPR_RECORD_COERCE:
+        case EXPR_TABLE_COERCE:
+        case EXPR_VECTOR_COERCE:
+        case EXPR_TO_ANY_COERCE:
+        case EXPR_FROM_ANY_COERCE:
+        case EXPR_SIZE:
+        case EXPR_CAST:
+        case EXPR_APPEND_TO:
+        case EXPR_INDEX_ASSIGN:
+        case EXPR_FIELD_LHS_ASSIGN:
+        case EXPR_REC_ASSIGN_FIELDS:
+        case EXPR_REC_ADD_FIELDS:
+        case EXPR_FROM_ANY_VEC_COERCE:
+        case EXPR_SCRIPT_OPT_BUILTIN:
             if ( ! e1->GetOp1() )
-                reporter->InternalError("Bad default in Reducer::same_expr");
+                reporter->InternalError("Missing first operand in Reducer::same_expr");
 
             if ( ! same_op(e1->GetOp1(), e2->GetOp1(), check_defs) )
                 return false;
@@ -231,7 +273,12 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
                 return false;
 
             return true;
+
+        case EXPR_ANY:
+        case EXPR_NOP: break;
     }
+
+    reporter->InternalError("Unexpected tag in Reducer::same_expr");
 }
 
 bool same_expr(const ExprPtr& e1, const ExprPtr& e2) { return same_expr(e1.get(), e2.get(), false); }

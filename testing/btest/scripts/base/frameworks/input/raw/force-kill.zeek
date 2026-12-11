@@ -2,6 +2,11 @@
 # between SIGTERM and SIGKILL. The child's SIGTERM handler takes about 10 ms,
 # so it only gets to write its marker if that grace period is honored.
 #
+# There is no SIGTERM / SIGKILL distinction on Windows. The raw reader directly
+# calls TerminateJobObject() / TerminateProcess() which terminates bash without
+# invoking the trap handler which is required.
+# @TEST-REQUIRES: ! is-windows
+#
 # @TEST-EXEC: btest-bg-run zeek zeek -b %INPUT
 # @TEST-EXEC: btest-bg-wait 15
 # @TEST-EXEC: cat zeek/marker >out 2>&1 || echo "no marker" >out

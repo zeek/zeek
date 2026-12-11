@@ -97,6 +97,8 @@ void Raw::DoClose() {
             TerminateProcess(h, 1);
         }
 
+        // XXX: This should have no effect. On Windows, the process
+        // will have been terminated by one of the calls above.
         if ( forcekill && h != INVALID_HANDLE_VALUE ) {
             Sleep(200);
             TerminateProcess(h, 9);

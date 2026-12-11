@@ -27,7 +27,7 @@ Detailed Interface
 Events
 ######
 .. zeek:id:: IGMP::leave_group
-   :source-code: policy/protocols/conn/multicast-participants.zeek 174 180
+   :source-code: policy/protocols/conn/multicast-participants.zeek 175 181
 
    :Type: :zeek:type:`event` (source: :zeek:type:`addr`, group_addr: :zeek:type:`addr`)
 
@@ -53,7 +53,7 @@ Events
    :param group_addr: Multicast group address
 
 .. zeek:id:: IGMP::membership_report_v1
-   :source-code: policy/protocols/conn/multicast-participants.zeek 143 146
+   :source-code: policy/protocols/conn/multicast-participants.zeek 144 147
 
    :Type: :zeek:type:`event` (source: :zeek:type:`addr`, group_addr: :zeek:type:`addr`)
 
@@ -66,7 +66,7 @@ Events
    :param group_addr: Multicast group address
 
 .. zeek:id:: IGMP::membership_report_v2
-   :source-code: policy/protocols/conn/multicast-participants.zeek 148 151
+   :source-code: policy/protocols/conn/multicast-participants.zeek 149 152
 
    :Type: :zeek:type:`event` (source: :zeek:type:`addr`, group_addr: :zeek:type:`addr`)
 
@@ -79,7 +79,7 @@ Events
    :param group_addr: Multicast group address
 
 .. zeek:id:: IGMP::membership_report_v3
-   :source-code: policy/protocols/conn/multicast-participants.zeek 153 172
+   :source-code: policy/protocols/conn/multicast-participants.zeek 154 173
 
    :Type: :zeek:type:`event` (source: :zeek:type:`addr`, groups: :zeek:type:`vector` of :zeek:type:`IGMP::Group`)
 

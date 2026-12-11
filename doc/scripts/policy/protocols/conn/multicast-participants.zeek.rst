@@ -55,7 +55,7 @@ Detailed Interface
 Redefinable Options
 ###################
 .. zeek:id:: Conn::max_igmp_groups
-   :source-code: policy/protocols/conn/multicast-participants.zeek 43 43
+   :source-code: policy/protocols/conn/multicast-participants.zeek 44 44
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -67,7 +67,7 @@ Redefinable Options
    the limiting.
 
 .. zeek:id:: Conn::max_igmp_sources_per_group
-   :source-code: policy/protocols/conn/multicast-participants.zeek 49 49
+   :source-code: policy/protocols/conn/multicast-participants.zeek 50 50
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -81,7 +81,7 @@ Redefinable Options
 Types
 #####
 .. zeek:type:: Conn::MulticastParticipantsInfo
-   :source-code: policy/protocols/conn/multicast-participants.zeek 17 33
+   :source-code: policy/protocols/conn/multicast-participants.zeek 18 34
 
    :Type: :zeek:type:`record`
 
@@ -123,7 +123,7 @@ Types
 Events
 ######
 .. zeek:id:: Conn::log_multicast
-   :source-code: policy/protocols/conn/multicast-participants.zeek 37 37
+   :source-code: policy/protocols/conn/multicast-participants.zeek 38 38
 
    :Type: :zeek:type:`event` (rec: :zeek:type:`Conn::MulticastParticipantsInfo`)
 
@@ -133,7 +133,7 @@ Events
 Hooks
 #####
 .. zeek:id:: Conn::log_policy_multicast
-   :source-code: policy/protocols/conn/multicast-participants.zeek 13 13
+   :source-code: policy/protocols/conn/multicast-participants.zeek 14 14
 
    :Type: :zeek:type:`Log::PolicyHook`
 

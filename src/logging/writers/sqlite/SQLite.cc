@@ -278,9 +278,9 @@ int SQLite::AddParams(Value* val, int pos) {
     switch ( val->type ) {
         case TYPE_BOOL: return sqlite3_bind_int(st, pos, val->val.int_val != 0 ? 1 : 0);
 
-        case TYPE_INT: return sqlite3_bind_int(st, pos, val->val.int_val);
+        case TYPE_INT: return sqlite3_bind_int64(st, pos, val->val.int_val);
 
-        case TYPE_COUNT: return sqlite3_bind_int(st, pos, val->val.uint_val);
+        case TYPE_COUNT: return sqlite3_bind_int64(st, pos, val->val.uint_val);
 
         case TYPE_PORT: return sqlite3_bind_int(st, pos, val->val.port_val.port);
 

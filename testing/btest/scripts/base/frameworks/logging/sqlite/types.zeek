@@ -16,7 +16,7 @@ module SSH;
 export {
 	redef enum Log::ID += { LOG };
 
-	type Log: record {
+	type Info: record {
 		b: bool;
 		i: int;
 		e: Log::ID;
@@ -47,7 +47,7 @@ function foo(i : count) : string
 
 event zeek_init()
 {
-	Log::create_stream(SSH::LOG, [$columns=Log]);
+	Log::create_stream(SSH::LOG, [$columns=Info]);
 	Log::remove_filter(SSH::LOG, "default");
 
 	local filter: Log::Filter = [$name="sqlite", $path="ssh", $writer=Log::WRITER_SQLITE];
@@ -56,7 +56,7 @@ event zeek_init()
 	local empty_set: set[string];
 	local empty_vector: vector of string;
 
-	Log::write(SSH::LOG, [
+	local info = Info(
 		$b=T,
 		$i=-42,
 		$e=SSH::LOG,
@@ -73,6 +73,13 @@ event zeek_init()
 		$se=empty_set,
 		$vc=vector(10, 20, 30),
 		$ve=empty_vector,
-		$f=foo
-		]);
+		$f=foo,
+	);
+
+	Log::write(SSH::LOG, info);
+
+	# Using 2**60 for int and count as regression test for #6226.
+	info$i = -1152921504606846976;
+	info$c = 1152921504606846976;
+	Log::write(SSH::LOG, info);
 }

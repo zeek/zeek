@@ -53,6 +53,8 @@ bool IRC_Analyzer::IsValidClientCommand(const std::string& command) {
 }
 
 void IRC_Analyzer::DeliverStream(int length, const u_char* line, bool orig) {
+    static const auto* zip_component = analyzer_mgr->Lookup("ZIP", false);
+
     static auto irc_join_list = id::find_type<TableType>("irc_join_list");
     static auto irc_join_info = id::find_type<RecordType>("irc_join_info");
     analyzer::tcp::TCP_ApplicationAnalyzer::DeliverStream(length, line, orig);
@@ -164,7 +166,8 @@ void IRC_Analyzer::DeliverStream(int length, const u_char* line, bool orig) {
     if ( orig && orig_status == WAIT_FOR_REGISTRATION ) {
         if ( command == "PASS" ) {
             vector<string> p = SplitWords(params, ' ');
-            if ( p.size() > 3 && (p[3].find('Z') <= p[3].size() || p[3].find('z') <= p[3].size()) )
+            if ( p.size() > 3 && (p[3].find('Z') <= p[3].size() || p[3].find('z') <= p[3].size()) && zip_component &&
+                 zip_component->Enabled() )
                 orig_zip_status = ACCEPT_ZIP;
             else
                 orig_zip_status = NO_ZIP;
@@ -183,7 +186,8 @@ void IRC_Analyzer::DeliverStream(int length, const u_char* line, bool orig) {
     if ( ! orig && resp_status == WAIT_FOR_REGISTRATION ) {
         if ( command == "PASS" ) {
             vector<string> p = SplitWords(params, ' ');
-            if ( p.size() > 3 && (p[3].find('Z') <= p[3].size() || p[3].find('z') <= p[3].size()) )
+            if ( p.size() > 3 && (p[3].find('Z') <= p[3].size() || p[3].find('z') <= p[3].size()) && zip_component &&
+                 zip_component->Enabled() )
                 resp_zip_status = ACCEPT_ZIP;
             else
                 resp_zip_status = NO_ZIP;

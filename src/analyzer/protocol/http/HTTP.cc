@@ -199,12 +199,14 @@ private:
 };
 
 void HTTP_Entity::DeliverBody(int len, const char* data, bool trailing_CRLF) {
+    static const auto* zip_component = analyzer_mgr->Lookup("ZIP", false);
+
     if ( encoding == GZIP || encoding == DEFLATE ) {
         analyzer::zip::ZIP_Analyzer::Method method =
             encoding == GZIP ? analyzer::zip::ZIP_Analyzer::GZIP : analyzer::zip::ZIP_Analyzer::DEFLATE;
 
         if ( ! zip ) {
-            if ( ! analyzer_mgr->Lookup("ZIP", false)->Enabled() ) {
+            if ( ! zip_component || ! zip_component->Enabled() ) {
                 encoding = IDENTITY;
                 DeliverBodyClear(len, data, trailing_CRLF);
                 return;

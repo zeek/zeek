@@ -1,3 +1,99 @@
+9.1.0-dev.860 | 2026-12-10 15:58:48 -0500
+
+  * GH-6187: ZAM: Fix assignment-after-merge bad propagation (Evan Typanski, Corelight)
+
+    Fixes #6187
+
+    The EndedDueToAssignment flag didn't apply to the loop, so the empty
+    string propagated to the final append. There are a number of annoying
+    details in here, but the gist is that without the flag, the RHS lookup
+    for `s` skipped the loop's merged definition and picked up that first
+    `s = ""`. That resulted in `s = "" + "]"`, meaning `s = "]"`.
+
+    The loop still existed, but that incorrect propagation caused a wrong
+    result.
+
+    The fix makes sure EndedDueToAssignment is set when an assignment ends
+    a merge as well. That means `s` won't have a constant value.
+
+    Coded by GPT 6.2 sol.
+
+9.1.0-dev.858 | 2026-12-10 18:23:23 +0100
+
+  * cloexec-leak test: ignore SIGPIPE in the raw reader child (Manne Rithvik)
+
+    Now that the Raw reader resets SIGPIPE to its default disposition for
+    spawned children, the child in this test is killed by SIGPIPE on its
+    first write after the parent Zeek process is killed. Previously the
+    child inherited Zeek's ignored SIGPIPE. Ignore it explicitly in the
+    child so it survives as the test expects.
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+  * Raw reader: apply the signal mask and defaults to spawned children (Manne Rithvik)
+
+    posix_spawn() uses the signal mask and the default-signal set from the
+    attributes only when POSIX_SPAWN_SETSIGMASK and POSIX_SPAWN_SETSIGDEF are
+    set. Without them the child inherits the reader thread's mask, which
+    blocks all signals. dash clears its mask on startup, so this was hidden
+    on Debian and Ubuntu, but bash (/bin/sh on Fedora and macOS) keeps it:
+    the SIGTERM sent in DoClose() stayed pending, and force_kill went
+    straight to SIGKILL.
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+  * GH-6185: Raw reader: wait 200 ms, not 200 us, before SIGKILL with force_kill (Manne Rithvik)
+
+    Raw::DoClose() called usleep(200) between SIGTERM and SIGKILL when
+    force_kill is set. usleep() takes microseconds, so the child got 1/1000
+    of the 200 ms grace period the comment describes (and that the Windows
+    branch's Sleep(200) already uses), and children with a SIGTERM handler
+    were effectively always SIGKILLed.
+
+    Add a btest whose child needs ~10 ms to handle SIGTERM and writes a
+    marker file when it does.
+
+    Closes #6185
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+9.1.0-dev.854 | 2026-12-10 09:57:16 -0700
+
+  * CI: Push x.0 tag for any LTS release, not just latest LTS (Tim Wojtulewicz, Corelight)
+
+9.1.0-dev.852 | 2026-12-10 10:20:51 -0500
+
+  * Require Spicy for tests depending on Spicy analyzers (Evan Typanski, Corelight)
+
+  * Fix scripts when Spicy is disabled (Evan Typanski, Corelight)
+
+    Spicy-only analyzers (Syslog TCP, IGMP, ZIP) were referenced from scripts
+    without a guard, breaking script parsing or causing startup errors and
+    warnings in builds without Spicy.
+
+  * GH-6176: Fix MSVC build with `DISABLE_SPICY` (Evan Typanski, Corelight)
+
+    Fixes #6176
+
+    The JIT export DEF generation unconditionally referenced the HILTI/Spicy
+    runtime targets. Only pass those inputs when Spicy is enabled, but keep
+    generating the DEF so Zeek symbols are still exported for dynamic plugins.
+
+9.1.0-dev.848 | 2026-12-10 10:16:29 +0100
+
+  * Fix baseline float normalization for sqlite-3.55.0 (Benjamin Bannier, Corelight)
+
+    Different versions of SQLite might display floats with varying
+    precision. We would previously normalize test baselines with
+
+        .dbconfig fp_digits 15
+
+    With sqlite-3.55.0 that option is now a no-op[^1] and not viable
+    anymore, so this patch does the normalization in a test canonifier
+    instead.
+
+    [^1]: https://www.sqlite.org/changes.html#:~:text=The%20SQLITE%5FDBCONFIG%5FFP%5FDIGITS%20option%20to%20sqlite3%5Fdb%5Fconfig%28%29%20is%20now%20a%20no%2Dop%20because%20it%20proved%20unsafe%20when%20misused%2E
+
 9.1.0-dev.845 | 2026-12-09 14:29:27 -0700
 
   * Fix permanent redirects in docs (Tim Wojtulewicz, Corelight)

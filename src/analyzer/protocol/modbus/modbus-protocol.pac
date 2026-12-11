@@ -314,9 +314,9 @@ type ReadFileRecordRequest(header: ModbusTCP_TransportHeader) = record {
 
 # Support data structure for the following message type.
 type FileRecordResponse = record {
-	file_len:    uint8; #    &check(file_len >= 0x07 && file_len <= 0xF5);
+	file_len:    uint8; #    &enforce(file_len >= 1);
 	ref_type:    uint8; #    &check(ref_type == 6);
-	record_data: bytestring &length=file_len;
+	record_data: bytestring &length=(file_len - 1);
 } &byteorder=bigendian;
 
 # RESPONSE FC=20

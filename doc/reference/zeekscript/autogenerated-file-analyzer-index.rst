@@ -296,7 +296,7 @@ Options/Constants
 +++++++++++++++++
 
 .. zeek:id:: X509::max_bytes
-   :source-code: base/init-bare.zeek 5617 5617
+   :source-code: base/init-bare.zeek 5597 5597
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -307,7 +307,7 @@ Options/Constants
    disables the limitation.
 
 .. zeek:id:: OCSP::max_bytes
-   :source-code: base/init-bare.zeek 5626 5626
+   :source-code: base/init-bare.zeek 5606 5606
 
    :Type: :zeek:type:`count`
    :Attributes: :zeek:attr:`&redef`
@@ -321,7 +321,7 @@ Types
 +++++
 
 .. zeek:type:: X509::Certificate
-   :source-code: base/init-bare.zeek 5566 5581
+   :source-code: base/init-bare.zeek 5546 5561
 
    :Type: :zeek:type:`record`
 
@@ -398,7 +398,7 @@ Types
 
 
 .. zeek:type:: X509::Extension
-   :source-code: base/init-bare.zeek 5583 5589
+   :source-code: base/init-bare.zeek 5563 5569
 
    :Type: :zeek:type:`record`
 
@@ -430,7 +430,7 @@ Types
 
 
 .. zeek:type:: X509::BasicConstraints
-   :source-code: base/init-bare.zeek 5591 5594
+   :source-code: base/init-bare.zeek 5571 5574
 
    :Type: :zeek:type:`record`
 
@@ -448,7 +448,7 @@ Types
 
 
 .. zeek:type:: X509::SubjectAlternativeName
-   :source-code: base/init-bare.zeek 5596 5602
+   :source-code: base/init-bare.zeek 5576 5582
 
    :Type: :zeek:type:`record`
 
@@ -480,7 +480,7 @@ Types
 
 
 .. zeek:type:: X509::Result
-   :source-code: base/init-bare.zeek 5605 5612
+   :source-code: base/init-bare.zeek 5585 5592
 
    :Type: :zeek:type:`record`
 

@@ -23,4 +23,8 @@ event zeek_init()
 	# Test input string length limiting.
 	local b = find_all_ordered(v[0], pat, 5);
 	print b;
+
+	# A pattern that can match the empty string only returns its non-empty matches.
+	print find_all_ordered("abcdef", /x*/);
+	print find_all_ordered("axxbxc", /x*/);
 	}

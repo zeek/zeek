@@ -1,3 +1,16 @@
+9.1.0-dev.867 | 2026-12-11 17:47:00 +0100
+
+  * input/Raw: Skip frameworks/input/raw/force-exit.zeek on Windows (Arne Welzel, Corelight)
+
+    and leave a comment in Raw.cc. There's no SIGTERM / SIGKILL distinction
+    on Windows.
+
+9.1.0-dev.865 | 2026-12-11 09:23:22 -0700
+
+  * HTTP: Statically lookup ZIP analyzer (Tim Wojtulewicz, Corelight)
+
+  * IRC: Don't instantiate ZIP analyzer if it's disabled (Tim Wojtulewicz, Corelight)
+
 9.1.0-dev.860 | 2026-12-10 15:58:48 -0500
 
   * GH-6187: ZAM: Fix assignment-after-merge bad propagation (Evan Typanski, Corelight)

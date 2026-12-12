@@ -1,0 +1,28 @@
+# Broker Format Serializer
+
+This directory contains an EventSerializer implementation compatible with
+the Broker Binary v1 format, but rather than using the broker::data intermediary
+data model, it serializes Val / ZVal instances directly.
+
+## Deserialization into any types
+
+The original Broker implementation wraps values into a Broker::Data instance
+when the target type is any. With the Broker Format serializer, this is not
+the case anymore. Instead, either concrete atomic Zeek types are used, or
+otherwise everything is placed into a vector of any.
+
+See the ``cluster/broker-format/any.zeek`` and its Baseline.
+
+Zeek offers casts to support lifting such vector of any instances to concrete
+types. For example:
+
+    type MyRecord: record {
+        a: count;
+        b: string;
+    };
+
+    local v1 = any_vec(42, "forty-two");
+    local rec = v1 as MyRecord;
+
+    local v2 = any_vec(any_vec(42, "forty-two"));
+    local s = v2 as set[count, string];

@@ -81,22 +81,7 @@ static bool same_op(const Expr* op1, const Expr* op2, bool check_defs) {
         return true;
     }
 
-    // We only get here if dealing with non-reduced operands.
-    auto subop1_1 = op1->GetOp1();
-    auto subop1_2 = op2->GetOp1();
-    ASSERT(subop1_1 && subop1_2);
-
-    if ( ! same_expr(subop1_1, subop1_2) )
-        return false;
-
-    auto subop2_1 = op1->GetOp2();
-    auto subop2_2 = op2->GetOp2();
-    if ( subop2_1 && ! same_expr(subop2_1, subop2_2) )
-        return false;
-
-    auto subop3_1 = op1->GetOp3();
-    auto subop3_2 = op2->GetOp3();
-    return ! subop3_1 || same_expr(subop3_1, subop3_2);
+    return same_expr(op1, op2, check_defs);
 }
 
 static bool same_op(const ExprPtr& op1, const ExprPtr& op2, bool check_defs) {
@@ -119,6 +104,7 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
 
         case EXPR_REF: return same_expr(e1->GetOp1(), e2->GetOp1());
 
+        // Preserve separate evaluations of these expressions.
         case EXPR_CLONE:
         case EXPR_RECORD_CONSTRUCTOR:
         case EXPR_REC_CONSTRUCT_WITH_REC:
@@ -127,19 +113,13 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
         case EXPR_VECTOR_CONSTRUCTOR:
         case EXPR_EVENT:
         case EXPR_SCHEDULE:
-            // These always generate a new value.
-            return false;
-
         case EXPR_INCR:
         case EXPR_DECR:
-        case EXPR_AND_AND:
-        case EXPR_OR_OR:
         case EXPR_ASSIGN:
         case EXPR_FIELD_ASSIGN:
         case EXPR_INDEX_SLICE_ASSIGN:
-            // All of these should have been translated into something
-            // else.
-            reporter->InternalError("Unexpected tag in Reducer::same_expr");
+        case EXPR_AND_AND:
+        case EXPR_OR_OR: return false;
 
         case EXPR_ANY_INDEX: {
             auto a1 = static_cast<const AnyIndexExpr*>(e1);
@@ -209,6 +189,22 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
             return same_expr(c1->Args(), c2->Args(), check_defs);
         }
 
+        case EXPR_INLINE: {
+            // Basically equivalent to the above call case
+            auto i1 = static_cast<const InlineExpr*>(e1);
+            auto i2 = static_cast<const InlineExpr*>(e2);
+            auto f1 = i1->Func();
+            auto f2 = i2->Func();
+
+            if ( f1 != f2 )
+                return false;
+
+            if ( ! f1->IsPure() )
+                return false;
+
+            return same_expr(i1->Args().get(), i2->Args().get(), check_defs);
+        }
+
         case EXPR_LAMBDA: return false;
 
         case EXPR_IS: {
@@ -221,9 +217,51 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
             return same_type(i1->TestType(), i2->TestType());
         }
 
-        default:
+        case EXPR_NOT:
+        case EXPR_COMPLEMENT:
+        case EXPR_POSITIVE:
+        case EXPR_NEGATE:
+        case EXPR_ADD:
+        case EXPR_SUB:
+        case EXPR_AGGR_ADD:
+        case EXPR_AGGR_DEL:
+        case EXPR_ADD_TO:
+        case EXPR_REMOVE_FROM:
+        case EXPR_TIMES:
+        case EXPR_DIVIDE:
+        case EXPR_MASK:
+        case EXPR_MOD:
+        case EXPR_AND:
+        case EXPR_OR:
+        case EXPR_XOR:
+        case EXPR_LSHIFT:
+        case EXPR_RSHIFT:
+        case EXPR_LT:
+        case EXPR_LE:
+        case EXPR_EQ:
+        case EXPR_NE:
+        case EXPR_GE:
+        case EXPR_GT:
+        case EXPR_COND:
+        case EXPR_INDEX:
+        case EXPR_IN:
+        case EXPR_ARITH_COERCE:
+        case EXPR_RECORD_COERCE:
+        case EXPR_TABLE_COERCE:
+        case EXPR_VECTOR_COERCE:
+        case EXPR_TO_ANY_COERCE:
+        case EXPR_FROM_ANY_COERCE:
+        case EXPR_SIZE:
+        case EXPR_CAST:
+        case EXPR_APPEND_TO:
+        case EXPR_INDEX_ASSIGN:
+        case EXPR_FIELD_LHS_ASSIGN:
+        case EXPR_REC_ASSIGN_FIELDS:
+        case EXPR_REC_ADD_FIELDS:
+        case EXPR_FROM_ANY_VEC_COERCE:
+        case EXPR_SCRIPT_OPT_BUILTIN:
             if ( ! e1->GetOp1() )
-                reporter->InternalError("Bad default in Reducer::same_expr");
+                reporter->InternalError("Missing first operand in Reducer::same_expr");
 
             if ( ! same_op(e1->GetOp1(), e2->GetOp1(), check_defs) )
                 return false;
@@ -235,7 +273,12 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
                 return false;
 
             return true;
+
+        case EXPR_ANY:
+        case EXPR_NOP: break;
     }
+
+    reporter->InternalError("Unexpected tag in Reducer::same_expr");
 }
 
 bool same_expr(const ExprPtr& e1, const ExprPtr& e2) { return same_expr(e1.get(), e2.get(), false); }

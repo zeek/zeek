@@ -18,7 +18,7 @@ namespace {
 // d yet; the caller then waits for more data.
 int ResyncOffset(const u_char* d, int len, bool& need_more) {
     auto plausible = [d, len](int i) {
-        int l = (d[i + 4] << 8) | d[i + 5];
+        int l = (static_cast<uint32_t>(d[i + 4] << 8u)) | d[i + 5];
         return d[i + 2] == 0 && d[i + 3] == 0 && l >= 2 && l <= 254 && (d[i + 7] & 0x7f) != 0;
     };
 
@@ -27,7 +27,7 @@ int ResyncOffset(const u_char* d, int len, bool& need_more) {
     for ( int i = 0; i + 8 <= len; ++i ) {
         if ( ! plausible(i) )
             continue;
-        int next = i + 6 + ((d[i + 4] << 8) | d[i + 5]);
+        int next = i + 6 + (static_cast<uint32_t>(d[i + 4] << 8u) | d[i + 5]);
         if ( next + 8 > len ) {
             need_more = true;
             return i;

@@ -203,3 +203,5 @@ Trace Index/Sources:
 - ntlm/oem-utf16.pcap
   Flow extracted and rewritten from `smb2_locks.tshark.pcap`
   attached to https://gitlab.com/wireshark/wireshark/-/work_items/18810
+- modbus/pac3220-fc20.pcap
+  Generated in a lab environment from a Siemens PAC3220

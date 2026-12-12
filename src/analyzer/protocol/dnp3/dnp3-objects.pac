@@ -603,18 +603,18 @@ type Response_Data_Object(function_code: uint8, qualifier_field: uint8, object_t
 		0x5302 -> priregobjdesc: PrivRegObjDesc;
 
 	# device storage g85
-		0x5501 -> desc_ele: DescEle;
+		0x5501 -> desc_ele: Free_Format_DescEle(qualifier_field, prefix.prefix_value);
 
 	# data descriptor table g86
-		0x5601 -> desc_ele86: DescEle;
+		0x5601 -> desc_ele86: Free_Format_DescEle(qualifier_field, prefix.prefix_value);
 		0x5602 -> cha: uint8;
-		0x5603 -> point_index_attr: Debug_Byte;
+		0x5603 -> point_index_attr: Free_Format_Bytes(qualifier_field, prefix.prefix_value);
 
 	# Data set g87
-		0x5701 -> present_value: Debug_Byte;
+		0x5701 -> present_value: Free_Format_Bytes(qualifier_field, prefix.prefix_value);
 
 	# Data set event g88
-		0x5801 -> snapshot: Debug_Byte;
+		0x5801 -> snapshot: Free_Format_Bytes(qualifier_field, prefix.prefix_value);
 
 	# status of request operation g91
 		0x5b01 -> activate_conf: ActivateConf;
@@ -1379,6 +1379,27 @@ type DescEle = record {
 	max_len: uint8;
 	ancillary: uint8;
 } &byteorder = littleendian;
+
+# The data set objects g85 to g88 are free-format: with the 0x4B, 0x5B and 0x6B
+# qualifiers every object is as long as its size prefix, so it must not read past
+# it. Other qualifiers give no size and keep the previous parsing.
+type Free_Format_DescEle(qualifier_field: uint8, object_size: uint32) = record {
+	element: case ( qualifier_field & 0xf0 ) of {
+		0x40, 0x50, 0x60 -> sized: bytestring &length = object_size;
+		default -> unsized: DescEle;
+	};
+} &byteorder = littleendian;
+
+type Free_Format_Bytes(qualifier_field: uint8, object_size: uint32) = record {
+	data: case ( qualifier_field & 0xf0 ) of {
+		0x40, 0x50, 0x60 -> sized: Sized_Debug_Byte(object_size);
+		default -> unsized: Debug_Byte;
+	};
+} &byteorder = littleendian;
+
+type Sized_Debug_Byte(object_size: uint32) = record {
+	debug: bytestring &length = object_size;
+};
 
 # data descriptor element g86
 

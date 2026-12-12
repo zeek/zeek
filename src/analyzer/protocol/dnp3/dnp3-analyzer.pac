@@ -999,3 +999,7 @@ refine typeattr File_Transport += &let {
 refine typeattr Debug_Byte += &let {
 	process_request: bool =  $context.flow.get_dnp3_debug_byte(debug);
 };
+
+refine typeattr Sized_Debug_Byte += &let {
+	process_request: bool =  $context.flow.get_dnp3_debug_byte(debug);
+};

@@ -248,6 +248,7 @@ export {
 		["netbios_server_session_request"]      = ACTION_LOG,
 		["unknown_netbios_type"]                = ACTION_LOG,
 		["excessively_large_fragment"]          = ACTION_LOG,
+		["oversized_reassembled_packet"]        = ACTION_LOG,
 		["excessively_small_fragment"]          = ACTION_LOG_PER_ORIG,
 		["fragment_inconsistency"]              = ACTION_LOG_PER_ORIG,
 		["fragment_overlap"]                    = ACTION_LOG_PER_ORIG,

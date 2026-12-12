@@ -89,6 +89,13 @@ std::optional<broker::zeek::Event> detail::to_broker_event(const zeek::cluster::
 }
 
 std::optional<zeek::cluster::Event> detail::to_zeek_event(const broker::zeek::Event& ev) {
+    // The event may come from an untrusted source: Check its structure before
+    // accessing any of its fields or metadata.
+    if ( ! ev.valid() ) {
+        zeek::reporter->Warning("received invalid broker Event: %s", broker::to_string(ev.as_data()).c_str());
+        return std::nullopt;
+    }
+
     auto&& name = ev.name();
     auto&& args = ev.args();
 
@@ -261,6 +268,79 @@ TEST_CASE("roundtrip") {
         CHECK_EQ(result->Args().size(), 2u);
         REQUIRE(result->Metadata());
         CHECK_EQ(result->Metadata()->size(), 1u);
+    }
+}
+
+TEST_CASE("invalid events") {
+    auto* handler = zeek::event_registry->Lookup("Supervisor::node_status");
+    REQUIRE(handler);
+
+    const broker::vector args{std::string{"TEST"}, broker::count{42}};
+
+    SUBCASE("binary") {
+        detail::BrokerBinV1_Serializer serializer;
+
+        // Broker does not stop us from building events with arbitrary metadata.
+        auto list = [](std::initializer_list<broker::data> xs) { return broker::data{broker::vector(xs)}; };
+        auto unserialize = [&](std::initializer_list<broker::data> meta) {
+            broker::zeek::Event ev("Supervisor::node_status", args, broker::vector(meta));
+            auto [raw, size] = ev.raw().shared_envelope()->raw_bytes();
+            return serializer.UnserializeEvent({reinterpret_cast<const std::byte*>(raw), size});
+        };
+
+        const broker::data one{broker::count{1}};
+        const broker::data two{broker::count{2}};
+        const broker::data ts{broker::timestamp{}};
+
+        // Metadata entries are [count, value] pairs.
+        CHECK(unserialize({}));
+        CHECK(unserialize({list({one, ts})}));
+
+        CHECK_FALSE(unserialize({one}));
+        CHECK_FALSE(unserialize({list({})}));
+        CHECK_FALSE(unserialize({list({one})}));
+        CHECK_FALSE(unserialize({list({one, ts, ts})}));
+        CHECK_FALSE(unserialize({list({broker::data{std::string{"1"}}, ts})}));
+        CHECK_FALSE(unserialize({list({one, two})}));
+        CHECK_FALSE(unserialize({list({one, ts}), one}));
+    }
+
+    SUBCASE("json") {
+        detail::BrokerJsonV1_Serializer serializer;
+
+        auto unserialize = [&](const std::string& event_fields) {
+            std::string json =
+                R"({"@data-type":"vector","data":[{"@data-type":"count","data":1},{"@data-type":"count","data":1},{"@data-type":"vector","data":[)" +
+                event_fields + "]}]}";
+            return serializer.UnserializeEvent({reinterpret_cast<const std::byte*>(json.data()), json.size()});
+        };
+
+        const std::string name = R"({"@data-type":"string","data":"Supervisor::node_status"})";
+        const std::string args_json =
+            R"({"@data-type":"vector","data":[{"@data-type":"string","data":"TEST"},{"@data-type":"count","data":42}]})";
+        const std::string count1 = R"({"@data-type":"count","data":1})";
+        const std::string ts = R"({"@data-type":"timestamp","data":"1970-01-01T00:00:00.000"})";
+        auto vec = [](const std::string& elements) { return R"({"@data-type":"vector","data":[)" + elements + "]}"; };
+        auto with_meta = [&](const std::string& meta) { return name + "," + args_json + "," + meta; };
+
+        CHECK(unserialize(name + "," + args_json));
+        CHECK(unserialize(with_meta(vec(vec(count1 + "," + ts)))));
+        CHECK(unserialize(with_meta(vec(""))));
+
+        // Metadata that is not a list of [count, value] pairs.
+        CHECK_FALSE(unserialize(with_meta(count1)));
+        CHECK_FALSE(unserialize(with_meta(vec(count1))));
+        CHECK_FALSE(unserialize(with_meta(vec(vec("")))));
+        CHECK_FALSE(unserialize(with_meta(vec(vec(count1)))));
+        CHECK_FALSE(unserialize(with_meta(vec(vec(count1 + "," + ts + "," + ts)))));
+        CHECK_FALSE(unserialize(with_meta(vec(vec(ts + "," + ts)))));
+        CHECK_FALSE(unserialize(with_meta(vec(vec(count1 + "," + count1)))));
+        CHECK_FALSE(unserialize(with_meta(vec(vec(count1 + "," + ts) + "," + count1))));
+
+        // Event fields of the wrong type.
+        CHECK_FALSE(unserialize(count1 + "," + args_json));
+        CHECK_FALSE(unserialize(name + "," + count1));
+        CHECK_FALSE(unserialize(name));
     }
 }
 TEST_SUITE_END();

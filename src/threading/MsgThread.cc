@@ -13,6 +13,8 @@
 #include "zeek/iosource/Manager.h"
 #include "zeek/threading/Manager.h"
 
+#include "const.bif.netvar_h"
+
 // Set by Zeek's main signal handler.
 extern int signal_val;
 
@@ -473,6 +475,8 @@ void MsgThread::GetStats(Stats* stats) {
 }
 
 void MsgThread::Process() {
+    size_t processed = 0;
+
     while ( HasOut() ) {
         Message* msg = RetrieveOut();
         assert(msg);
@@ -483,6 +487,21 @@ void MsgThread::Process() {
         }
 
         delete msg;
+
+        ++processed;
+
+        if ( BifConst::Threading::max_process_messages > 0 ) {
+            // Yield from Process() if Threading::max_process_messages has been
+            // set and this thread isn't being stopped or its IO source vanished.
+            if ( processed >= BifConst::Threading::max_process_messages && ! Stopping() && io_source ) {
+                // Want to continue in the next IO loop round, so fire
+                // the flare again. We could probably also change the
+                // GetNextTimeout() hook to check HasOut() and avoid
+                // the flare, but keep this pattern for now.
+                io_source->Fire();
+                break;
+            }
+        }
     }
 }
 

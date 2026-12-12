@@ -211,6 +211,11 @@ Changed Functionality
 - Two new events were added to the DCE-RPC analyzer: ``dce_rpc_fault()`` and ``dce_rpc_fault_stub()``
   for when the DCE-RPC parser encounters a fault PDU.
 
+- The ``MsgThread::Process()`` method now yields to the IO loop after processing
+  ``Threading::max_process_messages`` input messages (default: 1000). This should
+  prevent a single IO source such as an input reader from monopolizing the IO loop.
+  This behavior change may be reverted by ``redef Threading::max_process_messages = 0``.
+
 Deprecated Functionality
 ------------------------
 

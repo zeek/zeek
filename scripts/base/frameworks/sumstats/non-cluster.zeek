@@ -30,22 +30,23 @@ event SumStats::process_epoch_result(ss: SumStat, now: time, data: ResultTable)
 
 function do_finish_epoch(ss: SumStat)
 	{
-	if ( ss$name !in result_store || ! ss?$epoch_result )
+	if ( ss$name !in result_store )
 		return;
 
 	local data = result_store[ss$name];
 	local now = network_time();
 	if ( zeek_is_terminating() )
 		{
-		for ( key, val in data )
-			ss$epoch_result(now, key, val);
+		if ( ss?$epoch_result )
+			for ( key, val in data )
+				ss$epoch_result(now, key, val);
 
 		if ( ss?$epoch_finished )
 			ss$epoch_finished(now);
 		}
 	else
 		{
-		if ( |data| > 0 )
+		if ( ss?$epoch_result && |data| > 0 )
 			event SumStats::process_epoch_result(ss, now, copy(data));
 		else
 			{

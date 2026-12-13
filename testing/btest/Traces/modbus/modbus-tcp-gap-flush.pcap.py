@@ -23,6 +23,7 @@ after 9 octets, inside the tail, so they must not be taken as an ADU:
 
   port 40015  the requests after it follow
   port 40016  the client sends nothing after it, then FIN
+  port 40017  request 5 is lost too (a second gap), then the requests after it follow
 
 Written with the assistance of Claude (Anthropic, model claude-opus-5-5), reviewed by the author.
 """
@@ -84,10 +85,11 @@ def connection(pkts, port, case):
 
     if case == "cut-header-eof":
         last = 4
+    lost = {4, 5} if case == "cut-header-gap" else {4}
 
     tid = 0
     while tid <= last:
-        if tid == 4 and case in ("cut-header", "cut-header-eof"):
+        if tid == 4 and case in ("cut-header", "cut-header-eof", "cut-header-gap"):
             r = wmr(4)
             cs += 6  # the MBAP header is lost
             pkts.append(packet(c, s, port, 502, cs, ss, 0x18, r[6:]))
@@ -110,7 +112,7 @@ def connection(pkts, port, case):
             tid = 7
             continue
         r = req(tid)
-        if tid != 4:
+        if tid not in lost:
             pkts.append(packet(c, s, port, 502, cs, ss, 0x18, r))
         cs += len(r)
         pkts.append(packet(s, c, 502, port, ss, cs, 0x18, resp(tid)))
@@ -138,6 +140,7 @@ def main():
     connection(pkts, 40014, "open")
     connection(pkts, 40015, "cut-header")
     connection(pkts, 40016, "cut-header-eof")
+    connection(pkts, 40017, "cut-header-gap")
     with open(out, "wb") as f:
         f.write(
             struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 0)

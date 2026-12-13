@@ -24,6 +24,9 @@ public:
     static analyzer::Analyzer* Instantiate(Connection* conn) { return new ModbusTCP_Analyzer(conn); }
 
 protected:
+    // Deliver the ADU of a candidate held after a gap, if complete.
+    void FlushHeld(bool orig);
+
     binpac::ModbusTCP::ModbusTCP_Conn* interp;
 
     // After a TCP gap, per direction (index: orig): skip to the next

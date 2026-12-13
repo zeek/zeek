@@ -46,6 +46,19 @@ int ResyncOffset(const u_char* d, int len, bool& need_more) {
     return -1;
 }
 
+// Whether the len octets at d can begin a plausible MBAP header: the checks
+// of ResyncOffset on the fields that are present.
+bool HeaderPrefixPlausible(const u_char* d, int len) {
+    if ( (len > 2 && d[2] != 0) || (len > 3 && d[3] != 0) )
+        return false;
+    if ( len > 5 ) {
+        int l = (d[4] << 8) | d[5];
+        if ( l < 2 || l > 254 )
+            return false;
+    }
+    return len <= 7 || (d[7] & 0x7f) != 0;
+}
+
 } // namespace
 
 ModbusTCP_Analyzer::ModbusTCP_Analyzer(Connection* c) : TCP_ApplicationAnalyzer("MODBUS", c) {
@@ -66,7 +79,9 @@ void ModbusTCP_Analyzer::Done() {
 void ModbusTCP_Analyzer::FlushHeld(bool orig) {
     // After a gap, pending starts at the candidate header found so far (see
     // DeliverStream). When no more data can confirm it, deliver its ADU if it
-    // is complete rather than drop it.
+    // is complete and the octets after it can begin a header. A request cut by
+    // the gap whose tail looks like a header announcing a shorter ADU is still
+    // rejected, unless fewer than three octets follow that ADU.
     if ( ! resync[orig] )
         return;
 
@@ -75,7 +90,8 @@ void ModbusTCP_Analyzer::FlushHeld(bool orig) {
         const auto* d = reinterpret_cast<const u_char*>(p.data());
         size_t adu = 6 + ((d[4] << 8) | d[5]);
         bool need_more = false;
-        if ( ResyncOffset(d, static_cast<int>(p.size()), need_more) == 0 && adu <= p.size() ) {
+        if ( ResyncOffset(d, static_cast<int>(p.size()), need_more) == 0 && adu <= p.size() &&
+             HeaderPrefixPlausible(d + adu, static_cast<int>(p.size() - adu)) ) {
             resync[orig] = false;
             std::string held(p, 0, adu);
             p.clear();

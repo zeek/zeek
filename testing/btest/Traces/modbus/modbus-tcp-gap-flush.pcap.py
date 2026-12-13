@@ -16,6 +16,14 @@ one; request 4 is lost whole, so the analyzer sees a TCP gap:
   port 40014  the same as 40013 without a FIN: the connection is still open at the end of the
               trace
 
+On two more connections, request 4 is a Write Multiple Registers request (3 registers at
+address 0) whose first 6 octets are lost. Its other 13 octets, 01 10 00 00 00 03 06 12 34 ...,
+look like an MBAP header (protocol id 0, length 3, function code 0x12) whose announced ADU ends
+after 9 octets, inside the tail, so they must not be taken as an ADU:
+
+  port 40015  the requests after it follow
+  port 40016  the client sends nothing after it, then FIN
+
 Written with the assistance of Claude (Anthropic, model claude-opus-5-5), reviewed by the author.
 """
 
@@ -66,8 +74,28 @@ def connection(pkts, port, case):
     def resp(tid):
         return mbap(tid, struct.pack("!BBH", 3, 2, tid))
 
+    def wmr(tid):  # Write Multiple Registers: 3 registers at address 0
+        return mbap(
+            tid, struct.pack("!BHHB", 16, 0, 3, 6) + bytes.fromhex("123456789abc")
+        )
+
+    def wmr_resp(tid):
+        return mbap(tid, struct.pack("!BHH", 16, 0, 3))
+
+    if case == "cut-header-eof":
+        last = 4
+
     tid = 0
     while tid <= last:
+        if tid == 4 and case in ("cut-header", "cut-header-eof"):
+            r = wmr(4)
+            cs += 6  # the MBAP header is lost
+            pkts.append(packet(c, s, port, 502, cs, ss, 0x18, r[6:]))
+            cs += len(r) - 6
+            pkts.append(packet(s, c, 502, port, ss, cs, 0x18, wmr_resp(4)))
+            ss += len(wmr_resp(4))
+            tid += 1
+            continue
         if tid == 5 and case in ("second-gap", "eof", "open"):
             # request 5 and the first 3 octets of request 6 in one segment
             seg = req(5) + req(6)[:3]
@@ -108,6 +136,8 @@ def main():
     connection(pkts, 40012, "second-gap")
     connection(pkts, 40013, "eof")
     connection(pkts, 40014, "open")
+    connection(pkts, 40015, "cut-header")
+    connection(pkts, 40016, "cut-header-eof")
     with open(out, "wb") as f:
         f.write(
             struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 0)

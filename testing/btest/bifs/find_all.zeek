@@ -21,4 +21,9 @@ event zeek_init()
 	# Test input string length limiting.
 	local b3 = find_all(a, pat, 5);
 	print |b3|;
+
+	# A pattern that can match the empty string only returns its non-empty matches.
+	print find_all("abcdef", /x*/);
+	local b4 = find_all("axxbxc", /x*/);
+	print |b4|, "xx" in b4, "x" in b4;
 	}

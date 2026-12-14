@@ -1017,6 +1017,7 @@ static bool exceeds_max_string_length(int str_len, int max_size, zeek::detail::F
 ##               empty set is returned.
 ##
 ## Returns: The set of strings in *str* that match *re*, or the empty set.
+##          Zero-length matches are not included.
 ##
 ## .. zeek:see: find_all_ordered find_first find_last strstr
 function find_all%(str: string, re: pattern, max_str_size: int &default=-1%) : string_set
@@ -1032,7 +1033,8 @@ function find_all%(str: string, re: pattern, max_str_size: int &default=-1%) : s
 	for ( const u_char* t = s; t < e; ++t )
 		{
 		int n = re->MatchPrefix(t, e - t);
-		if ( n >= 0 )
+		// An empty match is skipped: t += n - 1 would undo the loop's ++t.
+		if ( n > 0 )
 			{
 			auto idx = zeek::make_intrusive<zeek::StringVal>(n, reinterpret_cast<const char*>(t));
 			a->Assign(std::move(idx), nullptr);
@@ -1057,6 +1059,7 @@ function find_all%(str: string, re: pattern, max_str_size: int &default=-1%) : s
 ##               empty set is returned.
 ##
 ## Returns: All strings in *str* that match *re*, or an empty vector.
+##          Zero-length matches are not included.
 ##
 ## .. zeek:see: find_all find_first find_last strstr
 function find_all_ordered%(str: string, re: pattern, max_str_size: int &default=-1%) : string_vec
@@ -1072,7 +1075,8 @@ function find_all_ordered%(str: string, re: pattern, max_str_size: int &default=
 	for ( const u_char* t = s; t < e; ++t )
 		{
 		int n = re->MatchPrefix(t, e - t);
-		if ( n >= 0 )
+		// An empty match is skipped: t += n - 1 would undo the loop's ++t.
+		if ( n > 0 )
 			{
 			auto idx = zeek::make_intrusive<zeek::StringVal>(n, reinterpret_cast<const char*>(t));
 			a->Assign(a->Size(), std::move(idx));

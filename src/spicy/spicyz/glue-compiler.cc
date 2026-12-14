@@ -1772,41 +1772,103 @@ struct VisitorExportsCollect : public spicy::visitor::PreOrder {
     }
 };
 
-// Adds HILT-side `export` statements for all unit and struct types that were
-// either collected directly by `VisitorExportsCollect`, or are transitively
-// reachable from those through their fields.
+// Older external Spicy installations only understand whole-type exports.
+template<class Export>
+constexpr bool supports_field_exports = requires(const Export& e) { e.isFieldExport(); };
+
+// Preserve the record shape of the unit and struct types collected from
+// `to_val()`, including types transitively reachable through their fields.
 struct VisitorExportsMutate : public spicy::visitor::PreOrder {
     VisitorExportsMutate(Builder* builder) : builder(builder) {}
 
     void setModule(hilti::declaration::Module* m) { module = m; }
 
     hilti::Builder* builder;
-    hilti::declaration::Module* module;
+    hilti::declaration::Module* module = nullptr;
+    bool changed = false;
 
-    std::set<std::pair<hilti::ID, hilti::ID>> exported;
+    std::set<std::pair<hilti::declaration::Module*, hilti::ID>> exported;
 
-    void addExport(hilti::declaration::Type* decl) {
+    void addExport(hilti::declaration::Module* owner, const hilti::ID& id, const hilti::Meta& meta) {
+        if ( ! exported.emplace(owner, id).second )
+            return;
+
+        SPICY_DEBUG(hilti::util::fmt("Adding Spicy export for '%s' to module '%s'", id, owner->id()));
+        owner->add(builder->context(), builder->export_(id, meta));
+        changed = true;
+    }
+
+    void keepStorage(hilti::AttributeSet* attrs) {
+        if ( attrs->find(hilti::attribute::kind::AlwaysEmit) )
+            return;
+
+        attrs->add(builder->context(), builder->attribute(hilti::attribute::kind::AlwaysEmit));
+        changed = true;
+    }
+
+    void exportUnitFields(hilti::declaration::Type* decl, ::spicy::type::Unit* unit) {
+        // Use the defining scope: the glue module might not import a module
+        // that it only reaches through the type of a nested field.
+        auto* owner = decl->parent<hilti::declaration::Module>();
+        assert(owner);
+        for ( const auto& f : GlueCompiler::recordFields(unit) ) {
+            auto* item = unit->itemByName(f.id);
+            assert(item);
+
+            // Unit variables and anonymous bitfield storage aren't valid
+            // source field-export targets, but Zeek can observe them in records.
+            if ( auto* variable = item->tryAs<::spicy::type::unit::item::Variable>() )
+                keepStorage(variable->attributes());
+            else if ( auto* field = item->tryAs<::spicy::type::unit::item::Field>() ) {
+                if ( field->isAnonymous() ) {
+                    if ( field->itemType()->type()->isA<hilti::type::Bitfield>() )
+                        keepStorage(field->attributes());
+                }
+                else if ( ! field->isSkip() )
+                    addExport(owner, hilti::ID(decl->id().local(), field->id()), field->meta());
+            }
+        }
+    }
+
+    void addType(hilti::declaration::Type* decl) {
         assert(module);
         assert(decl->type()->isResolved());
 
-        if ( exported.contains({module->id(), decl->fullyQualifiedID()}) )
+        auto* t = decl->type()->type();
+        if ( auto* unit = t->tryAs<::spicy::type::Unit>() ) {
+            if constexpr ( supports_field_exports<hilti::declaration::Export> ) {
+                exportUnitFields(unit->typeDeclaration(), unit);
+                return;
+            }
+        }
+        else if ( auto* s = t->tryAs<hilti::type::Struct>() ) {
+            if constexpr ( supports_field_exports<hilti::declaration::Export> ) {
+                // Spicy-defined structs also have shallow type exports, but
+                // only named unit fields have field-export syntax.
+                if ( auto* owner = s->typeDeclaration()->parent<hilti::declaration::Module>();
+                     owner && owner->uid().parse_extension == ".spicy" ) {
+                    for ( auto* field : s->fields() )
+                        keepStorage(field->attributes());
+                }
+            }
+        }
+        else
             return;
 
-        if ( auto* t = decl->type()->type(); ! t->isA<::spicy::type::Unit>() && ! t->isA<hilti::type::Struct>() )
-            return;
-
-        SPICY_DEBUG(hilti::util::fmt("Adding Spicy export for type '%s' to module '%s'", decl->fullyQualifiedID(),
-                                     module->id()));
-        module->add(builder->context(), builder->export_(decl->fullyQualifiedID(), decl->meta()));
-        exported.emplace(module->id(), decl->fullyQualifiedID());
+        // As for fields, a transitive type may not be in the glue module's scope.
+        if ( auto* owner = decl->parent<hilti::declaration::Module>();
+             owner && owner->uid().parse_extension == ".spicy" )
+            addExport(owner, decl->id().local(), decl->meta());
+        else
+            addExport(module, decl->fullyQualifiedID(), decl->meta());
     }
 
     void operator()(hilti::declaration::Type* n) final {
-        addExport(n);
+        addType(n);
 
         for ( auto* dep : builder->context()->dependentDeclarations(n) ) {
             if ( auto* t = dep->tryAs<hilti::declaration::Type>() )
-                addExport(t);
+                addType(t);
         }
     }
 };
@@ -1824,7 +1886,7 @@ bool GlueCompiler::createHILTIExports(hilti::ASTRoot* root) {
         hilti::visitor::visit(v2, decl);
     }
 
-    return ! v2.exported.empty();
+    return v2.changed;
 }
 
 std::vector<GlueCompiler::RecordField> GlueCompiler::recordFields(const ::spicy::type::Unit* unit) {

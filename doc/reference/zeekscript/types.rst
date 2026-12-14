@@ -947,6 +947,11 @@ an ``interval`` value.  The absolute value of an ``interval`` is a
 ``double`` value equal to the number of seconds in the ``interval``
 (e.g., ``|-1 min|`` is 60.0).
 
+When printed, an ``interval`` shows its units: ``print 300sec;`` prints
+``5.0 mins``. Zeek's ASCII and JSON logs write an ``interval`` as a number of
+seconds instead, so the same value appears as ``300.000000`` in an ASCII log
+and as ``300.0`` in a JSON log.
+
 Type Conversions
 ^^^^^^^^^^^^^^^^
 

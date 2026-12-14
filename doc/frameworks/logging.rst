@@ -981,6 +981,10 @@ customizing the format of its output, see
 output format options, then be careful to check whether your post-processing
 scripts can still recognize your log files.
 
+An :zeek:type:`interval` field is written as a number of seconds, not with the
+units that ``print`` shows. For example, ``5 mins`` is logged as
+``300.000000`` by default and as ``300.0`` with ``LogAscii::use_json``.
+
 Some writer options are global (i.e., they affect all log filters using that
 log writer). For example, to change the output format of all ASCII logs to JSON
 format:

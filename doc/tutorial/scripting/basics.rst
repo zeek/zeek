@@ -376,10 +376,9 @@ change:
        framework <framework-configuration>`
 
 Use ``const`` for values that should never change, and ``option`` for a
-setting that users may want to tune, even on a running Zeek. Assigning to a
-``const`` or ``option`` is an error, for example ``option is not a modifiable
-lvalue``. Redefinitions are covered in more detail below. For more information,
-see :zeek:see:`const` and :zeek:see:`option`.
+setting that users may want to tune at runtime. Assigning to a
+``const`` or ``option`` is an error. Redefinitions are covered in more detail
+below. See also :zeek:see:`redef`, :zeek:see:`const` and :zeek:see:`option`.
 
 Exporting
 =========

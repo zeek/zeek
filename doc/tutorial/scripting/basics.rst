@@ -347,6 +347,40 @@ variable.
 
 For more information, see :zeek:see:`local` and :zeek:see:`global`.
 
+Globals, Constants, and Options
+===============================
+
+A ``global`` is not the only way to declare a variable outside of a function.
+Zeek also has ``const`` and ``option``. They differ in when their value can
+change:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Declaration
+     - Assign with ``=`` in scripts
+     - Change with ``redef`` at startup
+     - Change while Zeek runs
+   * - ``global``
+     - Yes
+     - Only if declared ``&redef``
+     - Yes, by assigning to it
+   * - ``const``
+     - No
+     - Only if declared ``&redef``
+     - No
+   * - ``option``
+     - No
+     - Yes
+     - Only with :zeek:see:`Option::set` or the :ref:`configuration
+       framework <framework-configuration>`
+
+Use ``const`` for values that should never change, and ``option`` for a
+setting that users may want to tune, even on a running Zeek. Assigning to a
+``const`` or ``option`` is an error, for example ``option is not a modifiable
+lvalue``. Redefinitions are covered in more detail below. For more information,
+see :zeek:see:`const` and :zeek:see:`option`.
+
 Exporting
 =========
 
@@ -459,7 +493,7 @@ You cannot redefine just anything in Zeek, only things that declare themselves
 to be redefinable. The ``&redef`` attribute makes this possible. If you're writing a
 library and want to allow users to customize parts, you may include
 ``&redef`` to allow extra fields in the record, to log more fields, or
-just to make a runtime constant configurable at startup.
+just to make a constant configurable at startup.
 
 .. literalinclude:: basics/scope_redef_attr.zeek
    :caption:

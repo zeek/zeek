@@ -8,8 +8,9 @@ export {
 	} &redef;
 
 	# You can use 'option' in order to provide config "knobs" for users.
-	# These cannot be changed when the script is executing, but can via
-	# redef.
+	# Scripts cannot assign to an option directly, but users can redef it,
+	# and it can change while Zeek runs through Option::set or the
+	# configuration framework.
 	option hostname: string = "host-1";
 }
 

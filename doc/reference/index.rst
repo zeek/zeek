@@ -13,3 +13,4 @@ default logs, its scripting language, and the frameworks it ships with.
    ../frameworks/index
    zeekscript/included
    zeekscript/metrics
+   environment-variables

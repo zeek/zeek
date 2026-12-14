@@ -92,7 +92,7 @@ std::optional<zeek::cluster::Event> detail::to_zeek_event(const broker::zeek::Ev
     // The event may come from an untrusted source: Check its structure before
     // accessing any of its fields or metadata.
     if ( ! ev.valid() ) {
-        zeek::reporter->Warning("received invalid broker Event: %s", broker::to_string(ev.as_data()).c_str());
+        zeek::reporter->Error("received invalid broker Event: %s", broker::to_string(ev.as_data()).c_str());
         return std::nullopt;
     }
 
@@ -272,10 +272,10 @@ TEST_CASE("roundtrip") {
 }
 
 TEST_CASE("invalid events") {
-    auto* handler = zeek::event_registry->Lookup("Supervisor::node_status");
+    auto* handler = zeek::event_registry->Lookup("Cluster::node_up");
     REQUIRE(handler);
 
-    const broker::vector args{std::string{"TEST"}, broker::count{42}};
+    const broker::vector args{std::string{"worker-1"}, std::string{"id-1"}};
 
     SUBCASE("binary") {
         detail::BrokerBinV1_Serializer serializer;
@@ -283,7 +283,7 @@ TEST_CASE("invalid events") {
         // Broker does not stop us from building events with arbitrary metadata.
         auto list = [](std::initializer_list<broker::data> xs) { return broker::data{broker::vector(xs)}; };
         auto unserialize = [&](std::initializer_list<broker::data> meta) {
-            broker::zeek::Event ev("Supervisor::node_status", args, broker::vector(meta));
+            broker::zeek::Event ev("Cluster::node_up", args, broker::vector(meta));
             auto [raw, size] = ev.raw().shared_envelope()->raw_bytes();
             return serializer.UnserializeEvent({reinterpret_cast<const std::byte*>(raw), size});
         };
@@ -315,9 +315,9 @@ TEST_CASE("invalid events") {
             return serializer.UnserializeEvent({reinterpret_cast<const std::byte*>(json.data()), json.size()});
         };
 
-        const std::string name = R"({"@data-type":"string","data":"Supervisor::node_status"})";
+        const std::string name = R"({"@data-type":"string","data":"Cluster::node_up"})";
         const std::string args_json =
-            R"({"@data-type":"vector","data":[{"@data-type":"string","data":"TEST"},{"@data-type":"count","data":42}]})";
+            R"({"@data-type":"vector","data":[{"@data-type":"string","data":"worker-1"},{"@data-type":"string","data":"id-1"}]})";
         const std::string count1 = R"({"@data-type":"count","data":1})";
         const std::string ts = R"({"@data-type":"timestamp","data":"1970-01-01T00:00:00.000"})";
         auto vec = [](const std::string& elements) { return R"({"@data-type":"vector","data":[)" + elements + "]}"; };

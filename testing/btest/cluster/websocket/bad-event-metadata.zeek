@@ -12,6 +12,7 @@
 #
 # @TEST-EXEC: cp $FILES/zeromq/cluster-layout-simple.zeek cluster-layout.zeek
 # @TEST-EXEC: cp $FILES/zeromq/test-bootstrap.zeek zeromq-test-bootstrap.zeek
+# @TEST-EXEC: cp $FILES/ws/wstest.py .
 #
 # @TEST-EXEC: zeek -b --parse-only manager.zeek
 # @TEST-EXEC: python3 -m py_compile client.py
@@ -59,12 +60,9 @@ event Cluster::websocket_client_lost(info: Cluster::EndpointInfo, code: count, r
 
 
 # @TEST-START-FILE client.py
-import json, os, time
-from websockets.sync.client import connect
+import wstest
 
-ws_port = os.environ['WEBSOCKET_PORT'].split('/')[0]
-ws_url = f'ws://127.0.0.1:{ws_port}/v1/messages/json'
-topic = '/zeek/event/my_topic'
+topic = "/zeek/event/my_topic"
 
 def count(n):
     return {"@data-type": "count", "data": n}
@@ -79,19 +77,10 @@ def vector(*elements):
     return {"@data-type": "vector", "data": list(elements)}
 
 def make_ping(metadata):
-    event = [string("ping"), vector(string("Hello"), count(42))]
+    ev = wstest.build_event_v1(topic, "ping", ["Hello", 42])
     if metadata is not None:
-        event.append(metadata)
-    return {
-        "type": "data-message",
-        "topic": topic,
-        "@data-type": "vector",
-        "data": [
-            count(1),  # Format
-            count(1),  # Type
-            vector(*event),
-        ],
-    }
+        ev["data"][2]["data"].append(metadata)
+    return ev
 
 # Event metadata is a vector of [count, value] vectors.
 good_ts = timestamp("1970-01-01T01:42:42")
@@ -106,40 +95,29 @@ bad_metadata = {
     "metadata is not a vector": count(1),
 }
 
-def send(ws, metadata):
-    ws.send(json.dumps(make_ping(metadata)))
-    return json.loads(ws.recv())
+def send(tc, metadata):
+    tc.send_json(make_ping(metadata))
+    return tc.recv_json()
 
 def run(ws_url):
-    with connect(ws_url) as ws:
+    with wstest.connect("ws1", ws_url) as tc:
         print("Connected!")
-        # Send subscriptions
-        ws.send(json.dumps([topic]))
-        ack = json.loads(ws.recv())
-        assert ack["type"] == "ack"
+        tc.hello_v1([topic])
 
         for name, metadata in bad_metadata.items():
-            err = send(ws, metadata)
+            err = send(tc, metadata)
             print(name, err)
             assert err["type"] == "error"
 
             # The receiver still handles good events.
-            pong = send(ws, vector(vector(count(1), good_ts)))
+            pong = send(tc, vector(vector(count(1), good_ts)))
             ev_name, ev_args = pong["data"][2]["data"][:2]
             print("pong", ev_name, ev_args)
 
         # And events without metadata.
-        pong = send(ws, None)
+        pong = send(tc, None)
         print("pong", pong["data"][2]["data"][0])
 
-def main():
-    for _ in range(100):
-        try:
-            run(ws_url)
-            break
-        except ConnectionRefusedError:
-            time.sleep(0.1)
-
 if __name__ == "__main__":
-    main()
+    wstest.main(run, wstest.WS4_URL_V1)
 # @TEST-END-FILE

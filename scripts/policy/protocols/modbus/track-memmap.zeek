@@ -121,9 +121,9 @@ event modbus_read_holding_registers_response(c: connection, headers: ModbusHeade
 			}
 		else
 			{
-			if ( max_slave_registers > 0 && |slave_regs| > max_slave_registers )
+			if ( max_slave_registers > 0 && |slave_regs| >= max_slave_registers )
 				{
-				Reporter::limit_reached_weird("modbus_max_slave_registers_exceeded", c, max_device_registers);
+				Reporter::limit_reached_weird("modbus_max_slave_registers_exceeded", c, max_slave_registers);
 
 				local slave_to_delete: count;
 				for ( slave_key, _ in slave_regs )

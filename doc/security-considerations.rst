@@ -88,9 +88,10 @@ The following lists steps you can take to protect your Zeek cluster.
   and that configuration values are validated to avoid unintended effects in the
   generated unit files.
 
-* When installing or upgrading Zeek packages using ``zkg``, verify
-  that the source repository belongs to the intended package.
-  Packages can contain Zeek scripts, native plugins, and build
-  commands configured through  ``zkg.meta``. Review package contents
-  before installation or upgrade, and avoid running the package
-  manager with unnecessary privileges.
+* Only install and load Zeek scripts and packages from trusted
+  sources. When installing or upgrading packages using ``zkg``,
+  verify that the source repository belongs to the intended
+  package. Packages can contain Zeek scripts, native plugins,
+  and build commands configured through  ``zkg.meta``. Review package
+  contents before installation or upgrade, and avoid running
+  the package manager with unnecessary privileges.

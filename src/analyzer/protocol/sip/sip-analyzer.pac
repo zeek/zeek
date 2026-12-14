@@ -50,7 +50,7 @@ refine flow SIP_Flow += {
 
 	function proc_sip_header(name: bytestring, value: bytestring): bool
 		%{
-		if ( name == "Content-Length" || name == "L" )
+		if ( strcasecmp("content-length", c_str(name)) == 0 || strcasecmp("l", c_str(name)) == 0 )
 			content_length = bytestring_to_int(value, 10);
 
 		if ( sip_header )
@@ -141,6 +141,8 @@ refine flow SIP_Flow += {
 			{
 			zeek::BifEvent::enqueue_sip_end_entity(connection()->zeek_analyzer(), connection()->zeek_analyzer()->Conn(), is_orig());
 			}
+
+		content_length = 0;
 
 		return true;
 		%}

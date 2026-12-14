@@ -166,6 +166,14 @@ event connection_timeout%(c: connection%);
 ##    new_connection new_connection_contents partial_connection udp_inactivity_timeout
 ##    tcp_inactivity_timeout icmp_inactivity_timeout unknown_ip_inactivity_timeout
 ##    conn_stats
+##
+## .. note::
+##
+##    If cleanup is only needed for some connections, for example the ones a
+##    protocol analyzer saw, consider registering a hook with
+##    :zeek:see:`Conn::register_removal_hook` instead of handling this event.
+##    A handler of this event runs for every connection, while a removal hook
+##    runs only for the connections it was registered for.
 event connection_state_remove%(c: connection%);
 
 ## Generated when a connection 4-tuple is reused. This event is raised when Zeek

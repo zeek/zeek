@@ -1,6 +1,5 @@
 %extern{
 #include "zeek/ZeekString.h"
-#include "zeek/util.h"
 %}
 
 refine flow SIP_Flow += {
@@ -51,12 +50,8 @@ refine flow SIP_Flow += {
 
 	function proc_sip_header(name: bytestring, value: bytestring): bool
 		%{
-		if ( name.length() == 14 || name.length() == 1 )
-			{
-			auto lower_name = zeek::util::strtolower(std_str(name));
-			if ( lower_name == "content-length" || lower_name == "l" )
-				content_length = bytestring_to_int(value, 10);
-			}
+		if ( strcasecmp("content-length", c_str(name)) == 0 || strcasecmp("l", c_str(name)) == 0 )
+			content_length = bytestring_to_int(value, 10);
 
 		if ( sip_header )
 			{

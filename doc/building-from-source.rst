@@ -450,5 +450,5 @@ C-Shell Syntax:
 
 Or substitute ``/opt/zeek/bin`` instead if you installed from a binary package.
 
-Zeek supports several environment variables to adjust its behavior. Take a look
-at the ``zeek --help`` output for details.
+Zeek supports several environment variables to adjust its behavior. See
+:ref:`environment-variables` for a list, or the ``zeek --help`` output.

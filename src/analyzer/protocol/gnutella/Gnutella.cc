@@ -62,7 +62,7 @@ void Gnutella_Analyzer::Done() {
 
         for ( int i = 0; i < 2; ++i, p = resp_msg_state ) {
             if ( ! p->msg_sent && p->msg_pos )
-                EnqueueConnEvent(gnutella_partial_binary_msg, ConnVal(), make_intrusive<StringVal>(p->msg),
+                EnqueueConnEvent(gnutella_partial_binary_msg, ConnVal(), make_intrusive<StringVal>(p->msg_pos, p->msg),
                                  val_mgr->Bool((i == 0)), val_mgr->Count(p->msg_pos));
 
             else if ( ! p->msg_sent && p->payload_left )
@@ -198,7 +198,7 @@ void Gnutella_Analyzer::SendEvents(detail::GnutellaMsgState* p, bool is_orig) {
     if ( gnutella_binary_msg )
         EnqueueConnEvent(gnutella_binary_msg, ConnVal(), val_mgr->Bool(is_orig), val_mgr->Count(p->msg_type),
                          val_mgr->Count(p->msg_ttl), val_mgr->Count(p->msg_hops), val_mgr->Count(p->msg_len),
-                         make_intrusive<StringVal>(p->payload), val_mgr->Count(p->payload_len),
+                         make_intrusive<StringVal>(p->payload_len, p->payload), val_mgr->Count(p->payload_len),
                          val_mgr->Bool((p->payload_len < std::min<unsigned int>(p->msg_len, GNUTELLA_MAX_PAYLOAD))),
                          val_mgr->Bool((p->payload_left == 0)));
 }

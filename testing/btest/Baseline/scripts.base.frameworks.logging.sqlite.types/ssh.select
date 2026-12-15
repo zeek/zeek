@@ -7,3 +7,11 @@ else
 	return (Bar);
 
 }
+1|-1152921504606846976|SSH::LOG|1152921504606846976|123|10.0.0.0/24|1.2.3.4|3.14|XXXXXXXXXX.XXXXXX|100.0|hurz|4,2,3,1|CC,BB,AA|(empty)|10,20,30|(empty)|SSH::foo: function(i:count) : string
+{ 
+if (0 < SSH::i) 
+	return (Foo);
+else
+	return (Bar);
+
+}

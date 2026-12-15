@@ -99,19 +99,25 @@ or ``!in``:
 You can check if a given ``addr`` is IPv4 or IPv6 using
 the :zeek:id:`is_v4_addr` and :zeek:id:`is_v6_addr` built-in functions.
 
-Hostname constants can also be used, but since a hostname can
-correspond to multiple IP addresses, the type of such a variable is
-``set[addr]``. For example:
+A bare hostname is not an ``addr`` constant. This is a scanner error:
 
 .. code-block:: zeek
 
     local a = www.google.com;
 
+The reported error is::
+
+    DNS lookup of host literal 'www.google.com' is not supported. Replace with blocking_lookup_hostname().
+
+Use :zeek:see:`blocking_lookup_hostname` for a synchronous lookup. It
+returns a set of addresses, because a name can map to more than one.
+:zeek:see:`lookup_hostname` is the asynchronous form.
+
 .. note::
 
-   This syntax is deprecated and slated for removal in Zeek 8.1.
-   Consider the :zeek:see:`lookup_hostname` and
-   :zeek:see:`blocking_lookup_hostname` functions instead.
+   Previous Zeek versions transparently resolved hostname literals to addresses
+   as ``set[addr]`` while loading scripts. This functionality has been removed
+   with Zeek 8.1.
 
 Type Conversions
 ^^^^^^^^^^^^^^^^
@@ -699,7 +705,7 @@ thus will use the receiver's global variables.
 
 In order to serialize an anonymous function, that function must have been
 already declared on the receiver's end, because Zeek does not serialize the
-function's source code. See :file:`testing/btest/language/closure-sending.zeek`
+function's source code. See :file:`testing/btest/language/closure-sending2.zeek`
 for an example of how to serialize anonymous functions over Broker.
 
 .. _default-values:

@@ -635,4 +635,4 @@ against SQLite. If the query returns a result, we output the matching hash.
      }
 
 If you run this script against the trace in
-:file:`testing/btest/Traces/ftp/ipv4.trace`, you will get one hit.
+:file:`testing/btest/Traces/ftp/ipv4.pcap`, you will get one hit.

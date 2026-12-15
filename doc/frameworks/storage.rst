@@ -14,7 +14,8 @@ to store and lookup data.
 
 This chapter gives an overview of the storage framework, plus examples of using it. For
 more examples, see the test cases in ``testing/btest/scripts/base/frameworks/storage`` and
-an example storage plugin in ``testing/btest/plugin/storage-src``.
+an example storage plugin in ``testing/btest/plugins/storage-plugin``
+(driven by ``testing/btest/plugins/storage.zeek``).
 
 Terminology
 ===========

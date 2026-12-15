@@ -162,7 +162,7 @@ It can be valuable to leverage the `perf`_ tool on Linux and generate
 
    .. code-block:: console
 
-      $ CXXFLAGS="-fno-omit-frame-pointer" CFLAGS="-fno-omit-frame-pointer" ./configure --build-type=RelWithDebugInfo ...
+      $ CXXFLAGS="-fno-omit-frame-pointer" CFLAGS="-fno-omit-frame-pointer" ./configure --build-type=RelWithDebInfo ...
 
    Using ``-fno-omit-frame-pointer`` may have a performance impact. Therefore,
    Linux distributions may or may not use it by default to compile libraries.

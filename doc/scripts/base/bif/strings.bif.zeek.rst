@@ -109,7 +109,7 @@ Functions
    .. zeek:see:: to_string_literal escape_string
 
 .. zeek:id:: count_substr
-   :source-code: base/bif/strings.bif.zeek 534 534
+   :source-code: base/bif/strings.bif.zeek 536 536
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, sub: :zeek:type:`string`) : :zeek:type:`count`
 
@@ -152,7 +152,7 @@ Functions
                 strip
 
 .. zeek:id:: ends_with
-   :source-code: base/bif/strings.bif.zeek 585 585
+   :source-code: base/bif/strings.bif.zeek 587 587
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, sub: :zeek:type:`string`) : :zeek:type:`bool`
 
@@ -181,7 +181,7 @@ Functions
    .. zeek:see:: clean to_string_literal
 
 .. zeek:id:: find_all
-   :source-code: base/bif/strings.bif.zeek 450 450
+   :source-code: base/bif/strings.bif.zeek 451 451
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, re: :zeek:type:`pattern`, max_str_size: :zeek:type:`int` :zeek:attr:`&default` = ``-1`` :zeek:attr:`&optional`) : :zeek:type:`string_set`
 
@@ -201,11 +201,12 @@ Functions
 
 
    :returns: The set of strings in *str* that match *re*, or the empty set.
+            Zero-length matches are not included.
 
    .. zeek:see: find_all_ordered find_first find_last strstr
 
 .. zeek:id:: find_all_ordered
-   :source-code: base/bif/strings.bif.zeek 469 469
+   :source-code: base/bif/strings.bif.zeek 471 471
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, re: :zeek:type:`pattern`, max_str_size: :zeek:type:`int` :zeek:attr:`&default` = ``-1`` :zeek:attr:`&optional`) : :zeek:type:`string_vec`
 
@@ -227,11 +228,12 @@ Functions
 
 
    :returns: All strings in *str* that match *re*, or an empty vector.
+            Zero-length matches are not included.
 
    .. zeek:see: find_all find_first find_last strstr
 
 .. zeek:id:: find_first
-   :source-code: base/bif/strings.bif.zeek 500 500
+   :source-code: base/bif/strings.bif.zeek 502 502
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, re: :zeek:type:`pattern`, offset: :zeek:type:`count` :zeek:attr:`&default` = ``0`` :zeek:attr:`&optional`) : :zeek:type:`string`
 
@@ -252,7 +254,7 @@ Functions
    .. zeek:see:: find_all find_all_ordered find_last strstr
 
 .. zeek:id:: find_last
-   :source-code: base/bif/strings.bif.zeek 486 486
+   :source-code: base/bif/strings.bif.zeek 488 488
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, re: :zeek:type:`pattern`, offset: :zeek:type:`count` :zeek:attr:`&default` = ``0`` :zeek:attr:`&optional`) : :zeek:type:`string`
 
@@ -276,7 +278,7 @@ Functions
    .. zeek:see: find_all find_all_ordered strstr find_first
 
 .. zeek:id:: find_str
-   :source-code: base/bif/strings.bif.zeek 557 557
+   :source-code: base/bif/strings.bif.zeek 559 559
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, sub: :zeek:type:`string`, start: :zeek:type:`count` :zeek:attr:`&default` = ``0`` :zeek:attr:`&optional`, end: :zeek:type:`int` :zeek:attr:`&default` = ``-1`` :zeek:attr:`&optional`, case_sensitive: :zeek:type:`bool` :zeek:attr:`&default` = ``T`` :zeek:attr:`&optional`) : :zeek:type:`int`
 
@@ -328,7 +330,7 @@ Functions
    .. zeek:see:: sub subst_string
 
 .. zeek:id:: hexdump
-   :source-code: base/bif/strings.bif.zeek 515 515
+   :source-code: base/bif/strings.bif.zeek 517 517
 
    :Type: :zeek:type:`function` (data_str: :zeek:type:`string`) : :zeek:type:`string`
 
@@ -348,7 +350,7 @@ Functions
 
 
 .. zeek:id:: is_alnum
-   :source-code: base/bif/strings.bif.zeek 603 603
+   :source-code: base/bif/strings.bif.zeek 605 605
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`) : :zeek:type:`bool`
 
@@ -357,7 +359,7 @@ Functions
 
 
 .. zeek:id:: is_alpha
-   :source-code: base/bif/strings.bif.zeek 597 597
+   :source-code: base/bif/strings.bif.zeek 599 599
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`) : :zeek:type:`bool`
 
@@ -383,7 +385,7 @@ Functions
    .. zeek:see:: to_upper to_lower
 
 .. zeek:id:: is_num
-   :source-code: base/bif/strings.bif.zeek 591 591
+   :source-code: base/bif/strings.bif.zeek 593 593
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`) : :zeek:type:`bool`
 
@@ -453,7 +455,7 @@ Functions
 
 
 .. zeek:id:: ljust
-   :source-code: base/bif/strings.bif.zeek 619 619
+   :source-code: base/bif/strings.bif.zeek 621 621
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, width: :zeek:type:`count`, fill: :zeek:type:`string` :zeek:attr:`&default` = ``" "`` :zeek:attr:`&optional`) : :zeek:type:`string`
 
@@ -497,21 +499,21 @@ Functions
    .. zeek:see:: sub gsub strip rstrip
 
 .. zeek:id:: remove_prefix
-   :source-code: base/bif/strings.bif.zeek 664 664
+   :source-code: base/bif/strings.bif.zeek 666 666
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, sub: :zeek:type:`string`) : :zeek:type:`string`
 
    Similar to lstrip(), except does the removal repeatedly if the pattern repeats at the start of the string.
 
 .. zeek:id:: remove_suffix
-   :source-code: base/bif/strings.bif.zeek 668 668
+   :source-code: base/bif/strings.bif.zeek 670 670
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, sub: :zeek:type:`string`) : :zeek:type:`string`
 
    Similar to rstrip(), except does the removal repeatedly if the pattern repeats at the end of the string.
 
 .. zeek:id:: reverse
-   :source-code: base/bif/strings.bif.zeek 524 524
+   :source-code: base/bif/strings.bif.zeek 526 526
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`) : :zeek:type:`string`
 
@@ -525,7 +527,7 @@ Functions
 
 
 .. zeek:id:: rfind_str
-   :source-code: base/bif/strings.bif.zeek 575 575
+   :source-code: base/bif/strings.bif.zeek 577 577
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, sub: :zeek:type:`string`, start: :zeek:type:`count` :zeek:attr:`&default` = ``0`` :zeek:attr:`&optional`, end: :zeek:type:`int` :zeek:attr:`&default` = ``-1`` :zeek:attr:`&optional`, case_sensitive: :zeek:type:`bool` :zeek:attr:`&default` = ``T`` :zeek:attr:`&optional`) : :zeek:type:`int`
 
@@ -552,7 +554,7 @@ Functions
             position.
 
 .. zeek:id:: rjust
-   :source-code: base/bif/strings.bif.zeek 637 637
+   :source-code: base/bif/strings.bif.zeek 639 639
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, width: :zeek:type:`count`, fill: :zeek:type:`string` :zeek:attr:`&default` = ``" "`` :zeek:attr:`&optional`) : :zeek:type:`string`
 
@@ -717,7 +719,7 @@ Functions
    .. zeek:see:: split_string split_string1 split_string_all
 
 .. zeek:id:: starts_with
-   :source-code: base/bif/strings.bif.zeek 580 580
+   :source-code: base/bif/strings.bif.zeek 582 582
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, sub: :zeek:type:`string`) : :zeek:type:`bool`
 
@@ -925,7 +927,7 @@ Functions
    .. zeek:see:: sub gsub
 
 .. zeek:id:: swap_case
-   :source-code: base/bif/strings.bif.zeek 646 646
+   :source-code: base/bif/strings.bif.zeek 648 648
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`) : :zeek:type:`string`
 
@@ -976,7 +978,7 @@ Functions
    .. zeek:see:: clean escape_string
 
 .. zeek:id:: to_title
-   :source-code: base/bif/strings.bif.zeek 656 656
+   :source-code: base/bif/strings.bif.zeek 658 658
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`) : :zeek:type:`string`
 
@@ -1008,7 +1010,7 @@ Functions
    .. zeek:see:: to_lower is_ascii
 
 .. zeek:id:: zfill
-   :source-code: base/bif/strings.bif.zeek 660 660
+   :source-code: base/bif/strings.bif.zeek 662 662
 
    :Type: :zeek:type:`function` (str: :zeek:type:`string`, width: :zeek:type:`count`) : :zeek:type:`string`
 

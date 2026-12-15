@@ -107,7 +107,7 @@ Detailed Interface
 Events
 ######
 .. zeek:id:: Pcap::file_done
-   :source-code: base/bif/event.bif.zeek 948 948
+   :source-code: base/bif/event.bif.zeek 956 956
 
    :Type: :zeek:type:`event` (path: :zeek:type:`string`)
 
@@ -117,7 +117,7 @@ Events
    :param path: the filesystem path of the pcap file
 
 .. zeek:id:: analyzer_confirmation_info
-   :source-code: base/bif/event.bif.zeek 411 411
+   :source-code: base/bif/event.bif.zeek 419 419
 
    :Type: :zeek:type:`event` (atype: :zeek:type:`AllAnalyzers::Tag`, info: :zeek:type:`AnalyzerConfirmationInfo`)
 
@@ -141,7 +141,7 @@ Events
    .. zeek:see:: is_protocol_analyzer is_packet_analyzer is_file_analyzer
 
 .. zeek:id:: analyzer_violation_info
-   :source-code: base/bif/event.bif.zeek 424 424
+   :source-code: base/bif/event.bif.zeek 432 432
 
    :Type: :zeek:type:`event` (atype: :zeek:type:`AllAnalyzers::Tag`, info: :zeek:type:`AnalyzerViolationInfo`)
 
@@ -159,14 +159,14 @@ Events
    .. zeek:see:: is_protocol_analyzer is_packet_analyzer is_file_analyzer
 
 .. zeek:id:: anonymization_mapping
-   :source-code: base/bif/event.bif.zeek 942 942
+   :source-code: base/bif/event.bif.zeek 950 950
 
    :Type: :zeek:type:`event` (orig: :zeek:type:`addr`, mapped: :zeek:type:`addr`)
 
    Shows an IP address anonymization mapping.
 
 .. zeek:id:: conn_stats
-   :source-code: base/bif/event.bif.zeek 453 453
+   :source-code: base/bif/event.bif.zeek 461 461
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, os: :zeek:type:`endpoint_stats`, rs: :zeek:type:`endpoint_stats`)
 
@@ -186,7 +186,7 @@ Events
    .. zeek:see:: connection_state_remove
 
 .. zeek:id:: conn_weird
-   :source-code: base/bif/event.bif.zeek 479 479
+   :source-code: base/bif/event.bif.zeek 487 487
 
    :Type: :zeek:type:`event` (name: :zeek:type:`string`, c: :zeek:type:`connection`, addl: :zeek:type:`string`, source: :zeek:type:`string`)
    :Type: :zeek:type:`event` (name: :zeek:type:`string`, c: :zeek:type:`connection`, addl: :zeek:type:`string`)
@@ -236,7 +236,7 @@ Events
    .. zeek:see:: connection_established new_connection
 
 .. zeek:id:: connection_flow_label_changed
-   :source-code: base/bif/event.bif.zeek 236 236
+   :source-code: base/bif/event.bif.zeek 244 244
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, is_orig: :zeek:type:`bool`, old_label: :zeek:type:`count`, new_label: :zeek:type:`count`)
 
@@ -277,7 +277,7 @@ Events
       new_connection new_connection_contents partial_connection
 
 .. zeek:id:: connection_state_remove
-   :source-code: base/bif/event.bif.zeek 179 179
+   :source-code: base/bif/event.bif.zeek 187 187
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`)
 
@@ -300,8 +300,16 @@ Events
       tcp_inactivity_timeout icmp_inactivity_timeout unknown_ip_inactivity_timeout
       conn_stats
 
+   .. note::
+
+      If cleanup is only needed for some connections, for example the ones a
+      protocol analyzer saw, consider registering a hook with
+      :zeek:see:`Conn::register_removal_hook` instead of handling this event.
+      A handler of this event runs for every connection, while a removal hook
+      runs only for the connections it was registered for.
+
 .. zeek:id:: connection_status_update
-   :source-code: base/bif/event.bif.zeek 209 209
+   :source-code: base/bif/event.bif.zeek 217 217
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`)
 
@@ -350,7 +358,7 @@ Events
       connection may terminate).
 
 .. zeek:id:: content_gap
-   :source-code: base/bif/event.bif.zeek 392 392
+   :source-code: base/bif/event.bif.zeek 400 400
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, is_orig: :zeek:type:`bool`, seq: :zeek:type:`count`, length: :zeek:type:`count`)
 
@@ -380,7 +388,7 @@ Events
       tap.
 
 .. zeek:id:: dns_mapping_altered
-   :source-code: base/bif/event.bif.zeek 926 926
+   :source-code: base/bif/event.bif.zeek 934 934
 
    :Type: :zeek:type:`event` (dm: :zeek:type:`dns_mapping`, old_addrs: :zeek:type:`addr_set`, new_addrs: :zeek:type:`addr_set`)
 
@@ -404,7 +412,7 @@ Events
       dns_mapping_valid
 
 .. zeek:id:: dns_mapping_lost_name
-   :source-code: base/bif/event.bif.zeek 893 893
+   :source-code: base/bif/event.bif.zeek 901 901
 
    :Type: :zeek:type:`event` (dm: :zeek:type:`dns_mapping`)
 
@@ -421,7 +429,7 @@ Events
       dns_mapping_valid
 
 .. zeek:id:: dns_mapping_name_changed
-   :source-code: base/bif/event.bif.zeek 908 908
+   :source-code: base/bif/event.bif.zeek 916 916
 
    :Type: :zeek:type:`event` (prev: :zeek:type:`dns_mapping`, latest: :zeek:type:`dns_mapping`)
 
@@ -440,7 +448,7 @@ Events
       dns_mapping_valid
 
 .. zeek:id:: dns_mapping_new_name
-   :source-code: base/bif/event.bif.zeek 880 880
+   :source-code: base/bif/event.bif.zeek 888 888
 
    :Type: :zeek:type:`event` (dm: :zeek:type:`dns_mapping`)
 
@@ -456,7 +464,7 @@ Events
       dns_mapping_valid
 
 .. zeek:id:: dns_mapping_unverified
-   :source-code: base/bif/event.bif.zeek 868 868
+   :source-code: base/bif/event.bif.zeek 876 876
 
    :Type: :zeek:type:`event` (dm: :zeek:type:`dns_mapping`)
 
@@ -473,7 +481,7 @@ Events
       dns_mapping_valid
 
 .. zeek:id:: dns_mapping_valid
-   :source-code: base/bif/event.bif.zeek 855 855
+   :source-code: base/bif/event.bif.zeek 863 863
 
    :Type: :zeek:type:`event` (dm: :zeek:type:`dns_mapping`)
 
@@ -489,7 +497,7 @@ Events
       dns_mapping_unverified
 
 .. zeek:id:: esp_packet
-   :source-code: base/bif/event.bif.zeek 322 322
+   :source-code: base/bif/event.bif.zeek 330 330
 
    :Type: :zeek:type:`event` (p: :zeek:type:`pkt_hdr`)
 
@@ -502,7 +510,7 @@ Events
    .. zeek:see:: new_packet tcp_packet ipv6_ext_headers
 
 .. zeek:id:: event_queue_flush_point
-   :source-code: base/bif/event.bif.zeek 719 719
+   :source-code: base/bif/event.bif.zeek 727 727
 
    :Type: :zeek:type:`event` ()
 
@@ -551,7 +559,7 @@ Events
       endpoint's implementation interprets an RFC quite liberally.
 
 .. zeek:id:: file_gap
-   :source-code: base/bif/event.bif.zeek 814 814
+   :source-code: base/bif/event.bif.zeek 822 822
 
    :Type: :zeek:type:`event` (f: :zeek:type:`fa_file`, offset: :zeek:type:`count`, len: :zeek:type:`count`)
 
@@ -570,7 +578,7 @@ Events
       file_sniff file_state_remove file_reassembly_overflow
 
 .. zeek:id:: file_new
-   :source-code: base/bif/event.bif.zeek 752 752
+   :source-code: base/bif/event.bif.zeek 760 760
 
    :Type: :zeek:type:`event` (f: :zeek:type:`fa_file`)
 
@@ -590,7 +598,7 @@ Events
       file_sniff file_state_remove
 
 .. zeek:id:: file_opened
-   :source-code: base/bif/event.bif.zeek 715 715
+   :source-code: base/bif/event.bif.zeek 723 723
 
    :Type: :zeek:type:`event` (f: :zeek:type:`file`)
 
@@ -602,7 +610,7 @@ Events
    :param f: The opened file.
 
 .. zeek:id:: file_over_new_connection
-   :source-code: base/bif/event.bif.zeek 771 771
+   :source-code: base/bif/event.bif.zeek 779 779
 
    :Type: :zeek:type:`event` (f: :zeek:type:`fa_file`, c: :zeek:type:`connection`, is_orig: :zeek:type:`bool`)
 
@@ -627,7 +635,7 @@ Events
       file_state_remove
 
 .. zeek:id:: file_reassembly_overflow
-   :source-code: base/bif/event.bif.zeek 834 834
+   :source-code: base/bif/event.bif.zeek 842 842
 
    :Type: :zeek:type:`event` (f: :zeek:type:`fa_file`, offset: :zeek:type:`count`, skipped: :zeek:type:`count`)
 
@@ -653,7 +661,7 @@ Events
       Files::set_reassembly_buffer_size
 
 .. zeek:id:: file_sniff
-   :source-code: base/bif/event.bif.zeek 790 790
+   :source-code: base/bif/event.bif.zeek 798 798
 
    :Type: :zeek:type:`event` (f: :zeek:type:`fa_file`, meta: :zeek:type:`fa_metadata`)
 
@@ -677,7 +685,7 @@ Events
       file_state_remove
 
 .. zeek:id:: file_state_remove
-   :source-code: base/bif/event.bif.zeek 843 843
+   :source-code: base/bif/event.bif.zeek 851 851
 
    :Type: :zeek:type:`event` (f: :zeek:type:`fa_file`)
 
@@ -798,7 +806,7 @@ Events
    .. zeek:see:: set_file_handle
 
 .. zeek:id:: ipv6_ext_headers
-   :source-code: base/bif/event.bif.zeek 313 313
+   :source-code: base/bif/event.bif.zeek 321 321
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, p: :zeek:type:`pkt_hdr`)
 
@@ -815,7 +823,7 @@ Events
    .. zeek:see:: new_packet tcp_packet packet_contents esp_packet
 
 .. zeek:id:: mobile_ipv6_message
-   :source-code: base/bif/event.bif.zeek 330 330
+   :source-code: base/bif/event.bif.zeek 338 338
 
    :Type: :zeek:type:`event` (p: :zeek:type:`pkt_hdr`)
 
@@ -850,7 +858,7 @@ Events
       is not generated.
 
 .. zeek:id:: net_weird
-   :source-code: base/bif/event.bif.zeek 571 571
+   :source-code: base/bif/event.bif.zeek 579 579
 
    :Type: :zeek:type:`event` (name: :zeek:type:`string`, addl: :zeek:type:`string`, source: :zeek:type:`string`)
    :Type: :zeek:type:`event` (name: :zeek:type:`string`, addl: :zeek:type:`string`)
@@ -937,7 +945,7 @@ Events
    :param params: The event's parameters.
 
 .. zeek:id:: new_packet
-   :source-code: base/bif/event.bif.zeek 301 301
+   :source-code: base/bif/event.bif.zeek 309 309
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, p: :zeek:type:`pkt_hdr`)
 
@@ -959,7 +967,7 @@ Events
    .. zeek:see:: tcp_packet packet_contents raw_packet
 
 .. zeek:id:: packet_contents
-   :source-code: base/bif/event.bif.zeek 345 345
+   :source-code: base/bif/event.bif.zeek 353 353
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, contents: :zeek:type:`string`)
 
@@ -979,7 +987,7 @@ Events
    .. zeek:see:: new_packet tcp_packet
 
 .. zeek:id:: packet_not_processed
-   :source-code: base/bif/event.bif.zeek 974 974
+   :source-code: base/bif/event.bif.zeek 982 982
 
    :Type: :zeek:type:`event` (pkt: :zeek:type:`pcap_packet`)
 
@@ -992,7 +1000,7 @@ Events
    :param pkt: Data for the unprocessed packet
 
 .. zeek:id:: profiling_update
-   :source-code: base/bif/event.bif.zeek 638 638
+   :source-code: base/bif/event.bif.zeek 646 646
 
    :Type: :zeek:type:`event` (f: :zeek:type:`file`, expensive: :zeek:type:`bool`)
 
@@ -1030,7 +1038,7 @@ Events
    .. zeek:see:: dpd_buffer_size dpd_max_packets
 
 .. zeek:id:: raw_packet
-   :source-code: base/bif/event.bif.zeek 284 284
+   :source-code: base/bif/event.bif.zeek 292 292
 
    :Type: :zeek:type:`event` (p: :zeek:type:`raw_pkt_hdr`)
 
@@ -1158,7 +1166,7 @@ Events
    .. zeek:see:: tcp_rexmit tcp_contents
 
 .. zeek:id:: scheduled_analyzer_applied
-   :source-code: base/bif/event.bif.zeek 272 272
+   :source-code: base/bif/event.bif.zeek 280 280
 
    :Type: :zeek:type:`event` (c: :zeek:type:`connection`, a: :zeek:type:`Analyzer::Tag`)
 
@@ -1188,7 +1196,7 @@ Events
       ``ANALYZER_*`` constants right now.
 
 .. zeek:id:: signature_match
-   :source-code: base/bif/event.bif.zeek 620 620
+   :source-code: base/bif/event.bif.zeek 628 628
 
    :Type: :zeek:type:`event` (state: :zeek:type:`signature_state`, msg: :zeek:type:`string`, data: :zeek:type:`string`, end_of_match: :zeek:type:`count`)
    :Type: :zeek:type:`event` (state: :zeek:type:`signature_state`, msg: :zeek:type:`string`, data: :zeek:type:`string`)
@@ -1237,7 +1245,7 @@ Events
    :param e: The new encapsulation.
 
 .. zeek:id:: udp_session_done
-   :source-code: base/bif/event.bif.zeek 247 247
+   :source-code: base/bif/event.bif.zeek 255 255
 
    :Type: :zeek:type:`event` (u: :zeek:type:`connection`)
 

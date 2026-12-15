@@ -52,7 +52,7 @@ bool HeaderPrefixPlausible(const u_char* d, int len) {
     if ( (len > 2 && d[2] != 0) || (len > 3 && d[3] != 0) )
         return false;
     if ( len > 5 ) {
-        int l = (d[4] << 8) | d[5];
+        auto l = extract_uint16(d + 4);
         if ( l < 2 || l > 254 )
             return false;
     }
@@ -88,7 +88,7 @@ void ModbusTCP_Analyzer::FlushHeld(bool orig) {
     std::string& p = pending[orig];
     if ( p.size() >= 8 ) {
         const auto* d = reinterpret_cast<const u_char*>(p.data());
-        size_t adu = 6 + ((d[4] << 8) | d[5]);
+        size_t adu = 6 + extract_uint16(d + 4);
         bool need_more = false;
         if ( ResyncOffset(d, static_cast<int>(p.size()), need_more) == 0 && adu <= p.size() &&
              HeaderPrefixPlausible(d + adu, static_cast<int>(p.size() - adu)) ) {

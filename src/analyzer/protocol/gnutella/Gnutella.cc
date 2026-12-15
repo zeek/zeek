@@ -63,7 +63,7 @@ void Gnutella_Analyzer::Done() {
         for ( int i = 0; i < 2; ++i, p = resp_msg_state ) {
             if ( ! p->msg_sent && p->msg_pos )
                 EnqueueConnEvent(gnutella_partial_binary_msg, ConnVal(), val_mgr->Bool((i == 0)),
-                                 make_intrusive<StringVal>(p->msg), val_mgr->Count(p->msg_pos));
+                                 make_intrusive<StringVal>(p->msg_pos, p->msg), val_mgr->Count(p->msg_pos));
 
             else if ( ! p->msg_sent && p->payload_left )
                 SendEvents(p, (i == 0));

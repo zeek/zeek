@@ -1,3 +1,144 @@
+9.1.0-dev.897 | 2026-12-14 17:27:13 +0000
+
+  * Fix bugprone-signed-bitwise findings in recent Modbus changes (Tim Wojtulewicz, Corelight)
+
+9.1.0-dev.895 | 2026-12-14 17:00:26 +0000
+
+  * GH-6141: Fix handling of Modbus Read File Record Response data length (Tim Wojtulewicz, Corelight)
+
+9.1.0-dev.893 | 2026-12-14 16:32:42 +0000
+
+  * GH-4898: Add a reference page for environment variables (Geunyii)
+
+    List the environment variables that zeek --help shows, with a short
+    description and the source file that reads each one, and link the page
+    from the build instructions. Variables used only for Zeek development,
+    such as the script optimization ones, are left out on purpose.
+
+    Closes #4898
+
+9.1.0-dev.891 | 2026-12-14 17:27:35 +0100
+
+  * SIP: Use strcasecmp with c_str() instead of strtolower() (Rp-13-byt)
+
+  * SIP: Match Content-Length case-insensitively and reset per message (Rp-13-byt)
+
+9.1.0-dev.888 | 2026-12-14 16:21:59 +0000
+
+  * Update security-considerations.rst (Sujala Vasanthasena Nelavai)
+
+    Removed the extra space before zkg.meta.
+
+  * Add security guidance for third-party Zeek scripts and packages (Sujala Vasanthasena Nelavai)
+
+    Added an extra one point to make it more precise.
+
+  * Add security guidance for third-party Zeek packages (Sujala Vasanthasena Nelavai)
+
+    Extend the security considerations documentation with guidance on verifying package sources, reviewing package contents, and avoiding unnecessary privileges when installing or upgrading packages with zkg.
+
+    This helps mitigate supply chain risks associated with untrusted third-party Zeek scripts , native plugins, and installation-time build commands.
+
+9.1.0-dev.884 | 2026-12-14 16:07:25 +0100
+
+  * Address review feedback on invalid Broker event handling (GeunYeongii)
+
+    Report invalid events with Error() like the other messages in the
+    serializer, use Cluster::node_up in the unit test and let the btest
+    client use the wstest.py helpers.
+
+  * Validate Broker events before converting them to Zeek events (GeunYeongii)
+
+    cluster::detail::to_zeek_event() read the fields and the metadata of an
+    incoming Broker event without checking its structure. The metadata
+    iterator assumes every entry to be a [count, value] pair and, for a
+    malformed entry such as a lone count, ends up dereferencing the static
+    empty list that Broker returns for a failed conversion. That reads
+    out of bounds and aborts an ASan build. The function is shared by the
+    WebSocket API, the WebSocket shim and the binary and JSON serializers,
+    so any peer able to submit events could trigger it.
+
+    Check Event::valid() first, as Broker::Manager::ProcessMessage() already
+    does, and reject invalid events. That covers the event fields, the shape
+    of every metadata entry and the type of the network timestamp.
+
+    Add a unit test for the binary and JSON serializers and a btest that
+    sends malformed metadata through the WebSocket API.
+
+9.1.0-dev.881 | 2026-12-14 12:30:50 +0100
+
+  * Shorten the const and option paragraph in the scripting basics (Geunyii)
+
+    Say "at runtime", drop the error message example and point to redef,
+    const and option, as suggested in review.
+
+  * GH-4892: Explain global, const and option in the scripting basics (Geunyii)
+
+    The scope section only covered local and global, while the examples
+    already use option. Add a short table of when a global, const or option
+    can change, and fix the scope_redef_attr.zeek comment that said an
+    option cannot change while Zeek runs; Option::set and the configuration
+    framework can change it.
+
+    Closes #4892
+
+9.1.0-dev.878 | 2026-12-14 10:43:34 +0100
+
+  * GH-4909: Document that logged intervals are in seconds (Geunyii)
+
+    print shows an interval with units (5.0 mins), while the ASCII and JSON
+    log formats write it as a number of seconds (300.000000 and 300.0).
+    Say so in the interval type reference and in the logging framework's
+    ASCII writer section.
+
+    Closes #4909
+
+9.1.0-dev.876 | 2026-12-14 10:43:13 +0100
+
+  * GH-4907: Point connection_state_remove docs to removal hooks (Geunyii)
+
+    A connection_state_remove handler runs for every connection. Add a note
+    that cleanup needed only for some connections can use
+    Conn::register_removal_hook, whose hooks run only for the connections
+    they were registered for.
+
+    Closes #4907
+
+9.1.0-dev.874 | 2026-12-14 10:42:33 +0100
+
+  * Finish SumStats epochs in standalone mode without $epoch_result (GeunYeongii)
+
+    do_finish_epoch() returned early for a SumStat without $epoch_result,
+    so in standalone mode such a SumStat never called $epoch_finished,
+    never reset its results and never scheduled the next epoch. A threshold
+    meant as "N per epoch" then acted as "N since startup", for example in
+    policy/protocols/ssh/detect-bruteforcing. In a cluster the epoch ends
+    the same way with or without $epoch_result.
+
+    Call $epoch_result only if it is set, and always call $epoch_finished,
+    reset the results and schedule the next epoch.
+
+9.1.0-dev.872 | 2026-12-14 10:30:01 +0100
+
+  * Fix Modbus track-memmap slave register limit (GeunYeongii)
+
+    The slave register check used > where the device check uses >=, so a
+    slave could hold max_slave_registers + 1 entries. The
+    modbus_max_slave_registers_exceeded weird also passed
+    max_device_registers as its limit.
+
+    Compare with >= before inserting, report max_slave_registers, and add a
+    test that checks both limits against distinct values.
+
+9.1.0-dev.870 | 2026-12-14 10:29:19 +0100
+
+  * GH-6206: Skip empty matches in find_all() and find_all_ordered() (Geunyii)
+
+    A pattern that matches the empty string made MatchPrefix() return 0, and
+    the loop's t += n - 1 then undid its own ++t, so it never advanced.
+    Only non-empty matches are now recorded, as do_split_string() already
+    does. Fixes #6206.
+
 9.1.0-dev.867 | 2026-12-11 17:47:00 +0100
 
   * input/Raw: Skip frameworks/input/raw/force-exit.zeek on Windows (Arne Welzel, Corelight)

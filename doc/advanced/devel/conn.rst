@@ -41,7 +41,7 @@ This behavior can result in ``conn.log`` entries that show zero ``orig_pkts`` an
 
 .. code:: console
 
-    # zeek -D -b -r Traces/tcp/syn-bad.pcap base/protocols/conn LogAscii::use_json=T drop_bad_checksums=T
+    # zeek -D -b -r testing/btest/Traces/tcp/syn-bad.pcap base/protocols/conn LogAscii::use_json=T drop_bad_checksums=T
     # jq < conn.log
     {
       "ts": 1362692526.869344,
@@ -63,7 +63,7 @@ This behavior can result in ``conn.log`` entries that show zero ``orig_pkts`` an
       "ip_proto": 6
     }
 
-    # zeek -b  -r Traces/dns/dns-corrupt.pcap base/protocols/conn LogAscii::use_json=T drop_bad_checksums=T
+    # zeek -b  -r testing/btest/Traces/dns/dns-corrupt.pcap base/protocols/conn LogAscii::use_json=T drop_bad_checksums=T
     # jq < conn.log
     {
       "ts": 1777450586.006844,

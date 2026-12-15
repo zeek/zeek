@@ -17,7 +17,7 @@ Zeek's documentation uses a custom domain from `ext/zeek.py`. This adds some reS
 Zeekygen docs are generated from the top-level Zeek directory. You must build Zeek from source first, so read through [the building from scratch](https://docs.zeek.org/en/current/building-from-source.html) section to build Zeek. Then, run Zeek's `update-zeekygen-docs.sh`:
 
 ```bash
-../ci/update-zeekygen-docs.sh
+./ci/update-zeekygen-docs.sh
 ```
 
 Now, you can preview the changes to make sure they are okay.

@@ -50,7 +50,7 @@ build directory named ``asan-build``:
 
 .. code-block:: shell
 
-    # ./configure --build-type=Debug --sanitizer=address --build-dir=asan-build
+    # ./configure --build-type=Debug --sanitizers=address --build-dir=asan-build
     # ninja -C asan-build
     # . ./asan-build/zeek-path-dev.sh
 

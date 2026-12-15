@@ -655,7 +655,12 @@ inline hilti::rt::Bytes as_string(const ValPtr& v) {
 inline ::hilti::rt::Network as_subnet(const ValPtr& v) {
     detail::check_type(v, TYPE_SUBNET, "subnet");
     auto subnet = v->AsSubNet();
+#if SPICY_VERSION_NUMBER >= 11800
+    auto prefix = ::hilti::rt::Address(subnet.Prefix().AsString());
+    return {prefix, subnet.Length()};
+#else
     return {subnet.Prefix(), subnet.Length()};
+#endif
 }
 
 /** Converts a Zeek `table` value to its Spicy equivalent. Throws on error. */

@@ -50,7 +50,7 @@ type SMB1_transaction_secondary_request(header: SMB_Header) = record {
 	pad1                : padding to param_offset - SMB_Header_length;
 	parameters          : bytestring &length = param_count;
 	pad2                : padding to data_offset - SMB_Header_length;
-	data                : SMB1_transaction_data(header, true, data_count, 0, SMB_UNKNOWN, false);
+	data                : SMB1_transaction_data(header, true, data_count, 0, SMB_UNKNOWN, false, 0);
 } &let {
   proc : bool = $context.connection.proc_smb1_transaction_secondary_request(header, this);
 };

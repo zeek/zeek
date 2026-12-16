@@ -1,3 +1,60 @@
+9.1.0-dev.908 | 2026-12-15 17:57:19 +0000
+
+  * build(deps): bump github/codeql-action/upload-sarif (dependabot[bot])
+
+    Bumps [github/codeql-action/upload-sarif](https://github.com/github/codeql-action) from 4.39.5 to 4.39.6.
+    - [Release notes](https://github.com/github/codeql-action/releases)
+    - [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+    - [Commits](https://github.com/github/codeql-action/compare/915412ff23e8b7659517e607487dbeae018f2934...819595899d1cfe1cc8699600736abce75d59edb3)
+
+    ---
+    updated-dependencies:
+    - dependency-name: github/codeql-action/upload-sarif
+      dependency-version: 4.39.6
+      dependency-type: direct:production
+      update-type: version-update:semver-patch
+    ...
+
+    Signed-off-by: dependabot[bot] <support@github.com>
+
+9.1.0-dev.906 | 2026-12-15 17:57:11 +0000
+
+  * build(deps): bump hendrikmuhs/ccache-action from 1.2.27 to 1.2.28 (dependabot[bot])
+
+    Bumps [hendrikmuhs/ccache-action](https://github.com/hendrikmuhs/ccache-action) from 1.2.27 to 1.2.28.
+    - [Release notes](https://github.com/hendrikmuhs/ccache-action/releases)
+    - [Commits](https://github.com/hendrikmuhs/ccache-action/compare/c8eb9d11a6190c4bad1cf7dbe822b648672895ae...d13549f86cd58e3d99fb3f66158fef93990948af)
+
+    ---
+    updated-dependencies:
+    - dependency-name: hendrikmuhs/ccache-action
+      dependency-version: 1.2.28
+      dependency-type: direct:production
+      update-type: version-update:semver-patch
+    ...
+
+    Signed-off-by: dependabot[bot] <support@github.com>
+
+9.1.0-dev.904 | 2026-12-15 13:16:26 +0100
+
+  * testing/btest: Missed ZAM baseline update (Arne Welzel, Corelight)
+
+    Follow-up for 0dc26b7f33d0f5589ba9c11e91ce7cfe7a007347
+
+9.1.0-dev.903 | 2026-12-15 11:23:48 +0100
+
+  * GH-6226: logging/sqlite: Use 64bit API for int and count values (Arne Welzel, Corelight)
+
+    Closes #6226
+
+9.1.0-dev.901 | 2026-12-15 11:08:19 +0100
+
+  * Docs: match flags, paths, and hostname literals to the tree. (cyberpeacemaker)
+
+    The documented configure options, trace paths, and hostname syntax disagreed with configure, the scanner, and files in this checkout.
+
+    Co-authored-by: Grok Build <cursoragent@cursor.com>
+
 9.1.0-dev.897 | 2026-12-14 17:27:13 +0000
 
   * Fix bugprone-signed-bitwise findings in recent Modbus changes (Tim Wojtulewicz, Corelight)

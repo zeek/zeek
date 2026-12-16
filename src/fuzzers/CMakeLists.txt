@@ -129,6 +129,16 @@ add_generic_analyzer_fuzz_target(ssh)
 add_generic_analyzer_fuzz_target(ssl)
 add_generic_analyzer_fuzz_target(syslog udp)
 
+# Analyzers that previously lacked fuzz targets and corpora.
+add_generic_analyzer_fuzz_target(telnet)
+add_generic_analyzer_fuzz_target(rsh)
+add_generic_analyzer_fuzz_target(rlogin)
+add_generic_analyzer_fuzz_target(netbiosssn)
+add_generic_analyzer_fuzz_target(bittorrent)
+add_generic_analyzer_fuzz_target(bittorrenttracker)
+add_generic_analyzer_fuzz_target(gnutella)
+add_generic_analyzer_fuzz_target(ident)
+
 # add_generic_analyzer_fuzz_target(finger)  # no pcap files
 # add_generic_analyzer_fuzz_target(gssapi)  # only samples are embedded in smb
 # add_generic_analyzer_fuzz_target(ident)   # no pcap files

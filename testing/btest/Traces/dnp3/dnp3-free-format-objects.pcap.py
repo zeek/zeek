@@ -152,21 +152,84 @@ def session(sport: int, segments: list[tuple[bool, bytes]], start: float) -> lis
 
 def cases() -> list[list[tuple[bool, bytes]]]:
     """The segments of each connection, in source port order."""
-    two_snapshots = free_format(88, 1, 0x5B, b"\xa1\xa2\xa3\xa4", b"\xb1\xb2\xb3\xb4\xb5\xb6")
+    two_snapshots = free_format(
+        88, 1, 0x5B, b"\xa1\xa2\xa3\xa4", b"\xb1\xb2\xb3\xb4\xb5\xb6"
+    )
     descriptor = bytes([0x05, 0x01, 0x02, 0x08, 0x00])
     out = [
         [(False, response(0, two_snapshots))],
-        [(False, response(0, free_format(87, 1, 0x5B, b"\xa1\xa2\xa3\xa4", b"\xb1\xb2")))],
-        [(False, response(0, free_format(88, 1, 0x4B, b"\xa1\xa2\xa3\xa4", b"\xb1\xb2\xb3")))],
-        [(False, response(0, free_format(88, 1, 0x6B, b"\xa1\xa2\xa3\xa4", b"\xb1\xb2\xb3\xb4\xb5")))],
-        [(False, response(0, free_format(86, 3, 0x5B, b"\xa1\xa2\xa3", b"\xb1\xb2\xb3\xb4")))],
-        [(False, response(0, free_format(88, 1, 0x5B, b"\xa1\xa2\xa3\xa4") + G1V2_POINTS))],
+        [
+            (
+                False,
+                response(0, free_format(87, 1, 0x5B, b"\xa1\xa2\xa3\xa4", b"\xb1\xb2")),
+            )
+        ],
+        [
+            (
+                False,
+                response(
+                    0, free_format(88, 1, 0x4B, b"\xa1\xa2\xa3\xa4", b"\xb1\xb2\xb3")
+                ),
+            )
+        ],
+        [
+            (
+                False,
+                response(
+                    0,
+                    free_format(
+                        88, 1, 0x6B, b"\xa1\xa2\xa3\xa4", b"\xb1\xb2\xb3\xb4\xb5"
+                    ),
+                ),
+            )
+        ],
+        [
+            (
+                False,
+                response(
+                    0, free_format(86, 3, 0x5B, b"\xa1\xa2\xa3", b"\xb1\xb2\xb3\xb4")
+                ),
+            )
+        ],
+        [
+            (
+                False,
+                response(
+                    0, free_format(88, 1, 0x5B, b"\xa1\xa2\xa3\xa4") + G1V2_POINTS
+                ),
+            )
+        ],
         [(False, response(0, free_format(86, 1, 0x5B, descriptor, descriptor)))],
-        [(False, response(0, free_format(86, 1, 0x5B, descriptor + b"\xee\xef", descriptor + b"\xfe\xff")))],
+        [
+            (
+                False,
+                response(
+                    0,
+                    free_format(
+                        86, 1, 0x5B, descriptor + b"\xee\xef", descriptor + b"\xfe\xff"
+                    ),
+                ),
+            )
+        ],
         # Index-prefixed (qualifier 0x17): not free-format, so the object runs to the end of the fragment.
-        [(False, response(0, bytes([88, 1, 0x17, 1, 0x07]) + b"\xa1\xa2\xa3\xa4\xa5\xa6"))],
+        [
+            (
+                False,
+                response(
+                    0, bytes([88, 1, 0x17, 1, 0x07]) + b"\xa1\xa2\xa3\xa4\xa5\xa6"
+                ),
+            )
+        ],
         [(False, response(0, free_format(88, 1, 0x5B, b"", b"")))],
-        [(False, response(0, bytes([88, 1, 0x5B, 1]) + sized(0x5B, b"\xa1\xa2\xa3\xa4", size=9)))],
+        [
+            (
+                False,
+                response(
+                    0,
+                    bytes([88, 1, 0x5B, 1]) + sized(0x5B, b"\xa1\xa2\xa3\xa4", size=9),
+                ),
+            )
+        ],
     ]
     out = [segments + [(False, response(1, G1V2_POINTS))] for segments in out]
     return out

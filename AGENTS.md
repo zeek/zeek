@@ -44,7 +44,9 @@ documentation-only changes do not require a runtime regression test.
 
 Read `doc/advanced/devel/btest.rst` before adding or changing BTests,
 analyzers, or packet traces. Follow its trace-lineage and reproducibility
-requirements.
+requirements. To write or rewrite a Scapy trace generator
+(`testing/btest/Traces/**/*.pcap.py`), follow
+`.agents/skills/scapy-pcap/SKILL.md`.
 
 Run focused tests while developing and follow the project documentation for
 broader required checks. Report the exact commands and results, and identify

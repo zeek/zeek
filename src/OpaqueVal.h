@@ -103,6 +103,17 @@ private:
     static zeek::OpaqueValPtr OpaqueInstantiate() { return zeek::make_intrusive<T>(); }
 
 
+/**
+ * Macro to insert into an OpaqueVal-derived class's declaration. Same as DECLARE_OPAQUE_VALUE_DATA but
+ * without the serialization methods.
+ */
+#define DECLARE_OPAQUE_VALUE_DATA_NO_SERIALIZATION(T)                                                                  \
+    friend class zeek::OpaqueMgr::Register<T>;                                                                         \
+    friend zeek::IntrusivePtr<T> zeek::make_intrusive<T>();                                                            \
+    const char* OpaqueName() const override { return #T; }                                                             \
+    static zeek::OpaqueValPtr OpaqueInstantiate() { return zeek::make_intrusive<T>(); }
+
+
 #define __OPAQUE_MERGE(a, b) a##b
 #define __OPAQUE_ID(x) __OPAQUE_MERGE(_opaque, x)
 
@@ -251,7 +262,7 @@ protected:
     bool DoFeed(const void* data, size_t size) override;
     StringValPtr DoGet() override;
 
-    DECLARE_OPAQUE_VALUE_DATA(MD5Val)
+    DECLARE_OPAQUE_VALUE_DATA_NO_SERIALIZATION(MD5Val)
 private:
     StatePtr ctx = nullptr;
 };
@@ -279,7 +290,7 @@ protected:
     bool DoFeed(const void* data, size_t size) override;
     StringValPtr DoGet() override;
 
-    DECLARE_OPAQUE_VALUE_DATA(SHA1Val)
+    DECLARE_OPAQUE_VALUE_DATA_NO_SERIALIZATION(SHA1Val)
 private:
     StatePtr ctx = nullptr;
 };
@@ -307,7 +318,7 @@ protected:
     bool DoFeed(const void* data, size_t size) override;
     StringValPtr DoGet() override;
 
-    DECLARE_OPAQUE_VALUE_DATA(SHA224Val)
+    DECLARE_OPAQUE_VALUE_DATA_NO_SERIALIZATION(SHA224Val)
 private:
     StatePtr ctx = nullptr;
 };
@@ -345,7 +356,7 @@ protected:
     bool DoFeed(const void* data, size_t size) override;
     StringValPtr DoGet() override;
 
-    DECLARE_OPAQUE_VALUE_DATA(SHA256Val)
+    DECLARE_OPAQUE_VALUE_DATA_NO_SERIALIZATION(SHA256Val)
 private:
     StatePtr ctx = nullptr;
 };
@@ -373,7 +384,7 @@ protected:
     bool DoFeed(const void* data, size_t size) override;
     StringValPtr DoGet() override;
 
-    DECLARE_OPAQUE_VALUE_DATA(SHA384Val)
+    DECLARE_OPAQUE_VALUE_DATA_NO_SERIALIZATION(SHA384Val)
 private:
     StatePtr ctx = nullptr;
 };
@@ -401,7 +412,7 @@ protected:
     bool DoFeed(const void* data, size_t size) override;
     StringValPtr DoGet() override;
 
-    DECLARE_OPAQUE_VALUE_DATA(SHA512Val)
+    DECLARE_OPAQUE_VALUE_DATA_NO_SERIALIZATION(SHA512Val)
 private:
     StatePtr ctx = nullptr;
 };

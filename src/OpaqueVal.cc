@@ -213,35 +213,6 @@ HashVal::HashVal(OpaqueTypePtr t) : OpaqueVal(std::move(t)) { valid = false; }
 
 namespace {
 
-constexpr size_t MD5VAL_STATE_SIZE = sizeof(MD5_CTX);
-
-constexpr size_t SHA1VAL_STATE_SIZE = sizeof(SHA_CTX);
-
-constexpr size_t SHA224VAL_STATE_SIZE = sizeof(SHA256_CTX);
-
-constexpr size_t SHA256VAL_STATE_SIZE = sizeof(SHA256_CTX);
-
-constexpr size_t SHA384VAL_STATE_SIZE = sizeof(SHA512_CTX);
-
-constexpr size_t SHA512VAL_STATE_SIZE = sizeof(SHA512_CTX);
-
-// Validate the partial block count before restoring peer supplied state.
-// A straight memcpy causes OpenSSL to later use the invalid index into the block buffer.
-template<typename Ctx>
-bool restore_hash_state(Ctx* ctx, const char* bytes, size_t len, size_t block_size) {
-    if ( len != sizeof(*ctx) )
-        return false;
-
-    Ctx tmp;
-    memcpy(&tmp, bytes, len);
-
-    if ( tmp.num >= block_size )
-        return false;
-
-    *ctx = tmp;
-    return true;
-}
-
 // -- MD5
 
 auto* to_native_ptr(MD5Val::StatePtr ptr) { return reinterpret_cast<MD5_CTX*>(ptr); }
@@ -257,12 +228,6 @@ void do_clone(MD5Val::StatePtr out, MD5Val::StatePtr in) { *to_native_ptr(out) =
 void do_feed(MD5Val::StatePtr ptr, const void* data, size_t size) { MD5_Update(to_native_ptr(ptr), data, size); }
 
 void do_get(MD5Val::StatePtr ptr, u_char* digest) { MD5_Final(digest, to_native_ptr(ptr)); }
-
-std::string do_serialize(MD5Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(MD5_CTX)}; }
-
-bool do_unserialize(MD5Val::StatePtr ptr, const char* bytes, size_t len) {
-    return restore_hash_state(to_native_ptr(ptr), bytes, len, MD5_CBLOCK);
-}
 
 void do_destroy(MD5Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
@@ -282,12 +247,6 @@ void do_feed(SHA1Val::StatePtr ptr, const void* data, size_t size) { SHA1_Update
 
 void do_get(SHA1Val::StatePtr ptr, u_char* digest) { SHA1_Final(digest, to_native_ptr(ptr)); }
 
-std::string do_serialize(SHA1Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA_CTX)}; }
-
-bool do_unserialize(SHA1Val::StatePtr ptr, const char* bytes, size_t len) {
-    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA_CBLOCK);
-}
-
 void do_destroy(SHA1Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
 // -- SHA224
@@ -305,12 +264,6 @@ void do_clone(SHA224Val::StatePtr out, SHA224Val::StatePtr in) { *to_native_ptr(
 void do_feed(SHA224Val::StatePtr ptr, const void* data, size_t size) { SHA224_Update(to_native_ptr(ptr), data, size); }
 
 void do_get(SHA224Val::StatePtr ptr, u_char* digest) { SHA224_Final(digest, to_native_ptr(ptr)); }
-
-std::string do_serialize(SHA224Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA256_CTX)}; }
-
-bool do_unserialize(SHA224Val::StatePtr ptr, const char* bytes, size_t len) {
-    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA256_CBLOCK);
-}
 
 void do_destroy(SHA224Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
@@ -330,12 +283,6 @@ void do_feed(SHA256Val::StatePtr ptr, const void* data, size_t size) { SHA256_Up
 
 void do_get(SHA256Val::StatePtr ptr, u_char* digest) { SHA256_Final(digest, to_native_ptr(ptr)); }
 
-std::string do_serialize(SHA256Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA256_CTX)}; }
-
-bool do_unserialize(SHA256Val::StatePtr ptr, const char* bytes, size_t len) {
-    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA256_CBLOCK);
-}
-
 void do_destroy(SHA256Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
 // -- SHA384
@@ -354,12 +301,6 @@ void do_feed(SHA384Val::StatePtr ptr, const void* data, size_t size) { SHA384_Up
 
 void do_get(SHA384Val::StatePtr ptr, u_char* digest) { SHA384_Final(digest, to_native_ptr(ptr)); }
 
-std::string do_serialize(SHA384Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA512_CTX)}; }
-
-bool do_unserialize(SHA384Val::StatePtr ptr, const char* bytes, size_t len) {
-    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA512_CBLOCK);
-}
-
 void do_destroy(SHA384Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
 // -- SHA512
@@ -377,12 +318,6 @@ void do_clone(SHA512Val::StatePtr out, SHA512Val::StatePtr in) { *to_native_ptr(
 void do_feed(SHA512Val::StatePtr ptr, const void* data, size_t size) { SHA512_Update(to_native_ptr(ptr), data, size); }
 
 void do_get(SHA512Val::StatePtr ptr, u_char* digest) { SHA512_Final(digest, to_native_ptr(ptr)); }
-
-std::string do_serialize(SHA512Val::StatePtr ptr) { return {reinterpret_cast<const char*>(ptr), sizeof(SHA512_CTX)}; }
-
-bool do_unserialize(SHA512Val::StatePtr ptr, const char* bytes, size_t len) {
-    return restore_hash_state(to_native_ptr(ptr), bytes, len, SHA512_CBLOCK);
-}
 
 void do_destroy(SHA512Val::StatePtr ptr) { delete to_native_ptr(ptr); }
 
@@ -442,48 +377,6 @@ StringValPtr MD5Val::DoGet() {
 
 IMPLEMENT_OPAQUE_VALUE(MD5Val)
 
-std::optional<BrokerData> MD5Val::DoSerializeData() const {
-    BrokerListBuilder builder;
-
-    if ( ! IsValid() ) {
-        builder.Add(false);
-        return std::move(builder).Build();
-    }
-
-    builder.Reserve(2);
-    builder.Add(true);
-    builder.Add(do_serialize(ctx));
-    return std::move(builder).Build();
-}
-
-bool MD5Val::DoUnserializeData(BrokerDataView data) {
-    if ( ! data.IsList() )
-        return false;
-    auto d = data.ToList();
-
-    if ( d.IsEmpty() || ! d[0].IsBool() )
-        return false;
-
-    if ( ! d[0].ToBool() ) {
-        assert(! IsValid()); // default set by ctor
-        return true;
-    }
-
-    if ( d.Size() != 2 || ! d[1].IsString() )
-        return false;
-
-    auto s = d[1].ToString();
-
-    if ( s.size() != MD5VAL_STATE_SIZE )
-        return false;
-
-    Init();
-    if ( ! do_unserialize(ctx, s.data(), s.size()) )
-        return false;
-
-    return true;
-}
-
 SHA1Val::SHA1Val() : HashVal(sha1_type) {}
 
 SHA1Val::~SHA1Val() { do_destroy(ctx); }
@@ -525,49 +418,6 @@ StringValPtr SHA1Val::DoGet() {
 }
 
 IMPLEMENT_OPAQUE_VALUE(SHA1Val)
-
-std::optional<BrokerData> SHA1Val::DoSerializeData() const {
-    BrokerListBuilder builder;
-
-    if ( ! IsValid() ) {
-        builder.Add(false);
-        return std::move(builder).Build();
-    }
-
-    builder.Reserve(2);
-    builder.Add(true);
-    builder.Add(do_serialize(ctx));
-    return std::move(builder).Build();
-}
-
-bool SHA1Val::DoUnserializeData(BrokerDataView data) {
-    if ( ! data.IsList() )
-        return false;
-
-    auto d = data.ToList();
-
-    if ( d.IsEmpty() || ! d[0].IsBool() )
-        return false;
-
-    if ( ! d[0].ToBool() ) {
-        assert(! IsValid()); // default set by ctor
-        return true;
-    }
-
-    if ( d.Size() != 2 || ! d[1].IsString() )
-        return false;
-
-    auto s = d[1].ToString();
-
-    if ( s.size() != SHA1VAL_STATE_SIZE )
-        return false;
-
-    Init();
-    if ( ! do_unserialize(ctx, s.data(), s.size()) )
-        return false;
-
-    return true;
-}
 
 SHA224Val::SHA224Val() : HashVal(sha224_type) {}
 
@@ -614,48 +464,6 @@ StringValPtr SHA224Val::DoGet() {
 
 IMPLEMENT_OPAQUE_VALUE(SHA224Val)
 
-std::optional<BrokerData> SHA224Val::DoSerializeData() const {
-    BrokerListBuilder builder;
-
-    if ( ! IsValid() ) {
-        builder.Add(false);
-        return std::move(builder).Build();
-    }
-
-    builder.Add(true);
-    builder.Add(do_serialize(ctx));
-    return std::move(builder).Build();
-}
-
-bool SHA224Val::DoUnserializeData(BrokerDataView data) {
-    if ( ! data.IsList() )
-        return false;
-
-    auto d = data.ToList();
-
-    if ( d.IsEmpty() || ! d[0].IsBool() )
-        return false;
-
-    if ( ! d[0].ToBool() ) {
-        assert(! IsValid()); // default set by ctor
-        return true;
-    }
-
-    if ( d.Size() != 2 || ! d[1].IsString() )
-        return false;
-
-    auto s = d[1].ToString();
-
-    if ( s.size() != SHA224VAL_STATE_SIZE )
-        return false;
-
-    Init();
-    if ( ! do_unserialize(ctx, s.data(), s.size()) )
-        return false;
-
-    return true;
-}
-
 SHA256Val::SHA256Val() : HashVal(sha256_type) {}
 
 SHA256Val::~SHA256Val() {
@@ -700,48 +508,6 @@ StringValPtr SHA256Val::DoGet() {
 }
 
 IMPLEMENT_OPAQUE_VALUE(SHA256Val)
-
-std::optional<BrokerData> SHA256Val::DoSerializeData() const {
-    BrokerListBuilder builder;
-
-    if ( ! IsValid() ) {
-        builder.Add(false);
-        return std::move(builder).Build();
-    }
-
-    builder.Add(true);
-    builder.Add(do_serialize(ctx));
-    return std::move(builder).Build();
-}
-
-bool SHA256Val::DoUnserializeData(BrokerDataView data) {
-    if ( ! data.IsList() )
-        return false;
-
-    auto d = data.ToList();
-
-    if ( d.IsEmpty() || ! d[0].IsBool() )
-        return false;
-
-    if ( ! d[0].ToBool() ) {
-        assert(! IsValid()); // default set by ctor
-        return true;
-    }
-
-    if ( d.Size() != 2 || ! d[1].IsString() )
-        return false;
-
-    auto s = d[1].ToString();
-
-    if ( s.size() != SHA256VAL_STATE_SIZE )
-        return false;
-
-    Init();
-    if ( ! do_unserialize(ctx, s.data(), s.size()) )
-        return false;
-
-    return true;
-}
 
 SHA384Val::SHA384Val() : HashVal(sha384_type) {}
 
@@ -788,48 +554,6 @@ StringValPtr SHA384Val::DoGet() {
 
 IMPLEMENT_OPAQUE_VALUE(SHA384Val)
 
-std::optional<BrokerData> SHA384Val::DoSerializeData() const {
-    BrokerListBuilder builder;
-
-    if ( ! IsValid() ) {
-        builder.Add(false);
-        return std::move(builder).Build();
-    }
-
-    builder.Add(true);
-    builder.Add(do_serialize(ctx));
-    return std::move(builder).Build();
-}
-
-bool SHA384Val::DoUnserializeData(BrokerDataView data) {
-    if ( ! data.IsList() )
-        return false;
-
-    auto d = data.ToList();
-
-    if ( d.IsEmpty() || ! d[0].IsBool() )
-        return false;
-
-    if ( ! d[0].ToBool() ) {
-        assert(! IsValid()); // default set by ctor
-        return true;
-    }
-
-    if ( d.Size() != 2 || ! d[1].IsString() )
-        return false;
-
-    auto s = d[1].ToString();
-
-    if ( s.size() != SHA384VAL_STATE_SIZE )
-        return false;
-
-    Init();
-    if ( ! do_unserialize(ctx, s.data(), s.size()) )
-        return false;
-
-    return true;
-}
-
 SHA512Val::SHA512Val() : HashVal(sha512_type) {}
 
 SHA512Val::~SHA512Val() {
@@ -874,48 +598,6 @@ StringValPtr SHA512Val::DoGet() {
 }
 
 IMPLEMENT_OPAQUE_VALUE(SHA512Val)
-
-std::optional<BrokerData> SHA512Val::DoSerializeData() const {
-    BrokerListBuilder builder;
-
-    if ( ! IsValid() ) {
-        builder.Add(false);
-        return std::move(builder).Build();
-    }
-
-    builder.Add(true);
-    builder.Add(do_serialize(ctx));
-    return std::move(builder).Build();
-}
-
-bool SHA512Val::DoUnserializeData(BrokerDataView data) {
-    if ( ! data.IsList() )
-        return false;
-
-    auto d = data.ToList();
-
-    if ( d.IsEmpty() || ! d[0].IsBool() )
-        return false;
-
-    if ( ! d[0].ToBool() ) {
-        assert(! IsValid()); // default set by ctor
-        return true;
-    }
-
-    if ( d.Size() != 2 || ! d[1].IsString() )
-        return false;
-
-    auto s = d[1].ToString();
-
-    if ( s.size() != SHA512VAL_STATE_SIZE )
-        return false;
-
-    Init();
-    if ( ! do_unserialize(ctx, s.data(), s.size()) )
-        return false;
-
-    return true;
-}
 
 EntropyVal::EntropyVal() : OpaqueVal(entropy_type) {}
 

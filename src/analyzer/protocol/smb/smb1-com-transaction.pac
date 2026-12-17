@@ -98,7 +98,7 @@ refine connection SMB_Conn += {
 
 
 type SMB1_transaction_data(header: SMB_Header, is_orig: bool, count: uint16, sub_cmd: uint16,
-                           trans_type: int, is_pipe: bool) = case trans_type of {
+                           trans_type: int, is_pipe: bool, fid: uint64) = case trans_type of {
 #	SMB_MAILSLOT_BROWSE -> mailslot  : SMB_MailSlot_message(header.unicode, count);
 #	SMB_MAILSLOT_LANMAN -> lanman    : SMB_MailSlot_message(header.unicode, count);
 #	SMB_RAP             -> rap       : SMB_Pipe_message(header.unicode, count);
@@ -106,7 +106,7 @@ type SMB1_transaction_data(header: SMB_Header, is_orig: bool, count: uint16, sub
 	SMB_UNKNOWN         -> unknown   : bytestring &restofdata;
 	default             -> data      : bytestring &restofdata;
 } &let {
-	pipe_proc : bool = $context.connection.forward_dce_rpc(pipe_data, 0, is_orig) &if(trans_type == SMB_PIPE);
+	pipe_proc : bool = $context.connection.forward_dce_rpc(pipe_data, fid, is_orig) &if(trans_type == SMB_PIPE);
 };
 
 type SMB1_transaction_request(header: SMB_Header) = record {
@@ -134,13 +134,15 @@ type SMB1_transaction_request(header: SMB_Header) = record {
 	pad1                : padding to param_offset - SMB_Header_length;
 	parameters          : bytestring &length = param_count;
 	pad2                : padding to data_offset - SMB_Header_length;
-	data                : SMB1_transaction_data(header, true, data_count, sub_cmd, transtype, is_pipe);
+	data                : SMB1_transaction_data(header, true, data_count, sub_cmd, transtype, is_pipe, fid);
 } &let {
 	sub_cmd : uint16 = (sizeof(setup) > 0 && word_count != 16) ? setup[0] : 0;
+	fid     : uint64 = (sizeof(setup) > 1) ? setup[1] : 0;
 	transtype : int = determine_transaction_type(header, name);
 	is_pipe : bool = (transtype == SMB_PIPE || (transtype == SMB_UNKNOWN && $context.connection.get_tree_is_pipe(header.tid)));
 
 	proc_set_pipe : bool = $context.connection.set_is_file_a_pipe(header.mid, is_pipe);
+	proc_set_fid  : bool = $context.connection.set_pipe_fid(header.mid, fid) &if(is_pipe);
 	proc : bool = $context.connection.proc_smb1_transaction_request(header, this);
 };
 
@@ -163,8 +165,9 @@ type SMB1_transaction_response(header: SMB_Header) = record {
 	pad0                : padding to param_offset - SMB_Header_length;
 	parameters          : bytestring &length = param_count;
 	pad1                : padding to data_offset - SMB_Header_length;
-	data                : SMB1_transaction_data(header, false, data_count, 0, is_pipe ? SMB_PIPE : SMB_UNKNOWN, is_pipe)[data_count>0 ? 1 : 0];
+	data                : SMB1_transaction_data(header, false, data_count, 0, is_pipe ? SMB_PIPE : SMB_UNKNOWN, is_pipe, fid)[data_count>0 ? 1 : 0];
 } &let {
 	proc : bool = $context.connection.proc_smb1_transaction_response(header, this);
 	is_pipe: bool = $context.connection.get_is_file_a_pipe(header.mid);
+	fid: uint64 = is_pipe ? $context.connection.get_pipe_fid(header.mid) : 0;
 };

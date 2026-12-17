@@ -60,7 +60,7 @@ type SMB1_write_andx_request(header: SMB_Header, offset: uint16, andx_depth: uin
 } &let {
 	andx_offset_check : bool = $context.connection.check_offset_advancing(andx.command, offset, andx.offset);
 	andx_depth_check : bool = $context.connection.check_andx_depth(andx_depth, andx.command);
-	pipe_proc   : bool   = $context.connection.forward_dce_rpc(data, 0, true) &if(header.is_pipe);
+	pipe_proc   : bool   = $context.connection.forward_dce_rpc(data, file_id, true) &if(header.is_pipe);
 
 	data_len    : uint32 = (data_len_high << 16) + data_len_low;
 	offset_high : uint32 = (word_count == 0x0E) ? offset_high_tmp : 0;

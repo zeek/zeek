@@ -73,6 +73,7 @@ type SMB1_read_andx_request(header: SMB_Header, offset: uint16, andx_depth: uint
 	read_offset : uint64 = ( offset_high_64 * 0x10000) + offset_low &requires(offset_high_64);
 	max_count_high_64 : uint64 = max_count_high == 0xffffffff ? 0 : max_count_high;
 	max_count   : uint64 = ( max_count_high_64 * 0x10000) + max_count_low &requires(max_count_high_64);
+	proc_set_fid : bool  = $context.connection.set_pipe_fid(header.mid, file_id) &if(header.is_pipe);
 	proc        : bool   = $context.connection.proc_smb1_read_andx_request(header, this);
 } &byteorder=littleendian;
 
@@ -97,7 +98,7 @@ type SMB1_read_andx_response(header: SMB_Header, offset: uint16, andx_depth: uin
 } &let {
 	andx_offset_check : bool = $context.connection.check_offset_advancing(andx.command, offset, andx.offset);
 	andx_depth_check : bool = $context.connection.check_andx_depth(andx_depth, andx.command);
-	pipe_proc   : bool   = $context.connection.forward_dce_rpc(data, 0, false) &if(header.is_pipe);
+	pipe_proc   : bool   = $context.connection.forward_dce_rpc(data, $context.connection.get_pipe_fid(header.mid), false) &if(header.is_pipe);
 
 	padding_len : uint8  = (header.unicode == 1) ? 1 : 0;
 	data_len    : uint32 = (data_len_high << 16) + data_len_low;

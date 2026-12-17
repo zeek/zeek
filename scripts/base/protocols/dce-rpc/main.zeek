@@ -244,6 +244,12 @@ event smb_discarded_dce_rpc_analyzers(c: connection)
 	}
 
 # If a fid representing a pipe was closed, remove it from dce_rpc_backing.
+event smb1_close_request(c: connection, hdr: SMB1::Header, file_id: count) &priority=-5
+	{
+	if ( c?$dce_rpc_backing )
+		delete c$dce_rpc_backing[file_id];
+	}
+
 event smb2_close_request(c: connection, hdr: SMB2::Header, file_id: SMB2::GUID) &priority=-5
 	{
 	local fid = file_id$persistent + file_id$volatile;

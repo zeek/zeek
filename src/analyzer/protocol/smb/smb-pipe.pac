@@ -6,6 +6,7 @@ refine connection SMB_Conn += {
 	%member{
 		map<uint32,bool> tree_is_pipe_map;
 		map<uint64,zeek::analyzer::dce_rpc::DCE_RPC_Analyzer*> fid_to_analyzer_map;
+		map<uint16,uint16> mid_to_fid_map;
 	%}
 
 	%cleanup{
@@ -107,5 +108,31 @@ refine connection SMB_Conn += {
 			}
 
 		return false;
+		%}
+
+	function set_pipe_fid(mid: uint16, fid: uint16): bool
+		%{
+		if ( zeek::BifConst::SMB::max_pending_messages > 0 &&
+		     mid_to_fid_map.size() >= zeek::BifConst::SMB::max_pending_messages )
+			{
+			zeek_analyzer()->LimitReachedWeird("SMB1_max_pipe_fids_exceeded",
+			                                   mid_to_fid_map.size(),
+			                                   zeek::BifConst::SMB::max_pending_messages);
+			mid_to_fid_map.clear();
+			}
+
+		mid_to_fid_map[mid] = fid;
+		return true;
+		%}
+
+	function get_pipe_fid(mid: uint16): uint64
+		%{
+		auto it = mid_to_fid_map.find(mid);
+		if ( it == mid_to_fid_map.end() )
+			return 0;
+
+		uint64 fid = it->second;
+		mid_to_fid_map.erase(it);
+		return fid;
 		%}
 };

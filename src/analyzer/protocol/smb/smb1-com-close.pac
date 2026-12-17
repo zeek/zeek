@@ -25,4 +25,5 @@ type SMB1_close_request(header: SMB_Header) = record {
 	byte_count           : uint16;
 } &let {
 	proc : bool = $context.connection.proc_smb1_close_request(header, this);
+	maybe_pipe_close : bool = $context.connection.forward_dce_rpc_close(file_id);
 };

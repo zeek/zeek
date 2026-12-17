@@ -2088,14 +2088,14 @@ Redefinable Options
 
    :Type: :zeek:type:`PacketAnalyzer::ChecksumPolicy`
    :Attributes: :zeek:attr:`&redef`
-   :Default: ``PacketAnalyzer::CHECKSUM_REPORT``
+   :Default: ``PacketAnalyzer::CHECKSUM_DROP``
 
    Sets how Zeek handles checksums. There are three policies:
 
    ``CHECKSUM_DROP`` will drop all packets with bad checksums, causing
    them to not get analyzed.
 
-   ``CHECKSUM_REPORT`` will still compute checksums and report bad ones,
+   ``CHECKSUM_REPORT`` will compute checksums and report bad ones,
    but continue analysis. This may cause Zeek to analyze traffic that
    gets dropped by the endpoint.
 

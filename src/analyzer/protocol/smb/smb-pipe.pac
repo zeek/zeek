@@ -112,8 +112,14 @@ refine connection SMB_Conn += {
 
 	function set_pipe_fid(mid: uint16, fid: uint16): bool
 		%{
-		if ( mid_to_fid_map.size() >= 10000 )
+		if ( zeek::BifConst::SMB::max_pending_messages > 0 &&
+		     mid_to_fid_map.size() >= zeek::BifConst::SMB::max_pending_messages )
+			{
+			zeek_analyzer()->LimitReachedWeird("SMB1_max_pipe_fids_exceeded",
+			                                   mid_to_fid_map.size(),
+			                                   zeek::BifConst::SMB::max_pending_messages);
 			mid_to_fid_map.clear();
+			}
 
 		mid_to_fid_map[mid] = fid;
 		return true;

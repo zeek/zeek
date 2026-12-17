@@ -244,7 +244,10 @@ void FragReassembler::BlockInserted(DataBlockMap::const_iterator /* it */) {
                 break;
         }
 
-        if ( b.upper > n ) {
+        // The blocks land in the payload area, which starts proto_hdr_len
+        // bytes into the allocation, so the bound is frag_size rather than the
+        // size of the whole allocation.
+        if ( b.upper > frag_size ) {
             reporter->InternalWarning("bad fragment reassembly");
             DeleteTimer();
             Expire(run_state::network_time);

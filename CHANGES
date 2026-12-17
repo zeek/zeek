@@ -1,3 +1,121 @@
+9.1.0-dev.922 | 2026-12-16 22:01:38 +0000
+
+  * Modbus: use extract_uint16 for MBAP lengths (Lucas Sotomayor)
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+  * Modbus: test a cut request tail held over a second gap (Lucas Sotomayor)
+
+    Add a connection to the gap-flush trace where the cut Write Multiple
+    Registers tail is followed by a second gap and then more requests, the
+    Undelivered flush path. Before the previous commit it logged the tail
+    as a request with tid 272 and function 0x12.
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+  * Modbus: do not flush a held cut request tail at the end of a direction (Lucas Sotomayor)
+
+    A request cut by a gap can leave a tail that looks like an MBAP header
+    announcing an ADU shorter than the tail, for example a Write Multiple
+    Registers request whose 6-octet MBAP header is lost. While more data
+    follows, the header check at the end of that ADU rejects it, but when a
+    second gap or the end of the direction flushed the held candidate, its
+    first octets were delivered as an ADU.
+
+    Flush a held candidate only if the octets after its ADU can begin a
+    plausible MBAP header. Add two connections to the gap-flush trace with
+    such a tail, followed by more requests and by the end of the
+    connection.
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+  * GH-6198: Modbus: deliver the first ADU after an aligned TCP gap (Lucas Sotomayor)
+
+    Since the gap resync, a candidate header after a gap was accepted only
+    once a second plausible header had arrived after it. A Modbus/TCP ADU is
+    normally one TCP segment, so a dropped segment usually removes whole
+    ADUs and the data after the gap starts with a valid header. That first
+    ADU was then held: delivered one poll cycle late, after its own
+    response, or lost when a second gap arrived or the direction ended.
+
+    Accept a candidate whose ADU ends exactly where the delivered data ends.
+    When a second gap arrives, at EndpointEOF and in Done, deliver a held
+    candidate whose ADU is complete instead of dropping it. A request cut
+    by the gap is still rejected unless its tail looks like a complete MBAP
+    header whose length matches the remaining bytes.
+
+    The new trace covers an ADU at the end of the data after the gap, a
+    second gap while an ADU is held, and the end of the connection with and
+    without a FIN. In the existing gap trace, request 5 is now logged before
+    its response. In exception_handling (fuzz-72), the rows that the resync
+    had dropped are logged again, along with four requests that the parser
+    before the resync did not log either.
+
+    Closes #6198
+
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+9.1.0-dev.917 | 2026-12-16 16:57:58 -0500
+
+  * GH-6068: Add checksum comment to `local.zeek` (Evan Typanski, Corelight)
+
+    See #6068 for the checksum change PR.
+
+  * GH-6068: Restore CHECKSUM_DROP as the default (Evan Typanski, Corelight)
+
+    In #6068, the default checksum policy changed from not analyzing packets
+    with bad checksums to reporting the bad checksum, but still analyzing
+    the packet. This has a few considerations that we're not ready to fully
+    commit to without more safeguards, so this reverts back to the previous
+    dropping-behavior.
+
+    This means there are no behavior changes in the release, only a
+    deprecation and new option. Then, later, there will be a behavior
+    change.
+
+9.1.0-dev.914 | 2026-12-16 16:57:12 -0500
+
+  * GH-6075: Use enum for checksum validation (Evan Typanski, Corelight)
+
+    Closes #6075
+
+    Use `PacketAnalyzer::ChecksumPolicy` for checksum handling, with the
+    policies `CHECKSUM_IGNORE`, `CHECKSUM_REPORT`,
+    and `CHECKSUM_DROP`.
+
+    Kind of a pain. This also deprecates ignore_checksums since there's now
+    a one-true-way. The new variable is a bit annoying to use, especially
+    since it's in a module, but perhaps that's the best way to do this. It
+    was awkward in the global namespace.
+
+    There is potentially a lingering bug in IGMP. Since it gets the Zeek
+    values, which populate before the `-C` option is processed, anyone using
+    `-C` will get incorrect behavior. May fix that or make an issue in the
+    future.
+
+    Coded entirely by me, some reviews/followups with Claude/GPT
+
+    GPT-6.2-sol renamed the enum values and updated all references.
+
+9.1.0-dev.912 | 2026-12-16 19:40:02 +0000
+
+  * Fix ruff-format findings from recent merge (Tim Wojtulewicz, Corelight)
+
+9.1.0-dev.911 | 2026-12-16 19:33:23 +0000
+
+  * Honor the size prefix of DNP3 free-format data set objects (GeunYeongii)
+
+    With the 0x4B, 0x5B and 0x6B qualifiers every object is preceded by its
+    size, but g86v3, g87v1 and g88v1 were parsed as the rest of the
+    fragment and g85v1 and g86v1 as a fixed five octets. A second object
+    was swallowed by the first, and a fragment with more than one failed
+    with an out_of_bound error. The objects after them were never reached.
+
+    Bound these objects by the size prefix when the qualifier is free-format
+    and keep the previous parsing for all other qualifiers. The size-bound
+    g86v3, g87v1 and g88v1 objects still raise dnp3_debug_byte, one event
+    per object.
+
 9.1.0-dev.908 | 2026-12-15 17:57:19 +0000
 
   * build(deps): bump github/codeql-action/upload-sarif (dependabot[bot])

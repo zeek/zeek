@@ -18,9 +18,11 @@ DESTDIR=./install-dir cmake --install "${BUILD}"
 
 cd "./install-dir/${CMAKE_INSTALL_PREFIX}/include"
 
-# Builtin-plugins are often Linux specific and also af_packet.bif.h
-# is only included on Linux. Filter these out.
+# Builtin-plugins are often Linux specific, af_packet.bif.h is only included on
+# Linux, Spicy 3rdparty dependencies might change across dependency bumps.
+# Filter these out.
 find . \
   | grep -v './zeek/builtin-plugins' \
   | grep -v -F 'zeek/iosource/af_packet/af_packet.bif.h' \
+  | grep -v -F 'hilti/rt/3rdparty' \
   | sort > "${CWD}/include-dir.out"

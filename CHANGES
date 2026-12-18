@@ -1,3 +1,22 @@
+9.1.0-dev.932 | 2026-12-17 21:37:30 +0000
+
+  * SMB1: Use SMB::max_pending_messages and LimitReachedWeird for pipe FID map (Rp-13-byt)
+
+  * SMB1: Route named-pipe DCE-RPC traffic by FID instead of 0 (Rp-13-byt)
+
+9.1.0-dev.929 | 2026-12-17 14:16:00 +0100
+
+  * Bump `cmake/` submodule (Benjamin Bannier, Corelight)
+
+  * Bump `auxil/spicy/` to latest development snapshot (Benjamin Bannier, Corelight)
+
+  * Filter out Spicy 3rdparty headers in `coverage.include-directory` test (Benjamin Bannier, Corelight)
+
+    These headers all come from 3rd parties and might drift across versions.
+    Baselining them here is noisy and not very useful.
+
+  * Adjust Spicy plugin for changes in spicy-1.18 (Benjamin Bannier, Corelight)
+
 9.1.0-dev.922 | 2026-12-16 22:01:38 +0000
 
   * Modbus: use extract_uint16 for MBAP lengths (Lucas Sotomayor)

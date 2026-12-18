@@ -22,170 +22,117 @@ static bool same_val(const Val* v1, const Val* v2) {
 
 static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs);
 
-// Returns true if op1 and op2 represent the same operand. If check_defs
-// is true then this factors in the reaching definitions available at
-// their usages.
-
-static bool same_op(const Expr* op1, const Expr* op2, bool check_defs) {
-    if ( op1 == op2 )
-        return true;
-
-    if ( op1->Tag() != op2->Tag() )
-        return false;
-
-    if ( op1->Tag() == EXPR_NAME ) {
-        // Needs to be both the same identifier and in contexts
-        // where the identifier has the same definitions.
-        auto op1_n = op1->AsNameExpr();
-        auto op2_n = op2->AsNameExpr();
-
-        auto op1_id = op1_n->Id();
-        auto op2_id = op2_n->Id();
-
-        if ( op1_id != op2_id )
-            return false;
-
-        if ( ! check_defs )
-            return true;
-
-        auto e_stmt_1 = op1->GetOptInfo()->stmt_num;
-        auto e_stmt_2 = op2->GetOptInfo()->stmt_num;
-
-        auto def_1 = op1_id->GetOptInfo()->DefinitionBefore(e_stmt_1);
-        auto def_2 = op2_id->GetOptInfo()->DefinitionBefore(e_stmt_2);
-
-        return def_1 == def_2 && def_1 != NO_DEF;
-    }
-
-    if ( op1->Tag() == EXPR_CONST ) {
-        auto op1_c = op1->AsConstExpr();
-        auto op2_c = op2->AsConstExpr();
-
-        auto op1_v = op1_c->Value();
-        auto op2_v = op2_c->Value();
-
-        return same_val(op1_v, op2_v);
-    }
-
-    if ( op1->Tag() == EXPR_LIST ) {
-        auto op1_l = op1->AsListExpr()->Exprs();
-        auto op2_l = op2->AsListExpr()->Exprs();
-
-        if ( op1_l.length() != op2_l.length() )
-            return false;
-
-        for ( auto i = 0; i < op1_l.length(); ++i )
-            if ( ! same_expr(op1_l[i], op2_l[i], check_defs) )
-                return false;
-
-        return true;
-    }
-
-    // We only get here if dealing with non-reduced operands.
-    auto subop1_1 = op1->GetOp1();
-    auto subop1_2 = op2->GetOp1();
-    ASSERT(subop1_1 && subop1_2);
-
-    if ( ! same_expr(subop1_1, subop1_2) )
-        return false;
-
-    auto subop2_1 = op1->GetOp2();
-    auto subop2_2 = op2->GetOp2();
-    if ( subop2_1 && ! same_expr(subop2_1, subop2_2) )
-        return false;
-
-    auto subop3_1 = op1->GetOp3();
-    auto subop3_2 = op2->GetOp3();
-    return ! subop3_1 || same_expr(subop3_1, subop3_2);
+static bool same_index(const IndexExpr* i1, const IndexExpr* i2, bool check_defs) {
+    return same_type(i1->GetType(), i2->GetType()) && i1->IsSlice() == i2->IsSlice() &&
+           i1->IsInsideWhen() == i2->IsInsideWhen() && same_expr(i1->GetOp1().get(), i2->GetOp1().get(), check_defs) &&
+           same_expr(i1->GetOp2().get(), i2->GetOp2().get(), check_defs);
 }
 
-static bool same_op(const ExprPtr& op1, const ExprPtr& op2, bool check_defs) {
-    return same_op(op1.get(), op2.get(), check_defs);
+static const Expr* inline_return_expr(const InlineExpr* call) {
+    const auto body = call->Body();
+    const auto* stmt = body.get();
+
+    if ( stmt->Tag() == STMT_LIST ) {
+        const auto& stmts = stmt->AsStmtList()->Stmts();
+        if ( stmts.size() != 1 )
+            return nullptr;
+
+        stmt = stmts.front().get();
+    }
+
+    return stmt->Tag() == STMT_RETURN ? stmt->AsReturnStmt()->StmtExpr() : nullptr;
 }
 
+// CSE additionally checks that matching names have the same reaching definition.
 static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
-    if ( e1 == e2 )
-        return true;
+    if ( ! e1 || ! e2 )
+        return e1 == e2;
 
-    if ( e1->Tag() != e2->Tag() )
-        return false;
-
-    if ( ! same_type(e1->GetType(), e2->GetType()) )
+    if ( e1->Tag() != e2->Tag() || e1->GetType()->Tag() != e2->GetType()->Tag() ||
+         ! same_type(e1->GetType(), e2->GetType()) )
         return false;
 
     switch ( e1->Tag() ) {
-        case EXPR_NAME:
-        case EXPR_CONST: return same_op(e1, e2, check_defs);
+        case EXPR_NAME: {
+            const auto* id = e1->AsNameExpr()->Id();
 
-        case EXPR_REF: return same_expr(e1->GetOp1(), e2->GetOp1());
+            if ( id != e2->AsNameExpr()->Id() )
+                return false;
 
+            if ( ! check_defs )
+                return true;
+
+            auto def1 = id->GetOptInfo()->DefinitionBefore(e1->GetOptInfo()->stmt_num);
+            auto def2 = id->GetOptInfo()->DefinitionBefore(e2->GetOptInfo()->stmt_num);
+            return def1 == def2 && def1 != NO_DEF;
+        }
+
+        case EXPR_CONST: return same_val(e1->AsConstExpr()->Value(), e2->AsConstExpr()->Value());
+
+        case EXPR_REF: return same_expr(e1->GetOp1().get(), e2->GetOp1().get(), check_defs);
+
+        // Each evaluation can produce a distinct object, or we cannot
+        // establish the value this expression returns.
         case EXPR_CLONE:
         case EXPR_RECORD_CONSTRUCTOR:
         case EXPR_REC_CONSTRUCT_WITH_REC:
         case EXPR_TABLE_CONSTRUCTOR:
         case EXPR_SET_CONSTRUCTOR:
         case EXPR_VECTOR_CONSTRUCTOR:
+        case EXPR_RECORD_COERCE:
+        case EXPR_TABLE_COERCE:
+        case EXPR_VECTOR_COERCE:
+        case EXPR_FROM_ANY_VEC_COERCE:
+        case EXPR_LAMBDA:
+        case EXPR_CALL:
         case EXPR_EVENT:
         case EXPR_SCHEDULE:
-            // These always generate a new value.
-            return false;
-
-        case EXPR_INCR:
-        case EXPR_DECR:
-        case EXPR_AND_AND:
-        case EXPR_OR_OR:
-        case EXPR_ASSIGN:
         case EXPR_FIELD_ASSIGN:
         case EXPR_INDEX_SLICE_ASSIGN:
-            // All of these should have been translated into something
-            // else.
-            reporter->InternalError("Unexpected tag in Reducer::same_expr");
+        case EXPR_AGGR_ADD:
+        case EXPR_AGGR_DEL:
+        case EXPR_APPEND_TO:
+        case EXPR_INDEX_ASSIGN:
+        case EXPR_FIELD_LHS_ASSIGN:
+        case EXPR_REC_ASSIGN_FIELDS:
+        case EXPR_REC_ADD_FIELDS:
+        case EXPR_NOP:
+        case EXPR_ANY: return false;
 
         case EXPR_ANY_INDEX: {
             auto a1 = static_cast<const AnyIndexExpr*>(e1);
             auto a2 = static_cast<const AnyIndexExpr*>(e2);
-
-            if ( a1->Index() != a2->Index() )
-                return false;
-
-            return same_op(a1->GetOp1(), a2->GetOp1(), check_defs);
+            return a1->Index() == a2->Index() && same_expr(a1->GetOp1().get(), a2->GetOp1().get(), check_defs);
         }
 
         case EXPR_FIELD: {
             auto f1 = e1->AsFieldExpr();
             auto f2 = e2->AsFieldExpr();
+            const auto& record = f1->GetOp1()->GetType();
 
-            if ( f1->Field() != f2->Field() )
-                return false;
-
-            return same_op(f1->GetOp1(), f2->GetOp1(), check_defs);
+            return f1->Field() == f2->Field() && ! record->AsRecordType()->FieldHasAttr(f1->Field(), ATTR_DEFAULT) &&
+                   same_expr(f1->GetOp1().get(), f2->GetOp1().get(), check_defs);
         }
 
         case EXPR_HAS_FIELD: {
             auto f1 = e1->AsHasFieldExpr();
             auto f2 = e2->AsHasFieldExpr();
-
-            if ( f1->Field() != f2->Field() )
-                return false;
-
-            return same_op(f1->GetOp1(), f2->GetOp1(), check_defs);
+            return f1->Field() == f2->Field() && same_expr(f1->GetOp1().get(), f2->GetOp1().get(), check_defs);
         }
 
         case EXPR_CAN_CONVERT: {
             auto cc1 = e1->AsCanConvertExpr();
             auto cc2 = e2->AsCanConvertExpr();
-
-            if ( cc1->ConversionType() != cc2->ConversionType() )
-                return false;
-
-            return same_op(cc1->GetOp1(), cc2->GetOp1(), check_defs);
+            return cc1->ConversionType() == cc2->ConversionType() &&
+                   same_expr(cc1->GetOp1().get(), cc2->GetOp1().get(), check_defs);
         }
 
         case EXPR_LIST: {
-            auto l1 = e1->AsListExpr()->Exprs();
-            auto l2 = e2->AsListExpr()->Exprs();
+            const auto& l1 = e1->AsListExpr()->Exprs();
+            const auto& l2 = e2->AsListExpr()->Exprs();
 
-            ASSERT(l1.length() == l2.length());
+            if ( l1.length() != l2.length() )
+                return false;
 
             for ( int i = 0; i < l1.length(); ++i )
                 if ( ! same_expr(l1[i], l2[i], check_defs) )
@@ -194,45 +141,98 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
             return true;
         }
 
-        case EXPR_CALL: {
-            auto c1 = e1->AsCallExpr();
-            auto c2 = e2->AsCallExpr();
-            auto f1 = c1->Func();
-            auto f2 = c2->Func();
+        case EXPR_INLINE: {
+            auto i1 = static_cast<const InlineExpr*>(e1);
+            auto i2 = static_cast<const InlineExpr*>(e2);
 
-            if ( f1 != f2 )
+            if ( i1->Func() != i2->Func() || ! same_expr(i1->Args().get(), i2->Args().get(), check_defs) )
                 return false;
 
-            return same_expr(c1->Args(), c2->Args(), check_defs);
+            // Compare the copies of a single return expression with the same
+            // inputs. The caller's reaching definitions apply to the arguments.
+            auto r1 = inline_return_expr(i1);
+            auto r2 = inline_return_expr(i2);
+            return r1 && r2 && same_expr(r1, r2, false);
         }
-
-        case EXPR_LAMBDA: return false;
 
         case EXPR_IS: {
-            if ( ! same_op(e1->GetOp1(), e2->GetOp1(), check_defs) )
-                return false;
-
             auto i1 = e1->AsIsExpr();
             auto i2 = e2->AsIsExpr();
-
-            return same_type(i1->TestType(), i2->TestType());
+            return same_type(i1->TestType(), i2->TestType()) &&
+                   same_expr(i1->GetOp1().get(), i2->GetOp1().get(), check_defs);
         }
 
-        default:
-            if ( ! e1->GetOp1() )
-                reporter->InternalError("Bad default in Reducer::same_expr");
+        case EXPR_INDEX: {
+            auto i1 = e1->AsIndexExpr();
 
-            if ( ! same_op(e1->GetOp1(), e2->GetOp1(), check_defs) )
+            // A table miss can call an arbitrary function. A vector slice
+            // or selection creates a new vector.
+            return i1->GetOp1()->GetType()->Tag() != TYPE_TABLE && ! IsAggr(e1->GetType()) &&
+                   same_index(i1, e2->AsIndexExpr(), check_defs);
+        }
+
+        case EXPR_ASSIGN: {
+            auto a1 = e1->AsAssignExpr();
+            auto a2 = e2->AsAssignExpr();
+
+            // Assignments in when conditions can override the returned value.
+            const auto& v1 = a1->AssignVal();
+            const auto& v2 = a2->AssignVal();
+            if ( (v1 || v2) && (! v1 || ! v2 || ! same_val(v1.get(), v2.get())) )
                 return false;
 
-            if ( e1->GetOp2() && ! same_op(e1->GetOp2(), e2->GetOp2(), check_defs) )
-                return false;
+            return same_expr(a1->GetOp1().get(), a2->GetOp1().get(), check_defs) &&
+                   same_expr(a1->GetOp2().get(), a2->GetOp2().get(), check_defs);
+        }
 
-            if ( e1->GetOp3() && ! same_op(e1->GetOp3(), e2->GetOp3(), check_defs) )
-                return false;
+        case EXPR_SCRIPT_OPT_BUILTIN: {
+            auto b1 = static_cast<const ScriptOptBuiltinExpr*>(e1);
+            auto b2 = static_cast<const ScriptOptBuiltinExpr*>(e2);
+            return b1->Tag() == b2->Tag() && same_expr(b1->GetOp1().get(), b2->GetOp1().get(), check_defs) &&
+                   same_expr(b1->GetOp2().get(), b2->GetOp2().get(), check_defs);
+        }
 
-            return true;
+        case EXPR_INCR:
+        case EXPR_DECR:
+        case EXPR_ADD_TO:
+        case EXPR_REMOVE_FROM:
+        case EXPR_AND_AND:
+        case EXPR_OR_OR:
+        case EXPR_NOT:
+        case EXPR_COMPLEMENT:
+        case EXPR_POSITIVE:
+        case EXPR_NEGATE:
+        case EXPR_ADD:
+        case EXPR_SUB:
+        case EXPR_TIMES:
+        case EXPR_DIVIDE:
+        case EXPR_MASK:
+        case EXPR_MOD:
+        case EXPR_AND:
+        case EXPR_OR:
+        case EXPR_XOR:
+        case EXPR_LSHIFT:
+        case EXPR_RSHIFT:
+        case EXPR_LT:
+        case EXPR_LE:
+        case EXPR_EQ:
+        case EXPR_NE:
+        case EXPR_GE:
+        case EXPR_GT:
+        case EXPR_COND:
+        case EXPR_IN:
+        case EXPR_ARITH_COERCE:
+        case EXPR_TO_ANY_COERCE:
+        case EXPR_FROM_ANY_COERCE:
+        case EXPR_SIZE:
+        case EXPR_CAST:
+            // The vector forms and aggregate arithmetic can allocate results.
+            return ! IsAggr(e1->GetType()) && same_expr(e1->GetOp1().get(), e2->GetOp1().get(), check_defs) &&
+                   same_expr(e1->GetOp2().get(), e2->GetOp2().get(), check_defs) &&
+                   same_expr(e1->GetOp3().get(), e2->GetOp3().get(), check_defs);
     }
+
+    return false;
 }
 
 bool same_expr(const ExprPtr& e1, const ExprPtr& e2) { return same_expr(e1.get(), e2.get(), false); }
@@ -446,7 +446,13 @@ IDPtr Reducer::FindExprTmp(const Expr* rhs, const Expr* a, const std::shared_ptr
 
         auto et_i_expr = et_i->RHS();
 
-        if ( same_expr(rhs, et_i_expr, true) && (table_index || et_i_expr->IsPure()) ) {
+        // For a table lookup, ExprValid also checks whether the result can
+        // come from a default callback that needs to be run again.
+        bool same = table_index ? et_i_expr->Tag() == EXPR_INDEX &&
+                                      same_index(rhs->AsIndexExpr(), et_i_expr->AsIndexExpr(), true) :
+                                  et_i_expr->IsPure() && same_expr(rhs, et_i_expr, true);
+
+        if ( same ) {
             // We have an apt candidate.  Make sure its value
             // always makes it here.
             const auto& id = et_i->Id();

@@ -203,9 +203,6 @@ static bool same_expr(const Expr* e1, const Expr* e2, bool check_defs) {
             if ( f1 != f2 )
                 return false;
 
-            if ( ! f1->IsPure() )
-                return false;
-
             return same_expr(c1->Args(), c2->Args(), check_defs);
         }
 
@@ -436,6 +433,11 @@ void Reducer::BindStmtToCurrStmt(const StmtPtr& s) {
 }
 
 IDPtr Reducer::FindExprTmp(const Expr* rhs, const Expr* a, const std::shared_ptr<const TempVar>& lhs_tmp) {
+    // ExprValid uses the table profile to check for implicit calls.
+    const auto table_index = rhs->Tag() == EXPR_INDEX && rhs->GetOp1()->GetType()->Tag() == TYPE_TABLE;
+    if ( ! table_index && ! rhs->IsPure() )
+        return nullptr;
+
     for ( const auto& et_i : expr_temps ) {
         if ( et_i->Alias() || ! et_i->IsActive() || et_i == lhs_tmp )
             // This can happen due to re-reduction while
@@ -444,7 +446,7 @@ IDPtr Reducer::FindExprTmp(const Expr* rhs, const Expr* a, const std::shared_ptr
 
         auto et_i_expr = et_i->RHS();
 
-        if ( same_expr(rhs, et_i_expr, true) ) {
+        if ( same_expr(rhs, et_i_expr, true) && (table_index || et_i_expr->IsPure()) ) {
             // We have an apt candidate.  Make sure its value
             // always makes it here.
             const auto& id = et_i->Id();

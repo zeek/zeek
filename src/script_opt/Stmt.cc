@@ -316,7 +316,7 @@ bool IfStmt::IsMinMaxConstruct() const {
     auto a1_lhs = a1->GetOp1();
     auto a2_lhs = a2->GetOp1();
 
-    if ( ! same_expr(a1_lhs, a2_lhs) )
+    if ( ! a1_lhs->IsPure() || ! a2_lhs->IsPure() || ! same_expr(a1_lhs, a2_lhs) )
         // if-else assignments are not to the same variable
         return false;
 
@@ -324,6 +324,9 @@ bool IfStmt::IsMinMaxConstruct() const {
     auto a2_rhs = a2->GetOp2();
     auto op1 = e->GetOp1();
     auto op2 = e->GetOp2();
+
+    if ( ! op1->IsPure() || ! op2->IsPure() || ! a1_rhs->IsPure() || ! a2_rhs->IsPure() )
+        return false;
 
     if ( ! same_expr(op1, a1_rhs) && ! same_expr(op1, a2_rhs) )
         // Operand does not appear in the assignment RHS.

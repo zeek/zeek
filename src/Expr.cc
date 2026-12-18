@@ -2625,6 +2625,11 @@ ExprPtr IndexExpr::MakeLvalue() {
     return with_location_of(make_intrusive<RefExpr>(ThisPtr()), this);
 }
 
+bool IndexExpr::IsPure() const {
+    // A table miss can invoke a default function.
+    return op1->GetType()->Tag() != TYPE_TABLE && BinaryExpr::IsPure();
+}
+
 ValPtr IndexExpr::Eval(Frame* f) const {
     auto v1 = op1->Eval(f);
 

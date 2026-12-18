@@ -1048,6 +1048,8 @@ class IndexExpr : public BinaryExpr {
 public:
     IndexExpr(ExprPtr op1, ListExprPtr op2, bool is_slice = false, bool is_inside_when = false);
 
+    bool IsPure() const override;
+
     bool CanAdd() const override;
     bool CanDel() const override;
 

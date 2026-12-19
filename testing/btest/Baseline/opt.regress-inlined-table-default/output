@@ -1,0 +1,4 @@
+table hit, 5
+table default called for key, 1, call, 1
+table default called for key, 1, call, 2
+table miss, 5

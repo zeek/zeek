@@ -308,11 +308,9 @@ extern bool checking_reduction;
 // Used to report a non-reduced expression.
 extern bool NonReduced(const Expr* perp);
 
-// True if e1 and e2 reflect identical expressions, meaning that it's okay
-// to use a value computed for one of them in lieu of computing the other.
-// (Thus, for example, two record construction expressions are never
-// equivalent even if they both specify exactly the same record elements,
-// because each invocation of the expression produces a distinct value.)
+// Conservatively determine whether e1 and e2 return the same value with the
+// same inputs. Aggregate results must refer to the same object. Callers that
+// eliminate an evaluation must separately check its effects.
 extern bool same_expr(const ExprPtr& e1, const ExprPtr& e2);
 
 } // namespace zeek::detail

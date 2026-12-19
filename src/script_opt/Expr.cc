@@ -1495,6 +1495,10 @@ bool CondExpr::IsMinOrMax(Reducer* c) const {
     auto relop1 = op1->GetOp1();
     auto relop2 = op1->GetOp2();
 
+    // The rewrite keeps the comparison operands and drops the selected arm.
+    if ( ! relop1->IsPure() || ! relop2->IsPure() || ! op2->IsPure() || ! op3->IsPure() )
+        return false;
+
     return (same_expr(relop1, op2) && same_expr(relop2, op3)) || (same_expr(relop1, op3) && same_expr(relop2, op2));
 }
 

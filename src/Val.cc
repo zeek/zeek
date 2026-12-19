@@ -39,6 +39,7 @@
 #include "zeek/Reporter.h"
 #include "zeek/RunState.h"
 #include "zeek/Scope.h"
+#include "zeek/Type.h"
 #include "zeek/ZeekString.h"
 #include "zeek/broker/Data.h"
 #include "zeek/broker/Manager.h"
@@ -3945,6 +3946,16 @@ static bool is_index_vec(const Type* t) {
     return vt->Yield()->Tag() == TYPE_COUNT;
 }
 
+static bool is_any_vec(const Type* t) {
+    if ( t->Tag() != TYPE_VECTOR )
+        return false;
+
+    auto vt = t->AsVectorType();
+    return vt->Yield()->Tag() == TYPE_ANY;
+}
+
+static bool is_any_vec(const TypePtr& t) { return is_any_vec(t.get()); }
+
 ValPtr cast_value_to_type(Val* v, Type* t) {
     std::string err;
     auto result = attempt_to_cast_value_to_type(v, t, err);
@@ -3963,6 +3974,15 @@ ValPtr attempt_to_cast_value_to_type(Val* v, Type* t, std::string& err) {
     // to the actual type.
     if ( same_type(v->GetType(), t) )
         return {NewRef{}, v};
+
+    // Support vector of any to complex data type casts.
+    //
+    // I think that would actually cover the vector/set special
+    // cases below, but they are a bit stricter.
+    if ( detail::can_cast_any_vec_to_type(v->GetType().get(), t) ) {
+        auto tptr = IntrusivePtr<Type>{NewRef{}, t};
+        return detail::attempt_to_cast_any_vec_to_type(*v->AsVectorVal(), tptr, err);
+    }
 
     // Allow casting between sets and vectors if the yield types are the same.
     if ( v->GetType()->IsSet() && IsVector(t->Tag()) ) {
@@ -4283,7 +4303,237 @@ bool can_cast_type_to_type(const Type* s, Type* t) {
         // will.
         return true;
 
+    if ( detail::can_cast_any_vec_to_type(s, t) )
+        // Dynamic casts of vector of any
+        return true;
+
     return false;
+}
+
+namespace {
+/**
+ * Helper to return ValPtr if its type matches t. Otherwise, recursively attempt
+ * to cast any nested vector of any values.
+ */
+ValPtr value_or_attempt_to_cast_any_vec_to_type(const ValPtr& v, const TypePtr& t, std::string& err) {
+    if ( ! v )
+        return nullptr;
+
+    if ( t->Tag() == TYPE_ANY ) // Can always assign v to any.
+        return v;
+
+    const auto& vt = v->GetType();
+
+    if ( detail::can_cast_any_vec_to_type(vt.get(), t.get()) )
+        return zeek::detail::attempt_to_cast_any_vec_to_type(*v->AsVectorVal(), t, err);
+
+    if ( zeek::same_type(vt, t) )
+        return v;
+
+    err = util::fmt("%sexpected %s, got %s", err.empty() ? "" : " ", obj_desc_short(t).c_str(),
+                    obj_desc_short(vt).c_str());
+    return nullptr;
+}
+
+} // namespace
+
+bool detail::can_cast_any_vec_to_type(const Type* s, const Type* t) {
+    if ( ! is_any_vec(s) )
+        return false;
+
+    return (t->Tag() == TYPE_VECTOR && ! is_any_vec(t)) || t->Tag() == TYPE_RECORD || t->Tag() == TYPE_TABLE ||
+           t->Tag() == TYPE_PATTERN || t->Tag() == TYPE_OPAQUE;
+}
+
+// This nugget allows lifting a nested vector of any holding atomic Zeek values
+// to record, table/set or pattern instances. The primary motivation here is to
+// have a bridge from the cluster serialization format (inherited from Broker)
+// which essentially lowers complex Zeek values to vectors of mixed atomic values
+// during serialization. When unserializing without a concrete type (any), the
+// script-layer receives this lowered representation as vector of any.
+//
+// This is here to replace the data_to_val() code in broker/Data.cc that uses
+// the Broker::Data, opaque of Broker::Data, Broker::detail::DataVal, broker::data
+// detour by using Zeek native types and values directly.
+//
+// TODO: Opaque values. These are also serialized as vectors on the wire, but
+// the new broker-format doesn't yet support them, so this doesn't either.
+ValPtr detail::attempt_to_cast_any_vec_to_type(const VectorVal& any_vec, const TypePtr& t, std::string& err) {
+    switch ( t->Tag() ) {
+        case TYPE_VECTOR: {
+            auto vt = cast_intrusive<VectorType>(t);
+            auto vv = make_intrusive<VectorVal>(vt);
+
+            size_t n = any_vec.Size();
+            vv->Resize(n);
+
+            for ( size_t i = 0; i < n; i++ ) {
+                auto v = any_vec.ValAt(i);
+                if ( ! v ) // A hole!
+                    continue;
+
+                auto lifted = value_or_attempt_to_cast_any_vec_to_type(v, vt->Yield(), err);
+                if ( ! lifted )
+                    return nullptr;
+
+                vv->Assign(i, std::move(lifted));
+            }
+
+            return vv;
+        }
+        case TYPE_RECORD: {
+            auto rt = cast_intrusive<RecordType>(t);
+            auto rv = make_intrusive<RecordVal>(rt);
+            size_t num_fields = static_cast<size_t>(rt->NumFields());
+
+            // If the vector is longer than the record type has fields,
+            // the extra entries are ignored. This is on purpose for a
+            // bit of forward compatibility.
+            for ( size_t i = 0; i < num_fields; i++ ) {
+                const auto& ft = rt->GetFieldType(i);
+                const auto& fv = any_vec.ValAt(i);
+
+                if ( ! fv ) {
+                    const auto* decl = rt->FieldDecl(i);
+
+                    // Hole and optional field? Skip it.
+                    if ( decl->GetAttr(detail::ATTR_OPTIONAL) != Attr::nil )
+                        continue;
+
+                    err = util::fmt("value for non-optional field %s$%s missing", rt->GetName().c_str(), decl->id);
+                    return nullptr;
+                }
+
+                auto lifted = value_or_attempt_to_cast_any_vec_to_type(fv, ft, err);
+                if ( ! lifted )
+                    return nullptr;
+
+                rv->Assign(i, std::move(lifted));
+            }
+
+            return rv;
+        }
+        case TYPE_TABLE: {
+            auto tt = cast_intrusive<TableType>(t);
+            auto tv = make_intrusive<TableVal>(tt);
+            bool is_table = tt->IsTable();
+            const auto& itypes = tt->GetIndexTypes();
+
+            // Iterate all elements. Composite index is
+            // expected to be a nested vector of any.
+            for ( size_t i = 0; i < any_vec.Size(); i++ ) {
+                ValPtr index;
+                ValPtr value;
+
+                auto vkey = any_vec.ValAt(i);
+
+                if ( ! vkey ) {
+                    err = "hole in table key";
+                    return nullptr;
+                }
+
+                if ( itypes.size() > 1 ) {
+                    if ( vkey->GetType()->Tag() != TYPE_VECTOR ) {
+                        err += "composite index not a vector";
+                        return nullptr;
+                    }
+
+                    auto vkey_vec = cast_intrusive<VectorVal>(vkey);
+
+                    if ( vkey_vec->Size() != itypes.size() ) {
+                        err += "composite index size mismatch";
+                        return nullptr;
+                    }
+
+                    std::vector<zeek::ValPtr> index_vals;
+                    index_vals.reserve(itypes.size());
+
+                    for ( size_t j = 0; j < vkey_vec->Size(); j++ ) {
+                        auto key_j = vkey_vec->ValAt(j);
+
+                        key_j = value_or_attempt_to_cast_any_vec_to_type(key_j, itypes[j], err);
+                        if ( ! key_j )
+                            return nullptr;
+
+                        index_vals.push_back(key_j);
+                    }
+
+                    // Create a ListVal for the composite index.
+                    index = make_intrusive<ListVal>(tt->GetIndices(), std::move(index_vals));
+                }
+                else if ( itypes.size() == 1 ) {
+                    index = value_or_attempt_to_cast_any_vec_to_type(vkey, itypes[0], err);
+                    if ( ! index )
+                        return nullptr;
+                }
+                else {
+                    // Probably a bug!
+                    reporter->InternalError("itypes size is 0");
+                    return nullptr;
+                }
+
+                if ( is_table ) {
+                    i++;
+                    if ( i >= any_vec.Size() ) {
+                        err = "missing entry for table value";
+                        return nullptr;
+                    }
+
+                    auto vval = any_vec.ValAt(i);
+                    value = value_or_attempt_to_cast_any_vec_to_type(vval, tt->Yield(), err);
+                    if ( ! value ) {
+                        err = "failed to convert value";
+                        return nullptr;
+                    }
+                }
+
+                if ( ! tv->Assign(std::move(index), std::move(value)) ) {
+                    err = "failed to assign";
+                    return nullptr;
+                }
+            }
+
+            return tv;
+        }
+
+        case TYPE_PATTERN: {
+            // A bit strange, but Broker had sent patterns as the
+            // two internal RE_Matcher strings, so support this.
+            if ( any_vec.Size() != 2 ) {
+                err = "pattern expects vector with two strings";
+                return nullptr;
+            }
+
+            auto exact = any_vec.ValAt(0);
+            auto anywhere = any_vec.ValAt(1);
+
+            if ( ! exact || ! anywhere || ! IsString(exact->GetType()->Tag()) ||
+                 ! IsString(anywhere->GetType()->Tag()) ) {
+                err = "pattern expects vector with two strings";
+                return nullptr;
+            }
+
+            auto matcher =
+                std::make_unique<RE_Matcher>(exact->AsString()->CheckString(), anywhere->AsString()->CheckString());
+
+            if ( ! matcher->Compile() ) {
+                err = "failed to compile matcher";
+                return nullptr;
+            }
+
+            return make_intrusive<PatternVal>(matcher.release());
+        }
+
+        case TYPE_OPAQUE: {
+            reporter->InternalWarning("attempt_to_cast_any_vec_to_type: opaque value not implemented");
+            return nullptr;
+        }
+
+        default: {
+            reporter->InternalWarning("attempt_to_cast_any_vec_to_type: should not be reached");
+            return nullptr;
+        }
+    }
 }
 
 ValPtr Val::MakeBool(bool b) { return make_intrusive<BoolVal>(b); }

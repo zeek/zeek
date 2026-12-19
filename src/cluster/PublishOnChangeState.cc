@@ -82,35 +82,51 @@ zeek::ValPtr maybe_unwrap_broker_data(zeek::Type& t, zeek::Val* any) {
 
         return data_val->castTo(&t);
     }
+    else if ( zeek::same_type(t, *any->GetType()) ) {
+        return zeek::IntrusivePtr(zeek::NewRef{}, any);
+    }
 
-    return zeek::IntrusivePtr(zeek::NewRef{}, any);
+    std::string error;
+
+    if ( ! zeek::detail::can_cast_any_vec_to_type(any->GetType().get(), &t) )
+        return nullptr;
+
+    auto r = zeek::detail::attempt_to_cast_any_vec_to_type(*any->AsVectorVal(), zeek::IntrusivePtr{zeek::NewRef{}, &t},
+                                                           error);
+    if ( ! r ) {
+        zeek::reporter->Error("PublishOnChange: failed to lift %s to %s (%s)", zeek::obj_desc_short(any).c_str(),
+                              zeek::obj_desc_short(&t).c_str(), error.c_str());
+    }
+
+    return r;
 }
 
-// Convert a VectorVal raw vector holding ZVals to a ListValPtr for TableVal operations.
-zeek::ListValPtr raw_vec_to_listval(zeek::TypeListPtr tl, const std::vector<std::optional<zeek::ZVal>>& raw_vec) {
+// Convert the VectorVal to a ListValPtr for TableVal operations.
+zeek::ListValPtr any_vec_to_listval(zeek::TypeListPtr tl, const zeek::VectorVal& any_vec) {
     std::vector<zeek::ValPtr> index_vals;
 
     const auto& types = tl->GetTypes();
-    index_vals.reserve(raw_vec.size());
+    index_vals.reserve(any_vec.Size());
 
-    for ( size_t i = 0; i < raw_vec.size(); i++ ) {
+    for ( size_t i = 0; i < any_vec.Size(); i++ ) {
         const auto& typ = tl->IsPure() ? tl->GetPureType() : types[i];
-
+        zeek::ValPtr index_any_i = any_vec.ValAt(i);
         // This shouldn't happen and will likely only cause trouble downstream.
-        if ( ! raw_vec[i].has_value() ) {
-            zeek::reporter->InternalWarning("PublishOnChange::raw_vec_to_listval: Unset raw_vec %zu", i);
+        if ( ! index_any_i ) {
+            zeek::reporter->InternalWarning("PublishOnChange::any_vec_to_listval: unset index %zu", i);
             return nullptr;
         }
 
-        // The index is a vector of any and right now that means the Broker::DataVal type is used :-(
-        zeek::Val* index_any_i = raw_vec[i]->AsAny();
-        zeek::ValPtr index_i = maybe_unwrap_broker_data(*typ, index_any_i);
+        // The index is a vector of any and might contain a Broker::DataVal
+        // types or nested vector of any. Unwrap and cast to typ.
+        zeek::ValPtr index_i = maybe_unwrap_broker_data(*typ, index_any_i.get());
+
         if ( ! index_i ) {
-            zeek::reporter->InternalWarning("PublishOnChange::raw_vec_to_listval: failed to unwrap %zu", i);
+            zeek::reporter->InternalWarning("PublishOnChange::any_vec_to_listval: failed to unwrap %zu", i);
             return nullptr;
         }
 
-        index_vals.emplace_back(index_i);
+        index_vals.emplace_back(std::move(index_i));
     }
 
     return zeek::make_intrusive<zeek::ListVal>(std::move(tl), std::move(index_vals));
@@ -498,10 +514,11 @@ void PublishOnChangeState::ApplyChanges(const RecordVal& tcheader, const VectorV
         // tci is a TableChangeInfo record value.
         const auto& tci = raw_vec[i]->AsRecord();
 
-        auto change = tci->GetFieldAs<EnumVal>(helper.tci_change_offset);
-        const auto& index_raw_vec = tci->GetFieldAs<VectorVal>(helper.tci_index_offset)->RawVec();
+        zeek_int_t change = tci->GetFieldAs<EnumVal>(helper.tci_change_offset);
+        const auto* index_vec = tci->GetFieldAs<VectorVal>(helper.tci_index_offset);
+        const auto& indices = table_val->GetType()->AsTableType()->GetIndices();
 
-        ValPtr index = raw_vec_to_listval(table_val->GetType()->AsTableType()->GetIndices(), index_raw_vec);
+        ListValPtr index = any_vec_to_listval(indices, *index_vec);
         if ( ! index ) {
             reporter->InternalWarning("PublishOnChange: failed to create index (change=%" PRId64
                                       " i=%zu identifier=%s)",

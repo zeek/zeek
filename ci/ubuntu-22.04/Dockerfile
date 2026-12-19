@@ -19,6 +19,7 @@ RUN apt-get update && apt-get -y install \
     git \
     jq \
     lcov \
+    libbenchmark-dev \
     libbrotli-dev \
     libkrb5-dev \
     libmaxminddb-dev \

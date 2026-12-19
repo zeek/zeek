@@ -26,6 +26,7 @@ Breaking Changes
   For other options, see the "Retrieving the Sources" section in the
   "Building from Source" instructions in the Zeek documentation.
 
+- Serialization of hash values (MD5, SHA*) via Broker was removed.
 
 New Functionality
 -----------------

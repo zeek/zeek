@@ -15,6 +15,7 @@
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <ctime>
 
 #include "zeek/Desc.h"
@@ -140,38 +141,59 @@ void JSON::BuildJSON(zeek::json::detail::NullDoubleWriter& writer, Value* val, c
 
         case TYPE_TIME: {
             if ( timestamps == TS_ISO8601 ) {
-                char buffer[40];
-                char buffer2[48];
-                time_t the_time = static_cast<time_t>(floor(val->val.double_val));
                 double integ;
                 double frac = modf(val->val.double_val, &integ);
 
                 if ( frac < 0 )
                     frac += 1;
 
-                // Round here rather than in snprintf(), so that a fraction that
+                // Round here rather than when printing, so that a fraction that
                 // rounds up to a full second carries into the next second instead
                 // of printing as ".1000000".
-                double usecs = std::nearbyint(fabs(frac) * 1000000);
+                auto usecs = static_cast<int64_t>(std::nearbyint(fabs(frac) * 1000000));
+                auto secs = static_cast<int64_t>(floor(val->val.double_val));
 
                 if ( usecs >= 1000000 ) {
                     usecs -= 1000000;
-                    ++the_time;
+                    ++secs;
                 }
 
-                struct tm t;
+                // Consecutive timestamps mostly fall within the same second, so
+                // format the date and time only when the second changes. This
+                // also keeps gmtime_r(), which takes a process-wide lock in glibc,
+                // off the per-value path.
+                if ( iso8601_date.empty() || secs != iso8601_secs ) {
+                    char buffer[40];
+                    time_t the_time = static_cast<time_t>(secs);
+                    struct tm t;
 
-                if ( ! safe_gmtime(the_time, &t) || ! strftime(buffer, sizeof(buffer), "%Y-%m-%dT%H:%M:%S", &t) ) {
-                    GetThread()->Error(
-                        GetThread()->Fmt("json formatter: failure getting time: (%lf)", val->val.double_val));
-                    // This was a failure, doesn't really matter what gets put here
-                    // but it should probably stand out...
-                    writer.String("2000-01-01T00:00:00.000000");
+                    if ( ! safe_gmtime(the_time, &t) || ! strftime(buffer, sizeof(buffer), "%Y-%m-%dT%H:%M:%S", &t) ) {
+                        iso8601_date.clear();
+                        GetThread()->Error(
+                            GetThread()->Fmt("json formatter: failure getting time: (%lf)", val->val.double_val));
+                        // This was a failure, doesn't really matter what gets put here
+                        // but it should probably stand out...
+                        writer.String("2000-01-01T00:00:00.000000");
+                        break;
+                    }
+
+                    iso8601_secs = secs;
+                    iso8601_date = buffer;
                 }
-                else {
-                    snprintf(buffer2, sizeof(buffer2), "%s.%06.0fZ", buffer, usecs);
-                    writer.String(buffer2, strlen(buffer2));
+
+                // The date and time, then ".", six digits of microseconds and "Z".
+                char buffer[48];
+                size_t n = iso8601_date.size();
+                memcpy(buffer, iso8601_date.data(), n);
+                buffer[n] = '.';
+
+                for ( int i = 6; i >= 1; --i ) {
+                    buffer[n + i] = static_cast<char>('0' + usecs % 10);
+                    usecs /= 10;
                 }
+
+                buffer[n + 7] = 'Z';
+                writer.String(buffer, n + 8);
             }
 
             else if ( timestamps == TS_EPOCH )

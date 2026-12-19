@@ -1,3 +1,9 @@
+9.1.0-dev.936 | 2026-12-18 10:33:20 -0500
+
+  * Fix private testing baseline for DCE/RPC change (Evan Typanski, Corelight)
+
+    I think from https://github.com/zeek/zeek/pull/6241
+
 9.1.0-dev.932 | 2026-12-17 21:37:30 +0000
 
   * SMB1: Use SMB::max_pending_messages and LimitReachedWeird for pipe FID map (Rp-13-byt)

@@ -161,6 +161,13 @@ bool IPAnalyzer::AnalyzePacket(size_t len, const uint8_t* data, Packet* packet) 
             zeek::detail::FragReassembler* f =
                 zeek::detail::fragment_mgr->NextFragment(run_state::processing_start_time, packet->ip_hdr,
                                                          packet->data + hdr_size);
+
+            // Fragment reassembly rejected, remove reassembler.
+            if ( f->Rejected() ) {
+                zeek::detail::fragment_mgr->Remove(f);
+                return true;
+            }
+
             std::shared_ptr<IP_Hdr> ih = f->ReassembledPkt();
 
             if ( ! ih )

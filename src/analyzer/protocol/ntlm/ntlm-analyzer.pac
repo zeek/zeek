@@ -163,6 +163,31 @@ refine connection NTLM_Conn += {
 
 	function proc_ntlm_negotiate(val: NTLM_Negotiate): bool
 		%{
+		// A supplied non-empty string MUST be in the payload (MS-NLMP 2.2.1.1).
+		if ( ${val.flags.negotiate_oem_domain_supplied} &&
+		     ${val.domain_name_fields.length} > 0 && ! ${val}->has_domain_name() )
+			zeek_analyzer()->Weird("ntlm_negotiate_domain_string_out_of_bounds");
+
+		if ( ${val.flags.negotiate_oem_workstation_supplied} &&
+		     ${val.workstation_fields.length} > 0 && ! ${val}->has_workstation() )
+			zeek_analyzer()->Weird("ntlm_negotiate_workstation_string_out_of_bounds");
+
+		// Without its flag, a string MUST be ignored on receipt (MS-NLMP 2.2.1.1):
+		// the server probably doesn't see what we report.
+		auto escaped = [](NTLM_String* str)
+			{
+			const bytestring& data = str->string()->data();
+			return zeek::util::get_escaped_string(reinterpret_cast<const char*>(data.begin()), data.length(), false);
+			};
+
+		if ( ! ${val.flags.negotiate_oem_domain_supplied} && ${val}->has_domain_name() )
+			zeek_analyzer()->Weird("ntlm_negotiate_domain_string_without_flag",
+			                       escaped(${val.domain_name}).c_str());
+
+		if ( ! ${val.flags.negotiate_oem_workstation_supplied} && ${val}->has_workstation() )
+			zeek_analyzer()->Weird("ntlm_negotiate_workstation_string_without_flag",
+			                       escaped(${val.workstation}).c_str());
+
 		if ( ! ntlm_negotiate )
 			return true;
 

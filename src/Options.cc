@@ -578,11 +578,15 @@ Options parse_cmdline(int argc, char** argv) {
                 if ( no_unused_warnings )
                     rval.no_unused_warnings = true;
 
-                if ( no_optimize_files )
+                if ( no_optimize_files ) {
                     add_file_analysis_pattern(rval.analysis_options, optarg, false);
+                    no_optimize_files = 0;
+                }
 
-                if ( no_optimize_funcs )
+                if ( no_optimize_funcs ) {
                     add_func_analysis_pattern(rval.analysis_options, optarg, false);
+                    no_optimize_funcs = 0;
+                }
 
                 break;
 

@@ -1133,7 +1133,8 @@ already exist. It will also create a table with the name ``conn`` (if it does
 not exist) and start appending connection information to the table.
 
 Zeek does not currently support rotating SQLite databases as it does for ASCII
-logs. You have to take care to create them in adequate locations.
+logs. You have to take care to create them in adequate locations. See
+:ref:`logging-sqlite-limits` before using the writer for busy log streams.
 
 If you examine the resulting SQLite database, the schema will contain the same
 fields that are present in the ASCII log files:
@@ -1148,7 +1149,7 @@ fields that are present in the ASCII log files:
   Enter ".help" for instructions
   Enter SQL statements terminated with a ";"
   sqlite> .schema
-  CREATE TABLE conn (
+  CREATE TABLE "conn" (
   'ts' double precision,
   'uid' text,
   'id.orig_h' text,
@@ -1167,6 +1168,85 @@ To create a custom SQLite log file, you have to create a new log stream that
 contains just the information you want to commit to the database. See the above
 documentation on how to create custom log streams.
 
+.. _logging-sqlite-limits:
+
+Limits and Quirks
+~~~~~~~~~~~~~~~~~
+
+**Database file and table.** The writer opens :file:`{path}.sqlite` below
+:zeek:see:`Log::default_logdir`, or below the current directory if that is
+unset. An absolute ``$path`` ignores :zeek:see:`Log::default_logdir`. The
+directory must already exist. Without a ``tablename`` option, the table is
+named after the full path, so ``$path="/var/db/conn"`` creates a table named
+``/var/db/conn``.
+
+**Existing tables are not changed.** The writer uses ``CREATE TABLE IF NOT
+EXISTS``. If a table from an earlier run lacks a column the log now has, for
+example after an upgrade or a script added a field, the writer reports
+``SQLite call failed: table conn has no column named ...`` and writes nothing
+for that filter until Zeek restarts. Extra columns in an existing table are
+fine. Zeek creates no primary key and no indexes.
+
+**Column names contain dots.** Fields of nested records keep their log names,
+such as ``id.orig_h``. Quote them with double quotes in SQL:
+``SELECT "id.orig_h" FROM conn``. Without quotes the query fails with
+``no such column``, and single quotes select the string ``id.orig_h``.
+
+**Types.** Zeek types map to SQLite types as follows:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Zeek type
+     - SQLite column type
+     - Notes
+   * - ``bool``
+     - ``boolean``
+     - Stored as 0 or 1.
+   * - ``int``, ``count``
+     - ``integer``
+     - SQLite integers are signed 64-bit. A ``count`` of 2\ :sup:`63` or
+       more reads back as a negative number, for example 2\ :sup:`64`-1
+       reads as -1.
+   * - ``port``
+     - ``integer``
+     - Port number only. The transport protocol is not stored.
+   * - ``addr``, ``subnet``
+     - ``text``
+     -
+   * - ``time``, ``interval``, ``double``
+     - ``double precision``
+     - ``time`` is seconds since the epoch, ``interval`` is seconds.
+   * - ``string``, ``enum``, ``file``, ``func``
+     - ``text``
+     -
+   * - ``set``, ``vector``
+     - ``text``
+     - Elements joined with :zeek:see:`LogSQLite::set_separator`.
+
+**NULL values.** Unset ``&optional`` fields and empty strings are both stored
+as ``NULL``, so unlike the ASCII writer you cannot tell them apart. An empty
+set or vector is stored as :zeek:see:`LogSQLite::empty_field`.
+:zeek:see:`LogSQLite::unset_field` only applies to elements inside set and
+vector fields.
+
+**One transaction per log record.** Each record is a separate ``INSERT``
+outside any explicit transaction, so with SQLite's default rollback journal
+and ``synchronous=FULL`` every record waits for the disk. This is too slow for
+busy streams such as ``conn.log``, and a writer that falls behind is subject to
+:ref:`logging-overload-behavior`. Setting :zeek:see:`LogSQLite::journal_mode`
+to ``SQLITE_JOURNAL_MODE_WAL`` and :zeek:see:`LogSQLite::synchronous` to
+``SQLITE_SYNCHRONOUS_NORMAL`` is much faster. See SQLite's
+`WAL documentation <https://www.sqlite.org/wal.html>`_ for the trade-offs.
+
+**Other programs using the database.** The writer sets no busy timeout. If
+another process holds a lock when Zeek inserts a record, the insert fails with
+``database is locked`` and the writer stops writing for that filter until Zeek
+restarts. With the default rollback journal, an open read transaction is
+enough, such as a query still running in the ``sqlite3`` shell. In WAL mode,
+readers do not block Zeek, but another process writing to the database still
+does.
+
 None Writer
 -----------
 
@@ -1177,6 +1257,8 @@ including, for example, pretended log rotation. If you enable its debugging
 mode by setting :zeek:see:`LogNone::debug` to ``T``, Zeek reports operational
 details about the writer’s activity to ``stdout``.
 
+
+.. _logging-overload-behavior:
 
 Overload Behavior
 =================

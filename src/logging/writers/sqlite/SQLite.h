@@ -23,9 +23,10 @@ protected:
     bool DoSetBuf(bool enabled) override { return true; }
     bool DoRotate(const char* rotated_path, double open, double close, bool terminating) override;
     bool DoFlush(double network_time) override { return true; }
-    bool DoFinish(double network_time) override { return true; }
+    bool DoFinish(double network_time) override;
 
 private:
+    void DoClose();
     bool checkError(int code);
 
     int AddParams(threading::Value* val, int pos);

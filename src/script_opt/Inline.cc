@@ -347,7 +347,7 @@ ExprPtr Inliner::CheckForInlining(CallExprPtr c) {
     auto n = f->AsNameExpr();
     auto func = n->Id();
 
-    if ( ! func->IsGlobal() )
+    if ( ! func->IsGlobal() || ! func->IsConst() )
         return c;
 
     const auto& func_v = func->GetVal();

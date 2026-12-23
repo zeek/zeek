@@ -1137,7 +1137,7 @@ ZAMStmt ZAMCompiler::DoCall(const CallExpr* c, const NameExpr* n) {
     int nargs = args.length();
     int call_case = nargs;
 
-    bool indirect = ! func_id->IsGlobal() || ! func_val;
+    bool indirect = ! func_id->IsGlobal() || ! func_id->IsConst() || ! func_val;
     bool in_when = c->IsInWhen();
 
     if ( indirect || in_when )

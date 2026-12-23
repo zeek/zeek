@@ -552,7 +552,12 @@ static const Func* get_func(const CallExpr* c) {
         // An indirect call.
         return nullptr;
 
-    auto func_val = func_expr->AsNameExpr()->Id()->GetVal();
+    auto func_id = func_expr->AsNameExpr()->Id();
+
+    if ( ! func_id->IsConst() )
+        return nullptr;
+
+    auto func_val = func_id->GetVal();
     if ( ! func_val )
         // A call to a function that hasn't been defined.
         return nullptr;

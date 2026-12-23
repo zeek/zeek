@@ -134,11 +134,18 @@ TraversalCode ProfileFunc::PreStmt(const Stmt* s) {
             auto loop_vars = sf->LoopVars();
             auto value_var = sf->ValueVar();
 
-            for ( const auto& id : *loop_vars )
+            // Iteration implicitly assigns the keys and value.
+            for ( const auto& id : *loop_vars ) {
                 locals.insert(id);
 
-            if ( value_var )
+                if ( ! id->IsBlank() )
+                    TrackAssignment(id);
+            }
+
+            if ( value_var ) {
                 locals.insert(value_var);
+                TrackAssignment(value_var);
+            }
         } break;
 
         case STMT_SWITCH: {

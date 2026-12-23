@@ -45,6 +45,7 @@
 #include "zeek/ScannedFile.h"
 #include "zeek/Scope.h"
 #include "zeek/ScriptCoverageManager.h"
+#include "zeek/ScriptProfile.h"
 #include "zeek/Stats.h"
 #include "zeek/Stmt.h"
 #include "zeek/Timer.h"
@@ -1119,8 +1120,12 @@ SetupResult setup(int argc, char** argv, Options* zopts) {
     // Drain the event queue here to support the protocols framework configuring DPM
     event_mgr.Drain();
 
-    if ( reporter->Errors() > 0 && ! getenv("ZEEK_ALLOW_INIT_ERRORS") )
+    if ( reporter->Errors() > 0 && ! getenv("ZEEK_ALLOW_INIT_ERRORS") ) {
+        // FatalError bypasses destructors, including profile output.
+        spm.reset();
+
         reporter->FatalError("errors occurred while initializing");
+    }
 
     run_state::detail::zeek_init_done = true;
     packet_mgr->DumpDebug();

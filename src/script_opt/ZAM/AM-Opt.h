@@ -31,6 +31,9 @@ bool PruneUnused();
 // relevant, including consideration for loops.
 void ComputeFrameLifetimes();
 
+// Collect lifetime beginnings, including assignments later in loop bodies.
+void ComputeFrameLifetimeBeginnings();
+
 // Given final frame lifetime information, remaps frame members
 // with non-overlapping lifetimes to share slots.
 void ReMapFrame();

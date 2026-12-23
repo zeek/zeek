@@ -399,13 +399,12 @@ void ZAMCompiler::ComputeFrameLifetimes() {
     denizen_beginning.clear();
     denizen_ending.clear();
 
+    ComputeFrameLifetimeBeginnings();
+
     for ( unsigned int i = 0; i < insts1.size(); ++i ) {
         auto inst = insts1[i];
         if ( ! inst->live )
             continue;
-
-        if ( inst->AssignsToSlot1() )
-            CheckSlotAssignment(inst->v1, inst);
 
         // Some special-casing.
         switch ( inst->op ) {
@@ -419,8 +418,6 @@ void ZAMCompiler::ComputeFrameLifetimes() {
                     if ( v < 0 )
                         // This happens for '_' dummy
                         continue;
-
-                    CheckSlotAssignment(v, inst);
 
                     // Also mark it as usage throughout the
                     // loop.  Otherwise, we risk pruning the
@@ -449,8 +446,6 @@ void ZAMCompiler::ComputeFrameLifetimes() {
             } break;
 
             case OP_NEXT_VECTOR_ITER_VAL_VAR_VVsb: {
-                CheckSlotAssignment(inst->v2, inst);
-
                 auto depth = inst->loop_depth;
                 ExtendLifetime(inst->v1, EndOfLoop(inst, depth));
                 ExtendLifetime(inst->v2, EndOfLoop(inst, depth));
@@ -509,7 +504,6 @@ void ZAMCompiler::ComputeFrameLifetimes() {
                 for ( int i = 0; i < n; ++i ) {
                     auto slot_i = aux->elems[i].Slot();
                     if ( slot_i >= 0 ) {
-                        CheckSlotAssignment(slot_i, inst);
                         // The variable gets used in the switch that
                         // immediately follows this instruction, hence
                         // "i + 1" in the following.
@@ -559,6 +553,41 @@ void ZAMCompiler::ComputeFrameLifetimes() {
         CheckSlotUse(s2, inst);
         CheckSlotUse(s3, inst);
         CheckSlotUse(s4, inst);
+    }
+}
+
+void ZAMCompiler::ComputeFrameLifetimeBeginnings() {
+    // Collect all assignments before checking uses: an assignment in a
+    // loop can begin a non-temporary's lifetime before the assignment.
+
+    for ( auto inst : insts1 ) {
+        if ( ! inst->live )
+            continue;
+
+        if ( inst->AssignsToSlot1() )
+            CheckSlotAssignment(inst->v1, inst);
+
+        switch ( inst->op ) {
+            case OP_NEXT_TABLE_ITER_fb:
+            case OP_NEXT_TABLE_ITER_VAL_VAR_Vfb:
+                for ( auto v : inst->aux->loop_vars )
+                    if ( v >= 0 )
+                        CheckSlotAssignment(v, inst);
+                break;
+
+            case OP_NEXT_VECTOR_ITER_VAL_VAR_VVsb: CheckSlotAssignment(inst->v2, inst); break;
+
+            case OP_DETERMINE_TYPE_MATCH_VV:
+                for ( int i = 0; i < inst->aux->n; ++i ) {
+                    auto slot = inst->aux->elems[i].Slot();
+
+                    if ( slot >= 0 )
+                        CheckSlotAssignment(slot, inst);
+                }
+                break;
+
+            default: break;
+        }
     }
 }
 
@@ -844,7 +873,7 @@ void ZAMCompiler::CheckSlotUse(int slot, const ZInstI* inst) {
 
     ASSERT(static_cast<zeek_uint_t>(slot) < frame_denizens.size());
 
-    if ( ! denizen_beginning.contains(slot) ) {
+    if ( ! denizen_beginning.contains(slot) || denizen_beginning.at(slot)->inst_num > inst->inst_num ) {
         ODesc d;
         inst->loc->Loc()->Describe(&d);
         reporter->Error("%s: value used but not set: %s", d.Description(), frame_denizens[slot]->Name());

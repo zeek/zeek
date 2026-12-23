@@ -42,7 +42,9 @@ static std::unordered_map<std::string, std::unordered_set<ZBodyPtr>> module_bodi
 static bool generating_CPP = false;
 static std::string CPP_dir; // where to generate C++ code
 
-static std::unordered_map<const ScriptFunc*, LambdaExpr*> lambdas;
+// Retain lambda expressions until analysis finishes, even if their
+// containing declarations are discarded during parsing.
+static std::unordered_map<const ScriptFunc*, LambdaExprPtr> lambdas;
 static std::unordered_set<const ScriptFunc*> when_lambdas;
 static ScriptFuncPtr global_stmts;
 static size_t global_stmts_ind; // index into Funcs corresponding to global_stmts
@@ -57,7 +59,7 @@ void analyze_func(ScriptFuncPtr f) {
 void analyze_lambda(LambdaExpr* l) {
     auto& pf = l->PrimaryFunc();
     analyze_func(pf);
-    lambdas[pf.get()] = l;
+    lambdas[pf.get()] = {NewRef{}, l};
 }
 
 void analyze_when_lambda(LambdaExpr* l) { when_lambdas.insert(l->PrimaryFunc().get()); }

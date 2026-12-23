@@ -19,6 +19,9 @@ namespace zeek::detail {
 // functions that are not listed are assumed to not be "special", i.e. known
 // to the event engine.
 
+// Can change script-level state.
+constexpr unsigned int ATTR_MAY_HAVE_SCRIPT_SIDE_EFFECTS = 0x0;
+
 // Does not change script-level state (though may change internal state).
 constexpr unsigned int ATTR_NO_SCRIPT_SIDE_EFFECTS = 0x1;
 
@@ -146,6 +149,7 @@ static std::unordered_map<std::string, unsigned int> func_attrs = {
     {"Reporter::get_weird_sampling_threshold", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"Reporter::get_weird_sampling_whitelist", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"Reporter::info", ATTR_NO_SCRIPT_SIDE_EFFECTS},
+    {"Reporter::limit_reached_weird", ATTR_MAY_HAVE_SCRIPT_SIDE_EFFECTS},
     {"Reporter::net_weird", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Reporter::set_weird_sampling_duration", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Reporter::set_weird_sampling_global_list", ATTR_NO_SCRIPT_SIDE_EFFECTS},
@@ -163,8 +167,10 @@ static std::unordered_map<std::string, unsigned int> func_attrs = {
     {"Storage::Sync::__close_backend", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Storage::Sync::__erase", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Storage::Sync::__get", ATTR_NO_SCRIPT_SIDE_EFFECTS},
+    {"Storage::Sync::__get_all", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Storage::Sync::__open_backend", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Storage::Sync::__put", ATTR_NO_SCRIPT_SIDE_EFFECTS},
+    {"Storage::Sync::__size", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Storage::is_forced_sync", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"Supervisor::__create", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Supervisor::__destroy", ATTR_NO_SCRIPT_SIDE_EFFECTS},
@@ -190,9 +196,10 @@ static std::unordered_map<std::string, unsigned int> func_attrs = {
     {"Telemetry::__histogram_metric_get_or_add", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Telemetry::__histogram_observe", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"Telemetry::__histogram_sum", ATTR_NO_SCRIPT_SIDE_EFFECTS},
+    {"Telemetry::listen_prometheus", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"WebSocket::__configure_analyzer", ATTR_NO_SCRIPT_SIDE_EFFECTS},
-    {"ZAM::Prof::get_module_profile", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"ZAM::Prof::estimated_profiling_overhead", ATTR_FOLDABLE},
+    {"ZAM::Prof::get_module_profile", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"ZAM::Prof::set_module_profiling", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"__init_primary_bifs", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"__init_secondary_bifs", ATTR_NO_SCRIPT_SIDE_EFFECTS},
@@ -288,6 +295,7 @@ static std::unordered_map<std::string, unsigned int> func_attrs = {
     {"generate_all_events", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"get_broker_stats", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"get_checksum_stats", ATTR_NO_ZEEK_SIDE_EFFECTS},
+    {"get_checksum_stats", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"get_conn_stats", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"get_conn_transport_proto", ATTR_FOLDABLE},
     {"get_contents_file", ATTR_NO_ZEEK_SIDE_EFFECTS},
@@ -307,6 +315,7 @@ static std::unordered_map<std::string, unsigned int> func_attrs = {
     {"get_identifier_declaring_script", ATTR_IDEMPOTENT},
     {"get_login_state", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"get_matcher_stats", ATTR_NO_ZEEK_SIDE_EFFECTS},
+    {"get_max_recursion_depth", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"get_net_stats", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"get_orig_seq", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"get_package_readme", ATTR_FOLDABLE},
@@ -394,7 +403,6 @@ static std::unordered_map<std::string, unsigned int> func_attrs = {
     {"md5_hash_finish", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"md5_hash_init", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"md5_hash_update", ATTR_NO_SCRIPT_SIDE_EFFECTS},
-    {"md5_hmac", ATTR_FOLDABLE},
     {"mkdir", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"mmdb_open_asn_db", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"mmdb_open_location_db", ATTR_NO_SCRIPT_SIDE_EFFECTS},
@@ -448,6 +456,7 @@ static std::unordered_map<std::string, unsigned int> func_attrs = {
     {"set_inactivity_timeout", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"set_keys", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"set_login_state", ATTR_NO_SCRIPT_SIDE_EFFECTS},
+    {"set_max_recursion_depth", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"set_network_time", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"set_record_packets", ATTR_NO_SCRIPT_SIDE_EFFECTS},
     {"set_secret", ATTR_NO_SCRIPT_SIDE_EFFECTS},
@@ -548,6 +557,8 @@ static std::unordered_map<std::string, unsigned int> func_attrs = {
     {"x509_check_hostname", ATTR_IDEMPOTENT},
     {"x509_from_der", ATTR_NO_ZEEK_SIDE_EFFECTS},
     {"x509_get_certificate_string", ATTR_IDEMPOTENT},
+    {"x509_get_original_issuer_name", ATTR_IDEMPOTENT},
+    {"x509_get_original_subject_name", ATTR_IDEMPOTENT},
     {"x509_issuer_name_hash", ATTR_IDEMPOTENT},
     {"x509_ocsp_verify", ATTR_IDEMPOTENT},
     {"x509_parse", ATTR_IDEMPOTENT},
@@ -563,9 +574,6 @@ static std::unordered_map<std::string, unsigned int> func_attrs = {
 };
 
 // Ones not listed:
-//
-// Broker::*
-//	These can manipulate unspecified (at script level) records.
 //
 // Cluster::apply_table_change_infos
 //	Alters internals of the given table.

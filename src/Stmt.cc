@@ -1775,7 +1775,11 @@ WhenInfo::WhenInfo(const WhenInfo* orig) {
 
     is_return = orig->IsReturn();
 
-    BuildProfile();
+    // Preserve the original dependencies: the condition AST may already
+    // contain temporaries introduced while optimizing the lambda.
+    when_expr_locals = orig->when_expr_locals;
+    when_expr_globals = orig->when_expr_globals;
+    when_new_locals = orig->when_new_locals;
 }
 
 WhenInfo::WhenInfo(bool arg_is_return) : is_return(arg_is_return) {

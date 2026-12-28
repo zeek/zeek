@@ -83,7 +83,11 @@ Checks: [-*,
          # This checker is broken for clang-tidy 23 and crashes on some header
          # from broker. Remove this once either clang-tidy gets fixed or we
          # remove broker.
-         -performance-unnecessary-value-param
+         -performance-unnecessary-value-param,
+
+         # These checkers were added in clang-tidy 24 and we aren't ready to
+         # fix them yet.
+         -performance-expensive-value-or
 ]
 
 HeaderFilterRegex: '.h'

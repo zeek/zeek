@@ -146,7 +146,8 @@ void FixedCatArg::RenderInto(const ZVal& z, char*& res, char* res_end) {
 size_t PatternCatArg::ComputeMaxSize(const ZVal& zv) {
     text = zv.AsPattern()->AsPattern()->PatternText();
     n = strlen(text);
-    return n;
+    // RenderInto() also writes the two enclosing '/' characters.
+    return n + 2;
 }
 
 } // namespace zeek::detail

@@ -46,11 +46,11 @@ zeek::expected<zeek::ConnKeyPtr, std::string> Factory::DoConnKeyFromVal(const ze
 
     bool is_one_way = false;
 
-    // For ICMP connections, ensure we have a proper is_one_way flag.
+    // ICMP counterpart lookup expects host-order types, as returned by Port().
     if ( proto16_t == IPPROTO_ICMP )
-        packet_analysis::ICMP::ICMP4_counterpart(ntohs(orig_portv->Port()), ntohs(resp_portv->Port()), is_one_way);
+        packet_analysis::ICMP::ICMP4_counterpart(orig_portv->Port(), resp_portv->Port(), is_one_way);
     else if ( proto16_t == IPPROTO_ICMPV6 )
-        packet_analysis::ICMP::ICMP6_counterpart(ntohs(orig_portv->Port()), ntohs(resp_portv->Port()), is_one_way);
+        packet_analysis::ICMP::ICMP6_counterpart(orig_portv->Port(), resp_portv->Port(), is_one_way);
     else if ( proto16_t == UNKNOWN_IP_PROTO )
         return zeek::unexpected<std::string>(
             "invalid connection ID record encountered: the proto field has the \"unknown\" 65535 value. "

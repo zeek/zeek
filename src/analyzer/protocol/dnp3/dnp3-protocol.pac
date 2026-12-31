@@ -112,8 +112,8 @@ type Request_Objects(function_code: uint8) = record {
 		0x2903 -> g41v3_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item];
 		0x2904 -> g41v4_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item];
 
-		# time data interval data object g50
-		0x3201 -> g50v1_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item] &transient;
+		# time data interval data object g50: a WRITE of g50v1 carries the time, a READ only the object header
+		0x3201 -> g50v1_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item * ( function_code == WRITE )] &transient;
 		#0x3202 -> time_interval_objects: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item] &transient;
 						# &check( object_header.qualifier_field == 0x0f && object_header.number_of_item == 0x01);
 		0x3202 -> g50v2_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item] &transient;
@@ -136,8 +136,8 @@ type Request_Objects(function_code: uint8) = record {
 		0x4606 -> g70v6_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item] &transient;
 		0x4607 -> g70v7_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item] &transient;
 
-		# internal indication g80
-		0x5001 -> g80v1_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item] &transient;
+		# internal indication g80: a WRITE carries the IIN bits, a READ only the object header
+		0x5001 -> g80v1_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item * ( function_code == WRITE )] &transient;
 
 		# authentication challenge g120
 		0x7801 -> g120v1_objs: Request_Data_Object(function_code, object_header.qualifier_field, object_header.object_type_field )[ object_header.number_of_item] &transient;

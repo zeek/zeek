@@ -35,15 +35,26 @@ SQLite::SQLite(WriterFrontend* frontend) : WriterBackend(frontend, /*send_heartb
 }
 
 SQLite::~SQLite() {
-    if ( db != nullptr ) {
-        sqlite3_finalize(st);
-        if ( ! sqlite3_close(db) )
-            Error("Sqlite could not close connection");
+    // DoFinish() may not have been called.
+    DoClose();
+    delete io;
+}
 
+void SQLite::DoClose() {
+    sqlite3_finalize(st);
+    st = nullptr;
+
+    if ( db != nullptr ) {
+        checkError(sqlite3_close(db));
         db = nullptr;
     }
+}
 
-    delete io;
+bool SQLite::DoFinish(double network_time) {
+    // Close here and not only in the destructor. By the time that runs, the
+    // thread has terminated and any error it reports is discarded.
+    DoClose();
+    return true;
 }
 
 string SQLite::GetTableType(int arg_type, int arg_subtype) {

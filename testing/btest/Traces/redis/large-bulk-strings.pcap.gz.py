@@ -6,6 +6,7 @@ value in each direction. Both contain data that looks like RESP, before and afte
 the 1 MiB mark, which must not get parsed as commands or replies.
 
 Adapted from the script in https://github.com/zeek/zeek/issues/6145.
+Generated with Claude Opus 5.6.
 """
 
 import gzip

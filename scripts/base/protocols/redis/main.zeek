@@ -77,6 +77,14 @@ export {
 	## A value of zero disables the limit.
 	option max_aggregate_elements = 20000;
 
+	## The maximum length of a bulk string that the parser accepts. Only the
+	## first 1 MiB of a bulk string is retained, the remainder is skipped and
+	## reported as a ``Redis_bulk_string_truncated`` weird. A declared length
+	## above this limit is treated as a parse error and is reported as a
+	## ``Redis_bulk_string_exceeds_limit`` weird. The default is the default of
+	## Redis's own ``proto-max-bulk-len``.
+	const max_bulk_length: count = 512 * 1024 * 1024 &redef;
+
 	# These commands enter subscribed mode
 	global enter_subscribed_mode = [RedisCommand_PSUBSCRIBE,
 	    RedisCommand_SSUBSCRIBE, RedisCommand_SUBSCRIBE];

@@ -18,10 +18,24 @@ public function max_aggregate_elements(): uint64 {
 
     return *_max_aggregate_elements;
 }
+global _max_bulk_length: optional<uint64>; # appease spicy-format with a comment
+function max_bulk_length(): uint64 {
+    if (!_max_bulk_length)
+        _max_bulk_length = zeek::get_count("Redis::max_bulk_length");
+
+    return *_max_bulk_length;
+}
+function weird(name: string, addl: string) {
+    zeek::weird(name, addl);
+}
 @else
 public function max_aggregate_elements(): uint64 {
     return 20000;
 }
+function max_bulk_length(): uint64 {
+    return 512 * 1024 * 1024;
+}
+function weird(name: string, addl: string) {}
 @endif
 
 # Maximum size for parsing of certain fields. By restricting this we avoid
@@ -39,6 +53,32 @@ function reserve_elements(elements_seen: uint64&, count: uint64): bool {
 
     *elements_seen += count;
     return True;
+}
+
+# Checks the declared length of a bulk string. Anything up to MAX_SIZE is
+# retained in full. Beyond that, only the first MAX_SIZE bytes are retained and
+# the rest is skipped, so that parsing continues right after the value. We only
+# trust the declared length up to a limit, otherwise a bogus length could hide
+# the remainder of the connection.
+function check_bulk_length(length: int64): bool {
+    if (length <= int64(MAX_SIZE))
+        return True;
+
+    if (uint64(length) > max_bulk_length()) {
+        weird("Redis_bulk_string_exceeds_limit", "%d > %d" % (length, max_bulk_length()));
+        return False;
+    }
+
+    weird("Redis_bulk_string_truncated", "%d > %d" % (length, MAX_SIZE));
+    return True;
+}
+
+# Number of bytes to retain from a bulk string.
+function bulk_retained(length: int64): uint64 {
+    if (length > int64(MAX_SIZE))
+        return MAX_SIZE;
+
+    return uint64(length);
 }
 
 function element_count(count: int64): uint64 {
@@ -68,25 +108,33 @@ public type ServerMessages = unit {
     : (ServerData &synchronize)[];
 };
 
-public type ClientData = unit {
+# Peeks at the type of the next client message without consuming it, unless it is
+# an array. This is a separate unit since Spicy does not trim the input of units
+# using random access. Doing this in ClientData would buffer whole requests.
+type ClientDataType = unit {
     on %init() {
         self.start = self.input();
     }
 
-    # Clients can only be an array or inline
     ty: uint8 &convert=DataType($$) {
         if (self.ty != DataType::ARRAY) {
             # This is inline, so we need to reparse `ty`
             self.set_input(self.start);
         }
     }
+
+    var start: iterator<stream>;
+} &convert=self.ty;
+
+public type ClientData = unit {
+    # Clients can only be an array or inline
+    ty: ClientDataType;
     if (self.ty == DataType::ARRAY) {
         multibulk: BulkStringArray;
     } else {
         inline: RedisBytes &max-size=1024;
     };
 
-    var start: iterator<stream>;
     var command: Redis::Command;
 
     on %done {
@@ -105,9 +153,11 @@ type BulkStringWithTy = unit {
     # Need to consume the type here
     : uint8 &requires=$$ == '$';
 
-    length: RedisBytes &convert=$$.to_int(10) &requires=self.length <= int64(MAX_SIZE);
+    length: RedisBytes &convert=$$.to_int(10) &requires=check_bulk_length(self.length);
     # NullBulkString is a BulkString with content unset
-    content: bytes &size=uint64(self.length) if(self.length >= 0);
+    content: bytes &size=bulk_retained(self.length) if(self.length >= 0);
+    # Skip what we do not retain, without buffering it
+    : skip bytes &size=(uint64(self.length) - MAX_SIZE) if(self.length > int64(MAX_SIZE));
 
     # Consume last CLRF
     : skip RedisBytes;
@@ -202,9 +252,11 @@ type Integer = unit {
 };
 
 type BulkString = unit(is_error: bool) {
-    length: RedisBytes &convert=$$.to_int(10) &requires=self.length <= int64(MAX_SIZE);
+    length: RedisBytes &convert=$$.to_int(10) &requires=check_bulk_length(self.length);
     # NullBulkString is a BulkString with content unset
-    content: bytes &size=uint64(self.length) if(self.length >= 0);
+    content: bytes &size=bulk_retained(self.length) if(self.length >= 0);
+    # Skip what we do not retain, without buffering it
+    : skip bytes &size=(uint64(self.length) - MAX_SIZE) if(self.length > int64(MAX_SIZE));
 
     # Consume last CLRF if not a null bulk string
     : skip RedisBytes if(self.length >= 0);

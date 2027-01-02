@@ -18,15 +18,13 @@ public function max_aggregate_elements(): uint64 {
 
     return *_max_aggregate_elements;
 }
-
-global _max_bulk_length: optional<uint64>;
+global _max_bulk_length: optional<uint64>; # appease spicy-format with a comment
 function max_bulk_length(): uint64 {
     if (!_max_bulk_length)
         _max_bulk_length = zeek::get_count("Redis::max_bulk_length");
 
     return *_max_bulk_length;
 }
-
 function weird(name: string, addl: string) {
     zeek::weird(name, addl);
 }
@@ -34,11 +32,9 @@ function weird(name: string, addl: string) {
 public function max_aggregate_elements(): uint64 {
     return 20000;
 }
-
 function max_bulk_length(): uint64 {
     return 512 * 1024 * 1024;
 }
-
 function weird(name: string, addl: string) {}
 @endif
 
